@@ -1,6 +1,6 @@
 # Brokerage note settlement: one bank debit per note
 
-Status: accepted, 2026-11-28 (amendment A272 of A228). Owner directive of 2026-11-28: the fix keeps one trade per order and the note form unchanged, and leaves no case to a guess.
+Status: withdrawn, 2026-11-28, by A273 (docs/specs/2026-11-28-brokerage-note-matching-design.md).
 
 ## 1. Intent
 
