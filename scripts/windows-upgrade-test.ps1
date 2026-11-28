@@ -73,8 +73,14 @@ FROM generate_series(date_trunc('month', current_date - interval '12 years'), cu
     interval '1 month') d
 ON CONFLICT DO NOTHING;
 '@
-$dsn = "host=$($data -replace '\\', '/')/run user=equori dbname=equori"
-function Snapshot { $snapshotSQL | & $Psql $dsn -At -v ON_ERROR_STOP=1 }
+# Quoted as equori quotes it (pgcluster.go): the folder of the test holds a space.
+$dsn = "host='$($data -replace '\\', '/')/run' user=equori dbname=equori"
+# A failed query would give two equal empty snapshots and pass the test.
+function Snapshot {
+    $rows = $snapshotSQL | & $Psql $dsn -At -v ON_ERROR_STOP=1
+    if ($LASTEXITCODE -ne 0) { throw 'snapshot query failed' }
+    return $rows
+}
 function Retrying { & $Psql $dsn -At -c "SELECT count(*) FROM outbox_delivery WHERE status = 'retrying'" }
 function Settled {
     $previous = Snapshot
