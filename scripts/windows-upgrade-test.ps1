@@ -81,16 +81,28 @@ function Snapshot {
     if ($LASTEXITCODE -ne 0) { throw 'snapshot query failed' }
     return $rows
 }
-function Retrying { & $Psql $dsn -At -c "SELECT count(*) FROM outbox_delivery WHERE status = 'retrying'" }
+# The deliveries the dispatcher still owes, by its own rule (outbox/dispatcher.go, Counts): a
+# consumer with no row for an event, or a retrying row. The consumers of a type are the ones
+# that already hold a row for it. A handler can run for minutes while the tables stay still, so
+# two equal snapshots alone do not show that the facts settled.
+$pendingSQL = @'
+SELECT count(*)
+FROM outbox_event e
+JOIN (SELECT DISTINCT e2.type, d2.consumer
+      FROM outbox_delivery d2 JOIN outbox_event e2 ON e2.id = d2.event_id) s ON s.type = e.type
+LEFT JOIN outbox_delivery d ON d.event_id = e.id AND d.consumer = s.consumer
+WHERE d.event_id IS NULL OR d.status = 'retrying'
+'@
+function Pending { $pendingSQL | & $Psql $dsn -At -v ON_ERROR_STOP=1 }
 function Settled {
     $previous = Snapshot
-    for ($i = 0; $i -lt 60; $i++) {
+    for ($i = 0; $i -lt 180; $i++) {
         Start-Sleep -Seconds 10
         $current = Snapshot
-        if ((Compare-Object $previous $current).Count -eq 0 -and (Retrying) -eq '0') { return $current }
+        if ((Compare-Object $previous $current).Count -eq 0 -and (Pending) -eq '0') { return $current }
         $previous = $current
     }
-    throw 'facts still changing after 600 seconds'
+    throw 'facts still changing after 1800 seconds'
 }
 
 New-Item -ItemType Directory -Force $work | Out-Null
@@ -115,8 +127,12 @@ try {
 
     Install $New
     $after = Settled
-    $lost = Compare-Object $before $after | Where-Object { $_.SideIndicator -eq '<=' }
-    if ($lost) { $lost | ForEach-Object { $_.InputObject }; throw 'lost or changed after the upgrade' }
+    $diff = Compare-Object $before $after
+    if ($diff | Where-Object { $_.SideIndicator -eq '<=' }) {
+        # Both sides: a count that rose and one that fell read alike from the side before.
+        $diff | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }
+        throw 'lost or changed after the upgrade'
+    }
     "upgrade from $PreviousRef kept $($before.Count) facts"
 } finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
