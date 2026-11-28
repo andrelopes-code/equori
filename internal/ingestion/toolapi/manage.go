@@ -188,7 +188,14 @@ func applyImportsAction(
 	case "map_account":
 		return applyMapAccount(ctx, svc, names, booksID, a, in)
 	case "resolve_record":
-		rec, _, err := svc.Resolve(ctx, booksID, a.record, string(in.Resolution), a.transaction)
+		rec, _, err := svc.Resolve(
+			ctx,
+			booksID,
+			a.record,
+			string(in.Resolution),
+			a.transaction,
+			nil,
+		)
 		if err != nil {
 			return manageImportsOut{}, err
 		}

@@ -295,3 +295,24 @@ FROM
 WHERE
     books_id = @books_id
     AND external_record_id = @external_record_id;
+
+-- name: ListUnlinkedPostingsOf :many
+-- A273 NM9: the first posting on the account that no record confirms of each of the
+-- transactions, none for a voided transaction.
+SELECT DISTINCT
+    ON (p.transaction_id) p.transaction_id,
+    p.amount
+FROM
+    ledger_posting p
+    JOIN ledger_transaction t ON t.books_id = p.books_id
+    AND t.id = p.transaction_id
+WHERE
+    p.books_id = @books_id
+    AND p.account_id = @account_id
+    AND NOT p.voided
+    AND t.voided_at IS NULL
+    AND p.external_record_id IS NULL
+    AND p.transaction_id = ANY (@transaction_ids::UUID[])
+ORDER BY
+    p.transaction_id,
+    p.position;

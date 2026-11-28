@@ -152,3 +152,14 @@ func (m *Module) NoteCash(
 ) ([]uuid.UUID, int64, error) {
 	return m.svc.NoteCash(ctx, booksID, txID, accountID)
 }
+
+// UnlinkedPostingsOf returns the first posting on the account that no record confirms of each
+// of txIDs (A273 NM9).
+func (m *Module) UnlinkedPostingsOf(
+	ctx context.Context,
+	booksID int64,
+	accountID uuid.UUID,
+	txIDs []uuid.UUID,
+) ([]UnlinkedPosting, error) {
+	return m.svc.UnlinkedPostingsOf(ctx, booksID, accountID, txIDs)
+}

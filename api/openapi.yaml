@@ -10975,7 +10975,15 @@ components:
         transaction_id:
           type: string
           format: uuid
-          description: Required for match; one of the record's candidates.
+          description: Required for match, unless transaction_ids is given; one of the record's candidates.
+        transaction_ids:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: For match, instead of transaction_id; their unconfirmed postings sum to the line (A273).
+          items:
+            type: string
+            format: uuid
     BulkResolveInput:
       type: object
       additionalProperties: false
@@ -11013,7 +11021,7 @@ components:
           format: uuid
         status:
           type: string
-          enum: [resolved, validation_failed, not_found, record_resolved, group_changed, already_matched, transaction_voided, posting_reconciled]
+          enum: [resolved, validation_failed, not_found, record_resolved, group_changed, already_matched, transaction_voided, posting_reconciled, match_amount]
     ExternalRecord:
       type: object
       required: [id, batch_id, account_id, date, amount, description, state, candidates]
@@ -11057,8 +11065,8 @@ components:
           description: The last automatic decision of a sync, present while POST /external-records/{id}/undo can revert it (A148, A220).
         review_reason:
           type: string
-          enum: [ambiguous, probable, changed, repeated, group, reserve, duplicate, transfer, reconciled, yield, reserve_release]
-          description: Why the record waits for review (A100, A102, A142, A168, A213, A215, A219, A261, A264, A268).
+          enum: [ambiguous, probable, changed, repeated, group, reserve, duplicate, transfer, reconciled, yield, reserve_release, unlinked_trades]
+          description: Why the record waits for review (A100, A102, A142, A168, A213, A215, A219, A261, A264, A268, A273).
         group_record_ids:
           type: array
           description: The other lines of the group, while review_reason is group (A168).

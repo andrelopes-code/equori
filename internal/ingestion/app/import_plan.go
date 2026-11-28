@@ -44,8 +44,10 @@ type importPlan struct {
 	at       map[uuid.UUID]time.Time
 	releases []releaseLine
 	pairs    []releasePair
-	// notes holds the other trades of each note candidate by its transaction (A273 NM4).
-	notes map[uuid.UUID][]uuid.UUID
+	// notes holds the other trades of each note candidate by its transaction (A273 NM4);
+	// postings are the candidates of the batch's lines.
+	notes    map[uuid.UUID][]uuid.UUID
+	postings []domain.LedgerPosting
 }
 
 // importRecords deduplicates, matches and creates the lines of one batch with a constant
@@ -84,7 +86,7 @@ func (s *Service) importRecords(
 		return err
 	}
 
-	p.notes = notesOf(postings)
+	p.notes, p.postings = notesOf(postings), postings
 
 	if err := s.classifyLines(ctx, p); err != nil {
 		return err
@@ -214,6 +216,7 @@ func (p *importPlan) routeZone(i int, a domain.Assignment) {
 		rec.State, rec.ReviewReason = domain.StateNeedsReview, domain.ReviewReconciled
 	case a.Zone == domain.ZoneNew && p.scoring[i].release:
 		p.releases = append(p.releases, releaseLine{rec: rec, withdrawal: -1})
+	case a.Zone == domain.ZoneNew && p.awaitsTrades(rec):
 	case a.Zone == domain.ZoneNew:
 		p.creates, p.created = append(
 			p.creates,
@@ -301,4 +304,18 @@ func notesOf(postings []domain.LedgerPosting) map[uuid.UUID][]uuid.UUID {
 	}
 
 	return out
+}
+
+// awaitsTrades sends to review a line with nothing to link that may pay trades no record
+// confirms, with those trades as its candidates (A273 NM8).
+func (p *importPlan) awaitsTrades(rec *domain.ExternalRecord) bool {
+	near := domain.NearTrades(domain.MatchLine{Date: rec.Date, Amount: rec.Amount}, p.postings)
+	if len(near) == 0 {
+		return false
+	}
+
+	rec.State, rec.ReviewReason, rec.Candidates = domain.StateNeedsReview,
+		domain.ReviewUnlinkedTrades, near
+
+	return true
 }

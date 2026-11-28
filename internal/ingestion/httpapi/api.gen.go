@@ -13,6 +13,7 @@ import (
 const (
 	AlreadyMatched    BulkResolveItemResultStatus = "already_matched"
 	GroupChanged      BulkResolveItemResultStatus = "group_changed"
+	MatchAmount       BulkResolveItemResultStatus = "match_amount"
 	NotFound          BulkResolveItemResultStatus = "not_found"
 	PostingReconciled BulkResolveItemResultStatus = "posting_reconciled"
 	RecordResolved    BulkResolveItemResultStatus = "record_resolved"
@@ -27,6 +28,8 @@ func (e BulkResolveItemResultStatus) Valid() bool {
 	case AlreadyMatched:
 		return true
 	case GroupChanged:
+		return true
+	case MatchAmount:
 		return true
 	case NotFound:
 		return true
@@ -192,6 +195,7 @@ const (
 	Reserve        ExternalRecordReviewReason = "reserve"
 	ReserveRelease ExternalRecordReviewReason = "reserve_release"
 	Transfer       ExternalRecordReviewReason = "transfer"
+	UnlinkedTrades ExternalRecordReviewReason = "unlinked_trades"
 	Yield          ExternalRecordReviewReason = "yield"
 )
 
@@ -217,6 +221,8 @@ func (e ExternalRecordReviewReason) Valid() bool {
 	case ReserveRelease:
 		return true
 	case Transfer:
+		return true
+	case UnlinkedTrades:
 		return true
 	case Yield:
 		return true
@@ -699,7 +705,7 @@ type ExternalRecord struct {
 	GroupRecordIds *[]openapi_types.UUID `json:"group_record_ids,omitempty"`
 	Id             openapi_types.UUID    `json:"id"`
 
-	// ReviewReason Why the record waits for review (A100, A102, A142, A168, A213, A215, A219, A261, A264, A268).
+	// ReviewReason Why the record waits for review (A100, A102, A142, A168, A213, A215, A219, A261, A264, A268, A273).
 	ReviewReason *ExternalRecordReviewReason `json:"review_reason,omitempty"`
 
 	// ScoredCandidates The candidates as matching scored them, best first (A99, A100).
@@ -714,7 +720,7 @@ type ExternalRecord struct {
 // ExternalRecordDecision The last automatic decision of a sync, present while POST /external-records/{id}/undo can revert it (A148, A220).
 type ExternalRecordDecision string
 
-// ExternalRecordReviewReason Why the record waits for review (A100, A102, A142, A168, A213, A215, A219, A261, A264, A268).
+// ExternalRecordReviewReason Why the record waits for review (A100, A102, A142, A168, A213, A215, A219, A261, A264, A268, A273).
 type ExternalRecordReviewReason string
 
 // ExternalRecordState defines model for ExternalRecord.State.
@@ -945,8 +951,11 @@ type Problem struct {
 type RecordResolution struct {
 	Action RecordResolutionAction `json:"action"`
 
-	// TransactionId Required for match; one of the record's candidates.
+	// TransactionId Required for match, unless transaction_ids is given; one of the record's candidates.
 	TransactionId *openapi_types.UUID `json:"transaction_id,omitempty"`
+
+	// TransactionIds For match, instead of transaction_id; their unconfirmed postings sum to the line (A273).
+	TransactionIds *[]openapi_types.UUID `json:"transaction_ids,omitempty"`
 }
 
 // RecordResolutionAction defines model for RecordResolution.Action.

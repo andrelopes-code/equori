@@ -333,3 +333,101 @@ func first(ids []string) string {
 
 	return out
 }
+
+// S783 (A273 NM8, NM9): two trades recorded apart and one line of their sum: the line waits for
+// review, and the owner confirms both with it. One of them alone is match_amount.
+func TestS783TradesRecordedApart(t *testing.T) {
+	t.Parallel()
+
+	setup := func(t *testing.T) (noteFixture, []string, noteRecord) {
+		t.Helper()
+
+		f := newNoteFixture(t)
+		a := f.note("2026-10-20", 0, f.order("buy", "PETR4", 10, "30.00"))
+		b := f.note("2026-10-20", 0, f.order("buy", "VALE3", 10, "20.00"))
+		f.debit("n1", "2026-10-22", "-500.00")
+		f.sync()
+
+		r := f.review("n1")
+		if r.State != "needs_review" || r.ReviewReason != "unlinked_trades" {
+			t.Fatalf("record = %+v, want needs_review unlinked_trades", r)
+		}
+
+		if n := f.count(`SELECT count(*) FROM ledger_transaction WHERE origin = 'import'`); n != 0 {
+			t.Fatalf("imported transactions = %d, want 0", n)
+		}
+
+		return f, []string{a[0], b[0]}, r
+	}
+
+	t.Run("both trades", func(t *testing.T) {
+		t.Parallel()
+		f, trades, r := setup(t)
+
+		f.h.MustDo(http.MethodPost, "/api/v1/external-records/"+r.ID+"/resolve",
+			map[string]any{"action": "match", "transaction_ids": trades}, http.StatusOK, nil)
+
+		if state, _ := f.recordOf("n1"); state != "matched" {
+			t.Fatalf("record state = %s, want matched", state)
+		}
+
+		if n := f.confirmed("n1"); n != 2 {
+			t.Fatalf("postings of the record = %d, want 2", n)
+		}
+	})
+
+	t.Run("one trade", func(t *testing.T) {
+		t.Parallel()
+		f, trades, r := setup(t)
+
+		f.h.ExpectProblem(
+			f.h.Do(http.MethodPost, "/api/v1/external-records/"+r.ID+"/resolve",
+				map[string]any{"action": "match", "transaction_ids": trades[:1]}),
+			http.StatusUnprocessableEntity,
+			"match_amount",
+			"transaction_ids",
+		)
+	})
+
+	t.Run("a reader", func(t *testing.T) {
+		t.Parallel()
+		f, trades, r := setup(t)
+		reader := f.h.JoinAs("reader@example.com", f.h.OwnerID(), "read")
+
+		f.h.ExpectProblem(
+			f.h.Call(reader, http.MethodPost, "/api/v1/external-records/"+r.ID+"/resolve",
+				map[string]any{"action": "match", "transaction_ids": trades}),
+			http.StatusForbidden,
+			"book_role_required",
+			"",
+		)
+	})
+}
+
+// S784 (A273 NM8): a credit near unconfirmed buys, and a debit with no trade near, are created.
+func TestS784LinesNotNearTradesAreCreated(t *testing.T) {
+	t.Parallel()
+
+	t.Run("a credit near buys", func(t *testing.T) {
+		t.Parallel()
+		f := newNoteFixture(t)
+		f.note("2026-10-20", 0, f.order("buy", "PETR4", 10, "30.00"))
+		f.debit("n1", "2026-10-22", "1000.00")
+		f.sync()
+
+		if state, _ := f.recordOf("n1"); state != "created" {
+			t.Fatalf("record state = %s, want created", state)
+		}
+	})
+
+	t.Run("a debit without trades", func(t *testing.T) {
+		t.Parallel()
+		f := newNoteFixture(t)
+		f.debit("n1", "2026-10-22", "-45.90")
+		f.sync()
+
+		if state, _ := f.recordOf("n1"); state != "created" {
+			t.Fatalf("record state = %s, want created", state)
+		}
+	})
+}

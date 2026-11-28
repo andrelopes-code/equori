@@ -126,7 +126,12 @@ func (s *Server) resolveExternalRecord(
 		txID = *in.TransactionId
 	}
 
-	rec, b, err := s.svc.Resolve(ctx, auth.MustBooksID(ctx), id, string(in.Action), txID)
+	var txIDs []uuid.UUID
+	if in.TransactionIds != nil {
+		txIDs = *in.TransactionIds
+	}
+
+	rec, b, err := s.svc.Resolve(ctx, auth.MustBooksID(ctx), id, string(in.Action), txID, txIDs)
 	if err != nil {
 		return ExternalRecord{}, err
 	}
@@ -142,6 +147,10 @@ func (s *Server) resolveExternalRecords(
 		items[i] = app.Resolution{RecordID: it.RecordId, Action: string(it.Resolution.Action)}
 		if it.Resolution.TransactionId != nil {
 			items[i].TransactionID = *it.Resolution.TransactionId
+		}
+
+		if it.Resolution.TransactionIds != nil {
+			items[i].TransactionIDs = *it.Resolution.TransactionIds
 		}
 	}
 

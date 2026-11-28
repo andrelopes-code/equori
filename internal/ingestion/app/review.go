@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 
 	"github.com/google/uuid"
@@ -85,6 +84,7 @@ func (s *Service) Resolve(
 	recordID uuid.UUID,
 	action string,
 	txID uuid.UUID,
+	txIDs []uuid.UUID,
 ) (domain.ExternalRecord, domain.Batch, error) {
 	if action != ActionMatch && action != ActionCreate && action != ActionDiscard {
 		return domain.ExternalRecord{}, domain.Batch{}, &domain.FieldError{
@@ -126,7 +126,7 @@ func (s *Service) Resolve(
 		return domain.ExternalRecord{}, domain.Batch{}, err
 	}
 
-	if err := s.applyAction(ctx, booksID, &rec, currencyOf(b), action, txID); err != nil {
+	if err := s.applyAction(ctx, booksID, &rec, currencyOf(b), action, txID, txIDs); err != nil {
 		return domain.ExternalRecord{}, domain.Batch{}, err
 	}
 
@@ -145,7 +145,15 @@ func (s *Service) applyAction(
 	currency money.Currency,
 	action string,
 	txID uuid.UUID,
+	txIDs []uuid.UUID,
 ) error {
+	switch {
+	case action == ActionMatch && len(txIDs) > 0:
+		return s.resolveTrades(ctx, booksID, rec, txIDs)
+	case action == ActionMatch && rec.ReviewReason == domain.ReviewUnlinkedTrades:
+		return s.resolveTrades(ctx, booksID, rec, []uuid.UUID{txID})
+	}
+
 	switch action {
 	case ActionMatch:
 		if err := s.resolveMatch(ctx, booksID, rec, txID); err != nil {
@@ -296,11 +304,13 @@ func (s *Service) resolveCreate(
 	return nil
 }
 
-// Resolution is one item of ResolveMany.
+// Resolution is one item of ResolveMany; TransactionIDs is the alternative to TransactionID
+// of a match that confirms several transactions (A273 NM9).
 type Resolution struct {
-	RecordID      uuid.UUID
-	Action        string
-	TransactionID uuid.UUID
+	RecordID       uuid.UUID
+	Action         string
+	TransactionID  uuid.UUID
+	TransactionIDs []uuid.UUID
 }
 
 // ResolveMany settles each record as Resolve does, in request order (A201). errs[i] is the
@@ -321,7 +331,14 @@ func (s *Service) ResolveMany(
 
 	errs := make([]error, len(items))
 	for i, it := range items {
-		_, _, errs[i] = s.Resolve(ctx, booksID, it.RecordID, it.Action, it.TransactionID)
+		_, _, errs[i] = s.Resolve(
+			ctx,
+			booksID,
+			it.RecordID,
+			it.Action,
+			it.TransactionID,
+			it.TransactionIDs,
+		)
 	}
 
 	return errs, nil
@@ -353,33 +370,4 @@ func (s *Service) Unconfirmed(
 	ps, err := s.ledger.UnconfirmedPostings(ctx, booksID, accountID, *feed.From, to)
 
 	return ps, target.Currency, err
-}
-
-// noteOthers returns the other trades of txID's note that the record confirms with it, nil when
-// txID stands alone; a note whose sum differs from the line is match_amount (A273 NM4).
-func (s *Service) noteOthers(
-	ctx context.Context,
-	booksID int64,
-	rec *domain.ExternalRecord,
-	txID uuid.UUID,
-) ([]uuid.UUID, error) {
-	ids, sum, err := s.ledger.NoteCash(ctx, booksID, txID, rec.AccountID)
-	if err != nil || len(ids) < 2 {
-		return nil, err
-	}
-
-	if sum != rec.Amount {
-		return nil, &LedgerRefusal{
-			Code:  "match_amount",
-			Field: "transaction_id",
-			Message: fmt.Sprintf(
-				"the trades of the note sum to %d minor units and the line to %d, a difference of %d",
-				sum,
-				rec.Amount,
-				rec.Amount-sum,
-			),
-		}
-	}
-
-	return slices.DeleteFunc(ids, func(id uuid.UUID) bool { return id == txID }), nil
 }

@@ -97,6 +97,22 @@ func (p ledgerPort) UnlinkedPostings(
 	return out, p.translate(err)
 }
 
+func (p ledgerPort) UnlinkedPostingsOf(
+	ctx context.Context,
+	booksID int64,
+	accountID uuid.UUID,
+	txIDs []uuid.UUID,
+) ([]domain.LedgerPosting, error) {
+	ps, err := p.l.UnlinkedPostingsOf(ctx, booksID, accountID, txIDs)
+
+	out := make([]domain.LedgerPosting, len(ps))
+	for i, x := range ps {
+		out[i] = domain.LedgerPosting{TransactionID: x.TransactionID, Amount: x.Amount}
+	}
+
+	return out, p.translate(err)
+}
+
 func (p ledgerPort) NoteCash(
 	ctx context.Context,
 	booksID int64,

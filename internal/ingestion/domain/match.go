@@ -261,6 +261,21 @@ func reviewed(cands []Scored) []Scored {
 	return cands[:end]
 }
 
+// NearTrades returns the trades of the line's sign within MatchHardLimit days of it that no
+// record confirms, in the order of postings, a note candidate followed by its other trades: a
+// line with none to link that may pay them waits for review (A273 NM8).
+func NearTrades(l MatchLine, postings []LedgerPosting) []uuid.UUID {
+	var out []uuid.UUID
+
+	for _, p := range postings {
+		if p.Trade && (p.Amount < 0) == (l.Amount < 0) && dayGap(p.Date, l.Date) <= MatchHardLimit {
+			out = append(append(out, p.TransactionID), p.Others...)
+		}
+	}
+
+	return out
+}
+
 // overlaps reports whether the word sets of two descriptions share at least half of their
 // union (Jaccard index); words have three or more letters, compared without case or accents.
 func overlaps(a, b string) bool {

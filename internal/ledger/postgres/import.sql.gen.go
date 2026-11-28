@@ -477,6 +477,59 @@ func (q *Queries) ListUnlinkedPostings(ctx context.Context, arg ListUnlinkedPost
 	return items, nil
 }
 
+const listUnlinkedPostingsOf = `-- name: ListUnlinkedPostingsOf :many
+SELECT DISTINCT
+    ON (p.transaction_id) p.transaction_id,
+    p.amount
+FROM
+    ledger_posting p
+    JOIN ledger_transaction t ON t.books_id = p.books_id
+    AND t.id = p.transaction_id
+WHERE
+    p.books_id = $1
+    AND p.account_id = $2
+    AND NOT p.voided
+    AND t.voided_at IS NULL
+    AND p.external_record_id IS NULL
+    AND p.transaction_id = ANY ($3::UUID[])
+ORDER BY
+    p.transaction_id,
+    p.position
+`
+
+type ListUnlinkedPostingsOfParams struct {
+	BooksID        int64
+	AccountID      uuid.UUID
+	TransactionIds []uuid.UUID
+}
+
+type ListUnlinkedPostingsOfRow struct {
+	TransactionID uuid.UUID
+	Amount        int64
+}
+
+// A273 NM9: the first posting on the account that no record confirms of each of the
+// transactions, none for a voided transaction.
+func (q *Queries) ListUnlinkedPostingsOf(ctx context.Context, arg ListUnlinkedPostingsOfParams) ([]ListUnlinkedPostingsOfRow, error) {
+	rows, err := q.db.Query(ctx, listUnlinkedPostingsOf, arg.BooksID, arg.AccountID, arg.TransactionIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListUnlinkedPostingsOfRow
+	for rows.Next() {
+		var i ListUnlinkedPostingsOfRow
+		if err := rows.Scan(&i.TransactionID, &i.Amount); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const lockAccountPostingLinks = `-- name: LockAccountPostingLinks :many
 SELECT
     p.id,

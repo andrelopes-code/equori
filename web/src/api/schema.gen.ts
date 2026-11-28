@@ -6313,9 +6313,11 @@ export interface components {
             action: "match" | "create" | "discard";
             /**
              * Format: uuid
-             * @description Required for match; one of the record's candidates.
+             * @description Required for match, unless transaction_ids is given; one of the record's candidates.
              */
             transaction_id?: string;
+            /** @description For match, instead of transaction_id; their unconfirmed postings sum to the line (A273). */
+            transaction_ids?: string[];
         };
         BulkResolveInput: {
             items: {
@@ -6332,7 +6334,7 @@ export interface components {
             /** Format: uuid */
             record_id: string;
             /** @enum {string} */
-            status: "resolved" | "validation_failed" | "not_found" | "record_resolved" | "group_changed" | "already_matched" | "transaction_voided" | "posting_reconciled";
+            status: "resolved" | "validation_failed" | "not_found" | "record_resolved" | "group_changed" | "already_matched" | "transaction_voided" | "posting_reconciled" | "match_amount";
         };
         ExternalRecord: {
             /** Format: uuid */
@@ -6360,10 +6362,10 @@ export interface components {
              */
             decision?: "linked" | "followed" | "withdrawn" | "re_identified" | "paired";
             /**
-             * @description Why the record waits for review (A100, A102, A142, A168, A213, A215, A219, A261, A264, A268).
+             * @description Why the record waits for review (A100, A102, A142, A168, A213, A215, A219, A261, A264, A268, A273).
              * @enum {string}
              */
-            review_reason?: "ambiguous" | "probable" | "changed" | "repeated" | "group" | "reserve" | "duplicate" | "transfer" | "reconciled" | "yield" | "reserve_release";
+            review_reason?: "ambiguous" | "probable" | "changed" | "repeated" | "group" | "reserve" | "duplicate" | "transfer" | "reconciled" | "yield" | "reserve_release" | "unlinked_trades";
             /** @description The other lines of the group, while review_reason is group (A168). */
             group_record_ids?: string[];
             /** @description The candidates as matching scored them, best first (A99, A100). */

@@ -91,7 +91,7 @@ Evidence in the owner's book on 2026-11-28: four B3 lines; the three of a one-or
 |---|---|
 | R1 | No regional value: matching reads no text of the line. |
 | R2 | Any region: the rules are the same. |
-| R3 | `unlinked_trades` is a value of the review reason, `^[a-z0-9_]{2,40}$`. |
+| R3 | Does not apply: `unlinked_trades` joins the closed set of review reasons, which does not grow with regions (CHECK constraint and `enum`, as its siblings). |
 | R4 | Does not apply: no extension point. |
 | R5 | NM10 adds review texts: the reason, the running total, the difference. Each one has a catalog key in pt-BR and en. |
 | R6 | The amounts of NM10 go through `useMoneyFormat()`; dates through `Intl`. |
@@ -109,10 +109,10 @@ Evidence in the owner's book on 2026-11-28: four B3 lines; the three of a one-or
 | D3 | A link is an automatic decision with its undo (NM5); a manual `match` is recorded as today. |
 | D4 | Automatic link only for a note the owner recorded (NM3) under A100; any other case waits for review (NM8). Importing the same file twice creates nothing (dedup unchanged). |
 | D5 | Does not apply: no diagnostic field. |
-| S1 | `transaction_ids` in `RecordResolution` and `match_amount` change `api/openapi.yaml`; `tool_exposure_test.go` and the review tool follow; `match_amount` has an HTTP test (S783). |
+| S1 | `transaction_ids` in `RecordResolution`, the reason `unlinked_trades` and the bulk status `match_amount` change `api/openapi.yaml`; no operation is added, so `tool_exposure_test.go` keeps its entries; `match_amount` has an HTTP test (S786, S783). |
 | S2 | The review of NM10 follows the phone scope of the review screen. |
 | S3 | The guide article of the review screen and `investment_operations` state NM3 and NM10. |
-| S4 | The review tool of the assistant takes `transaction_ids`. |
+| S4 | The tool `manage_imports` resolves a record with one transaction, as before; several trades are confirmed on the review screen (NM10). The tool catalog sits at its size ceiling of 100,000 bytes (`TestToolCatalogQuality`). |
 | X1 | S779 to S787 through `internal/apitest`. |
 | X2 | Does not apply beyond R1: matching reads no regional value, and the scenarios run in a Brazilian book. |
 

@@ -87,6 +87,8 @@ const (
 	ReviewTransfer   = "transfer"
 	ReviewReconciled = "reconciled"
 	ReviewYield      = "yield"
+	// ReviewUnlinkedTrades: a line with nothing to link near trades it may pay (A273 NM8).
+	ReviewUnlinkedTrades = "unlinked_trades"
 	// ReviewReserveRelease: no withdrawal line or no reported balance confirms a release line.
 	ReviewReserveRelease = "reserve_release"
 )

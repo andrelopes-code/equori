@@ -354,3 +354,20 @@ func (r *Repository) RecordPostingCount(
 
 	return int(n), err
 }
+
+func (r *Repository) UnlinkedPostingsOf(
+	ctx context.Context,
+	booksID int64,
+	accountID uuid.UUID,
+	txIDs []uuid.UUID,
+) ([]app.UnlinkedPosting, error) {
+	rows, err := r.q.ListUnlinkedPostingsOf(ctx, ListUnlinkedPostingsOfParams{
+		BooksID:        booksID,
+		AccountID:      accountID,
+		TransactionIds: txIDs,
+	})
+
+	return mapAll(rows, func(row ListUnlinkedPostingsOfRow) app.UnlinkedPosting {
+		return app.UnlinkedPosting{TransactionID: row.TransactionID, Amount: row.Amount}
+	}), err
+}

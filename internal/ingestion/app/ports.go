@@ -133,6 +133,14 @@ type Ledger interface {
 	// RecordImported creates the transactions of the lines, ids in input order; a refused
 	// line is a *RejectedLine and creates none.
 	RecordImported(ctx context.Context, booksID int64, lines []NewLine) ([]uuid.UUID, error)
+	// UnlinkedPostingsOf returns the first posting on the account that no record confirms of
+	// each of txIDs, with its transaction and amount (A273 NM9).
+	UnlinkedPostingsOf(
+		ctx context.Context,
+		booksID int64,
+		accountID uuid.UUID,
+		txIDs []uuid.UUID,
+	) ([]domain.LedgerPosting, error)
 	// NoteCash returns the trades of the note of txID whose cash posting on the account no
 	// record confirms, by id, and their sum; none without a note (A273 NM4).
 	NoteCash(

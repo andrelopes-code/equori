@@ -44,6 +44,14 @@ type importStore interface {
 		booksID int64,
 		txID, accountID uuid.UUID,
 	) ([]UnlinkedPosting, error)
+	// UnlinkedPostingsOf returns the first posting on the account that no record confirms of each
+	// transaction of txIDs, none for a voided one (A273 NM9).
+	UnlinkedPostingsOf(
+		ctx context.Context,
+		booksID int64,
+		accountID uuid.UUID,
+		txIDs []uuid.UUID,
+	) ([]UnlinkedPosting, error)
 	// RecordPostingCount counts the postings an external record confirms (A273).
 	RecordPostingCount(ctx context.Context, booksID int64, recordID uuid.UUID) (int, error)
 	UnconfirmedPostings(

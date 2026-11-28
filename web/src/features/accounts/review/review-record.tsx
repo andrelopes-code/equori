@@ -41,6 +41,7 @@ const reasonWords: Record<
   reconciled: "batch.reason.reconciled",
   yield: "batch.reason.yield",
   reserve_release: "batch.reason.reserve_release",
+  unlinked_trades: "batch.reason.unlinked_trades",
 };
 
 // The line waiting for review, the transactions it may confirm best first, and the three ways

@@ -270,6 +270,17 @@ func (s *Service) NoteCash(
 	return ids, sum, nil
 }
 
+// UnlinkedPostingsOf returns the first posting on the account that no record confirms of each
+// of txIDs, by transaction id; a voided transaction has none (A273 NM9).
+func (s *Service) UnlinkedPostingsOf(
+	ctx context.Context,
+	booksID int64,
+	accountID uuid.UUID,
+	txIDs []uuid.UUID,
+) ([]UnlinkedPosting, error) {
+	return s.repo.UnlinkedPostingsOf(ctx, booksID, accountID, txIDs)
+}
+
 // collapseNotes makes the unconfirmed postings of one note one candidate: the smallest
 // transaction id, with the sum of the amounts and the other ids ascending (A273 NM3). The
 // result is in date, then transaction id order.

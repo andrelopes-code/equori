@@ -662,6 +662,8 @@ export const accountsEn = {
     "This account has reserved balances, and neither their yield nor the balance the bank reported explains this line. Discard it if a reserve yielded it; create it if this account did.",
   "batch.reason.reserve_release":
     "This line looks like a reserve's withdrawal that the bank listed under this account, but the reported balance did not confirm it. Discard it if it did not move this account; create it if it did.",
+  "batch.reason.unlinked_trades":
+    "This line may pay trades already recorded on this account, and none of them alone has its amount. Mark the trades it pays; create it if it is something else.",
   "batch.group.confirm": "Confirm the group",
   "batch.group.lines": "Group of {count} bank lines.",
   "batch.unapplied": "Change not applied: {change}",
