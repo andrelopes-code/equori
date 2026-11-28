@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"context"
 	"time"
 
@@ -32,6 +33,10 @@ func (s *Service) ConfirmLine(
 		return domain.ErrVoided
 	}
 
+	if err := keepsSharedLine(ctx, s.repo, booksID, txID, accountID); err != nil {
+		return err
+	}
+
 	next, changed, err := tx.ToLine(accountID, amount, date)
 	if err != nil || !changed {
 		return err
@@ -58,8 +63,8 @@ func (s *Service) MoveReconciledDate(
 			return err
 		}
 
-		if prev.Trade != nil || prev.Income != nil || prev.HasInstallments() {
-			return domain.ErrReconciled
+		if err := keepsDate(ctx, r, prev, accountID); err != nil {
+			return err
 		}
 
 		accounts := map[uuid.UUID]domain.Account{}
@@ -101,4 +106,46 @@ func (s *Service) MoveReconciledDate(
 			Payload:     event,
 		})
 	})
+}
+
+// keepsSharedLine is ErrReconciled when the record on the transaction's posting on the account
+// also confirms another posting: no transaction of a note follows the line alone (A273 NM6).
+func keepsSharedLine(
+	ctx context.Context,
+	r Repository,
+	booksID int64,
+	txID, accountID uuid.UUID,
+) error {
+	links, err := r.LockAccountPostingLinks(ctx, booksID, txID, accountID)
+	if err != nil {
+		return err
+	}
+
+	for _, l := range links {
+		if l.RecordID == uuid.Nil {
+			continue
+		}
+
+		n, err := r.RecordPostingCount(ctx, booksID, l.RecordID)
+		if err != nil || n > 1 {
+			return cmp.Or(err, domain.ErrReconciled)
+		}
+	}
+
+	return nil
+}
+
+// keepsDate is ErrReconciled for a transaction whose date follows its own rules (a trade, an
+// income, installments) or whose line also confirms another posting (A273 NM6).
+func keepsDate(
+	ctx context.Context,
+	r Repository,
+	prev domain.Transaction,
+	accountID uuid.UUID,
+) error {
+	if prev.Trade != nil || prev.Income != nil || prev.HasInstallments() {
+		return domain.ErrReconciled
+	}
+
+	return keepsSharedLine(ctx, r, prev.BooksID, prev.ID, accountID)
 }

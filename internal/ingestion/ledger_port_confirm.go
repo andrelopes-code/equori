@@ -89,10 +89,22 @@ func (p ledgerPort) UnlinkedPostings(
 			Amount:        x.Amount,
 			PayeeID:       x.PayeeID,
 			Description:   x.Description,
+			Trade:         x.Trade,
+			Others:        x.Others,
 		}
 	}
 
 	return out, p.translate(err)
+}
+
+func (p ledgerPort) NoteCash(
+	ctx context.Context,
+	booksID int64,
+	txID, accountID uuid.UUID,
+) ([]uuid.UUID, int64, error) {
+	ids, sum, err := p.l.NoteCash(ctx, booksID, txID, accountID)
+
+	return ids, sum, p.translate(err)
 }
 
 func (p ledgerPort) UnconfirmedPostings(
@@ -126,6 +138,7 @@ func (p ledgerPort) ClearMatched(
 			TransactionID: m.TransactionID,
 			AccountID:     m.AccountID,
 			KeepPending:   m.Pending,
+			Others:        m.Others,
 		}
 	}
 

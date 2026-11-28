@@ -34,6 +34,29 @@ func (q *Queries) ClearPendingPostings(ctx context.Context, arg ClearPendingPost
 	return err
 }
 
+const countRecordPostings = `-- name: CountRecordPostings :one
+SELECT
+    count(*)
+FROM
+    ledger_posting
+WHERE
+    books_id = $1
+    AND external_record_id = $2
+`
+
+type CountRecordPostingsParams struct {
+	BooksID          int64
+	ExternalRecordID uuid.NullUUID
+}
+
+// A273: the postings an external record confirms.
+func (q *Queries) CountRecordPostings(ctx context.Context, arg CountRecordPostingsParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countRecordPostings, arg.BooksID, arg.ExternalRecordID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const getRecordPosting = `-- name: GetRecordPosting :one
 SELECT
     transaction_id,
@@ -43,6 +66,10 @@ FROM
 WHERE
     books_id = $1
     AND external_record_id = $2
+ORDER BY
+    transaction_id
+LIMIT
+    1
 `
 
 type GetRecordPostingParams struct {
@@ -70,6 +97,10 @@ FROM
 WHERE
     books_id = $1
     AND external_record_id = $2
+ORDER BY
+    transaction_id
+LIMIT
+    1
 `
 
 type GetTransactionIDByExternalRecordParams struct {
@@ -104,6 +135,65 @@ func (q *Queries) LinkExternalRecord(ctx context.Context, arg LinkExternalRecord
 	return err
 }
 
+const listNoteCash = `-- name: ListNoteCash :many
+SELECT
+    p.transaction_id,
+    p.amount
+FROM
+    ledger_posting p
+    JOIN ledger_trade tr ON tr.books_id = p.books_id
+    AND tr.transaction_id = p.transaction_id
+WHERE
+    p.books_id = $1
+    AND p.account_id = $2
+    AND NOT p.voided
+    AND p.external_record_id IS NULL
+    AND tr.note_id = (
+        SELECT
+            n.note_id
+        FROM
+            ledger_trade n
+        WHERE
+            n.books_id = $1
+            AND n.transaction_id = $3
+    )
+ORDER BY
+    p.transaction_id
+`
+
+type ListNoteCashParams struct {
+	BooksID       int64
+	AccountID     uuid.UUID
+	TransactionID uuid.UUID
+}
+
+type ListNoteCashRow struct {
+	TransactionID uuid.UUID
+	Amount        int64
+}
+
+// A273: the cash postings on the account that no record confirms of the trades of the note of
+// the transaction, by transaction id; none when the transaction belongs to no note.
+func (q *Queries) ListNoteCash(ctx context.Context, arg ListNoteCashParams) ([]ListNoteCashRow, error) {
+	rows, err := q.db.Query(ctx, listNoteCash, arg.BooksID, arg.AccountID, arg.TransactionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListNoteCashRow
+	for rows.Next() {
+		var i ListNoteCashRow
+		if err := rows.Scan(&i.TransactionID, &i.Amount); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listTransactionsByExternalRecords = `-- name: ListTransactionsByExternalRecords :many
 SELECT
     external_record_id::uuid AS external_record_id,
@@ -113,6 +203,8 @@ FROM
 WHERE
     books_id = $1
     AND external_record_id = ANY ($2::UUID[])
+ORDER BY
+    transaction_id DESC
 `
 
 type ListTransactionsByExternalRecordsParams struct {
@@ -303,7 +395,9 @@ SELECT
     u.booked_on,
     u.amount,
     t.payee_id,
-    t.description
+    t.description,
+    (tr.transaction_id IS NOT NULL)::boolean AS trade,
+    tr.note_id
 FROM
     (
         SELECT DISTINCT
@@ -324,6 +418,8 @@ FROM
     ) u
     JOIN ledger_transaction t ON t.books_id = $1
     AND t.id = u.transaction_id
+    LEFT JOIN ledger_trade tr ON tr.books_id = $1
+    AND tr.transaction_id = u.transaction_id
 ORDER BY
     u.booked_on,
     u.transaction_id
@@ -342,10 +438,12 @@ type ListUnlinkedPostingsRow struct {
 	Amount        int64
 	PayeeID       uuid.NullUUID
 	Description   string
+	Trade         bool
+	NoteID        uuid.NullUUID
 }
 
 // The first unlinked posting of each non-voided transaction on the account in the window:
-// what statement lines may confirm (I07, P5b amendment A27).
+// what statement lines may confirm (I07, P5b amendment A27), with the note of a trade (A273).
 func (q *Queries) ListUnlinkedPostings(ctx context.Context, arg ListUnlinkedPostingsParams) ([]ListUnlinkedPostingsRow, error) {
 	rows, err := q.db.Query(ctx, listUnlinkedPostings,
 		arg.BooksID,
@@ -366,6 +464,8 @@ func (q *Queries) ListUnlinkedPostings(ctx context.Context, arg ListUnlinkedPost
 			&i.Amount,
 			&i.PayeeID,
 			&i.Description,
+			&i.Trade,
+			&i.NoteID,
 		); err != nil {
 			return nil, err
 		}
@@ -443,6 +543,10 @@ FROM
 WHERE
     p.books_id = $1
     AND p.external_record_id = $2
+ORDER BY
+    p.transaction_id
+LIMIT
+    1
 FOR UPDATE OF
     p
 `

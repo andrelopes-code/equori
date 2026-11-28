@@ -46,6 +46,8 @@ type GroupPart struct {
 type Match struct {
 	RecordID, TransactionID, AccountID uuid.UUID
 	Pending                            bool
+	// Others are the other transactions the record confirms, all or none (A273 NM4).
+	Others []uuid.UUID
 }
 
 // RejectedLine is a line of a ledger batch that a ledger rule refused; it matches

@@ -44,6 +44,8 @@ type importPlan struct {
 	at       map[uuid.UUID]time.Time
 	releases []releaseLine
 	pairs    []releasePair
+	// notes holds the other trades of each note candidate by its transaction (A273 NM4).
+	notes map[uuid.UUID][]uuid.UUID
 }
 
 // importRecords deduplicates, matches and creates the lines of one batch with a constant
@@ -81,6 +83,8 @@ func (s *Service) importRecords(
 	if err != nil {
 		return err
 	}
+
+	p.notes = notesOf(postings)
 
 	if err := s.classifyLines(ctx, p); err != nil {
 		return err
@@ -226,6 +230,7 @@ func (p *importPlan) routeZone(i int, a domain.Assignment) {
 				TransactionID: a.TransactionID,
 				AccountID:     rec.AccountID,
 				Pending:       line.Pending,
+				Others:        p.notes[a.TransactionID],
 			},
 		)
 		p.matched = append(p.matched, rec)
@@ -284,4 +289,16 @@ func reopenWithdrawn(claimed []Claim, lines []domain.NormalizedRecord) {
 			claimed[i].Existed = false
 		}
 	}
+}
+
+// notesOf maps each note candidate to the other trades its line confirms (A273 NM4).
+func notesOf(postings []domain.LedgerPosting) map[uuid.UUID][]uuid.UUID {
+	out := map[uuid.UUID][]uuid.UUID{}
+	for _, p := range postings {
+		if len(p.Others) > 0 {
+			out[p.TransactionID] = p.Others
+		}
+	}
+
+	return out
 }

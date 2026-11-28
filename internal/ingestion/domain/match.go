@@ -39,6 +39,10 @@ type LedgerPosting struct {
 	Description   string
 	// StatementID is the card statement of the posting, uuid.Nil without one.
 	StatementID uuid.UUID
+	// Trade is true for the cash posting of a trade. Others are the other trades of a note
+	// candidate, which the line confirms with TransactionID (A273 NM3).
+	Trade  bool
+	Others []uuid.UUID
 }
 
 // MatchLine is what matching compares of a statement line; PayeeID is the payee

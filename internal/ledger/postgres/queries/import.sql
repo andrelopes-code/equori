@@ -5,17 +5,23 @@ FROM
     ledger_posting
 WHERE
     books_id = $1
-    AND external_record_id = $2;
+    AND external_record_id = $2
+ORDER BY
+    transaction_id
+LIMIT
+    1;
 
 -- name: ListUnlinkedPostings :many
 -- The first unlinked posting of each non-voided transaction on the account in the window:
--- what statement lines may confirm (I07, P5b amendment A27).
+-- what statement lines may confirm (I07, P5b amendment A27), with the note of a trade (A273).
 SELECT
     u.transaction_id,
     u.booked_on,
     u.amount,
     t.payee_id,
-    t.description
+    t.description,
+    (tr.transaction_id IS NOT NULL)::boolean AS trade,
+    tr.note_id
 FROM
     (
         SELECT DISTINCT
@@ -36,6 +42,8 @@ FROM
     ) u
     JOIN ledger_transaction t ON t.books_id = @books_id
     AND t.id = u.transaction_id
+    LEFT JOIN ledger_trade tr ON tr.books_id = @books_id
+    AND tr.transaction_id = u.transaction_id
 ORDER BY
     u.booked_on,
     u.transaction_id;
@@ -169,7 +177,9 @@ FROM
     ledger_posting
 WHERE
     books_id = @books_id
-    AND external_record_id = ANY (@record_ids::UUID[]);
+    AND external_record_id = ANY (@record_ids::UUID[])
+ORDER BY
+    transaction_id DESC;
 
 -- name: LockAccountPostingLinks :many
 -- The transaction's postings on the account, locked with the transaction, in position order.
@@ -205,6 +215,10 @@ FROM
 WHERE
     p.books_id = @books_id
     AND p.external_record_id = @external_record_id
+ORDER BY
+    p.transaction_id
+LIMIT
+    1
 FOR UPDATE OF
     p;
 
@@ -239,4 +253,45 @@ FROM
     ledger_posting
 WHERE
     books_id = $1
-    AND external_record_id = $2;
+    AND external_record_id = $2
+ORDER BY
+    transaction_id
+LIMIT
+    1;
+
+-- name: ListNoteCash :many
+-- A273: the cash postings on the account that no record confirms of the trades of the note of
+-- the transaction, by transaction id; none when the transaction belongs to no note.
+SELECT
+    p.transaction_id,
+    p.amount
+FROM
+    ledger_posting p
+    JOIN ledger_trade tr ON tr.books_id = p.books_id
+    AND tr.transaction_id = p.transaction_id
+WHERE
+    p.books_id = @books_id
+    AND p.account_id = @account_id
+    AND NOT p.voided
+    AND p.external_record_id IS NULL
+    AND tr.note_id = (
+        SELECT
+            n.note_id
+        FROM
+            ledger_trade n
+        WHERE
+            n.books_id = @books_id
+            AND n.transaction_id = @transaction_id
+    )
+ORDER BY
+    p.transaction_id;
+
+-- name: CountRecordPostings :one
+-- A273: the postings an external record confirms.
+SELECT
+    count(*)
+FROM
+    ledger_posting
+WHERE
+    books_id = @books_id
+    AND external_record_id = @external_record_id;

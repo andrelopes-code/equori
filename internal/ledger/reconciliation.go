@@ -142,3 +142,13 @@ func (m *Module) GroupableTransactions(
 ) {
 	return m.svc.GroupableTransactions(ctx, booksID, txIDs)
 }
+
+// NoteCash returns the trades of the note of txID whose cash posting on the account no record
+// confirms, and their sum (A273 NM4).
+func (m *Module) NoteCash(
+	ctx context.Context,
+	booksID int64,
+	txID, accountID uuid.UUID,
+) ([]uuid.UUID, int64, error) {
+	return m.svc.NoteCash(ctx, booksID, txID, accountID)
+}

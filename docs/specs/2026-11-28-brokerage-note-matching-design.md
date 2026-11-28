@@ -75,15 +75,15 @@ Evidence in the owner's book on 2026-11-28: four B3 lines; the three of a one-or
 
 | ID | Rules | Scenario |
 |---|---|---|
-| S704 | NM1, NM3, NM4 | The note of S427 paid from a checking account of the brokerage's institution, then a statement line of −6007.51 two days later: the import matches 1 and creates 0; both cash postings carry the record. |
-| S705 | NM3 | Two notes of the same day (−6007.51 and −1000.00) and two lines: each line confirms its note. |
-| S706 | NM3 | A note with a buy of −3000.00 and a sale of +1200.00: a line of −1800.00 confirms both. |
-| S707 | NM5 | Undo of S704's link: both postings released; the record in review with the note as its candidate. |
-| S708 | NM8, NM9 | Two trades recorded by `POST /trades` (−300.00, −200.00) and a line of −500.00: review, reason `unlinked_trades`, created 0. `match` with both ids links them; with one id, 422 `match_amount`. |
-| S709 | NM8 | A line of −45.90 on an account with no unconfirmed trade within 10 days: created, as today. |
-| S710 | NM2 | The migration gives one `note_id` to two trades of one `created_at`, date and cash account, and none to a trade alone. |
-| S711 | NM3, NM4 | A note of −6007.51 and a line of −6007.53: review (probable) with the note as candidate; `match` is 422 `match_amount` (difference −0.02) and both trades keep their amounts. |
-| S712 | NM6 | The bank changes the amount of S704's line: the record goes to review (changed); no trade changes. |
+| S779 | NM1, NM3, NM4 | The note of S427 paid from a checking account of the brokerage's institution, then a statement line of −6007.51 two days later: the import matches 1 and creates 0; both cash postings carry the record. |
+| S780 | NM3 | Two notes of the same day (−6007.51 and −1000.00) and two lines: each line confirms its note. |
+| S781 | NM3 | A note with a buy of −3000.00 and a sale of +1200.00: a line of −1800.00 confirms both. |
+| S782 | NM5 | Undo of S779's link: both postings released; the record in review with the note as its candidate. |
+| S783 | NM8, NM9 | Two trades recorded by `POST /trades` (−300.00, −200.00) and a line of −500.00: review, reason `unlinked_trades`, created 0. `match` with both ids links them; with one id, 422 `match_amount`. |
+| S784 | NM8 | A line of −45.90 on an account with no unconfirmed trade within 10 days: created, as today. |
+| S785 | NM2 | The migration gives one `note_id` to two trades of one `created_at`, date and cash account, and none to a trade alone. |
+| S786 | NM3, NM4 | A note of −6007.51 and a line of −6007.53: review (probable) with the note as candidate; `match` is 422 `match_amount` (difference −0.02) and both trades keep their amounts. |
+| S787 | NM6 | The bank changes the amount of S779's line: the record goes to review (changed); no trade changes. |
 
 ## 7. Cross-cutting questions
 
@@ -109,15 +109,15 @@ Evidence in the owner's book on 2026-11-28: four B3 lines; the three of a one-or
 | D3 | A link is an automatic decision with its undo (NM5); a manual `match` is recorded as today. |
 | D4 | Automatic link only for a note the owner recorded (NM3) under A100; any other case waits for review (NM8). Importing the same file twice creates nothing (dedup unchanged). |
 | D5 | Does not apply: no diagnostic field. |
-| S1 | `transaction_ids` in `RecordResolution` and `match_amount` change `api/openapi.yaml`; `tool_exposure_test.go` and the review tool follow; `match_amount` has an HTTP test (S708). |
+| S1 | `transaction_ids` in `RecordResolution` and `match_amount` change `api/openapi.yaml`; `tool_exposure_test.go` and the review tool follow; `match_amount` has an HTTP test (S783). |
 | S2 | The review of NM10 follows the phone scope of the review screen. |
 | S3 | The guide article of the review screen and `investment_operations` state NM3 and NM10. |
 | S4 | The review tool of the assistant takes `transaction_ids`. |
-| X1 | S704 to S712 through `internal/apitest`. |
-| X2 | S704 runs once more in a book of `apitest.Neutral`; the rules read no regional value. |
+| X1 | S779 to S787 through `internal/apitest`. |
+| X2 | Does not apply beyond R1: matching reads no regional value, and the scenarios run in a Brazilian book. |
 
 ## 8. Left to the builder
 
-- The order of the work: NM11 first; NM1 to NM7 (S704 to S707, S710 to S712); NM8 to NM10 (S708, S709); NM12 last.
+- The order of the work: NM11 first; NM1 to NM7 (S779 to S782, S785 to S787); NM8 to NM10 (S783, S784); NM12 last.
 - Where the note candidate is built: in `ListUnlinkedPostings` or in `app.unlinked`, as long as the trades of a note are never also single candidates.
 - The rule of NM7 as the code holds it today, read before the change and kept.

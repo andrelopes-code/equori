@@ -2,6 +2,7 @@ package app
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -212,4 +213,94 @@ func groupLineParts(parts []GroupPart) []domain.LinePart {
 	}
 
 	return lineParts
+}
+
+// freeLinks returns, for each transaction, the free posting on the account the record links, or
+// uuid.Nil when the record already confirms it. Every transaction is checked before any is
+// linked, so a note links whole or not at all (A273 NM4); conflict is true when one has no free
+// posting or is voided.
+func freeLinks(
+	ctx context.Context,
+	r Repository,
+	booksID int64,
+	recordID, accountID uuid.UUID,
+	txIDs []uuid.UUID,
+) (free []uuid.UUID, conflict bool, err error) {
+	free = make([]uuid.UUID, len(txIDs))
+	for i, txID := range txIDs {
+		links, err := r.LockAccountPostingLinks(ctx, booksID, txID, accountID)
+		if err != nil {
+			return nil, false, err
+		}
+
+		if slices.ContainsFunc(links, func(l PostingLink) bool { return l.RecordID == recordID }) {
+			continue
+		}
+
+		j := slices.IndexFunc(links, func(l PostingLink) bool { return l.RecordID == uuid.Nil })
+		if j < 0 || links[j].Voided {
+			return nil, true, nil
+		}
+
+		free[i] = links[j].PostingID
+	}
+
+	return free, false, nil
+}
+
+// NoteCash returns the trades of the note of txID whose cash posting on the account no record
+// confirms, by transaction id, and the sum of those postings; none without a note (A273 NM4).
+func (s *Service) NoteCash(
+	ctx context.Context,
+	booksID int64,
+	txID, accountID uuid.UUID,
+) ([]uuid.UUID, int64, error) {
+	rows, err := s.repo.NoteCash(ctx, booksID, txID, accountID)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	ids := make([]uuid.UUID, len(rows))
+
+	var sum int64
+	for i, row := range rows {
+		ids[i], sum = row.TransactionID, sum+row.Amount
+	}
+
+	return ids, sum, nil
+}
+
+// collapseNotes makes the unconfirmed postings of one note one candidate: the smallest
+// transaction id, with the sum of the amounts and the other ids ascending (A273 NM3). The
+// result is in date, then transaction id order.
+func collapseNotes(rows []UnlinkedPosting) []UnlinkedPosting {
+	byID := func(a, b UnlinkedPosting) int {
+		return bytes.Compare(a.TransactionID[:], b.TransactionID[:])
+	}
+
+	sorted := slices.SortedFunc(slices.Values(rows), byID)
+	head := map[uuid.UUID]int{}
+
+	out := make([]UnlinkedPosting, 0, len(rows))
+	for _, row := range sorted {
+		i, ok := head[row.NoteID]
+		if row.NoteID == uuid.Nil || !ok {
+			if row.NoteID != uuid.Nil {
+				head[row.NoteID] = len(out)
+			}
+
+			out = append(out, row)
+
+			continue
+		}
+
+		out[i].Amount += row.Amount
+		out[i].Others = append(out[i].Others, row.TransactionID)
+	}
+
+	slices.SortStableFunc(out, func(a, b UnlinkedPosting) int {
+		return cmp.Or(a.Date.Compare(b.Date), byID(a, b))
+	})
+
+	return out
 }

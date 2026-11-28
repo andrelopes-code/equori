@@ -53,6 +53,8 @@ func (r *Repository) UnlinkedPostings(
 			Amount:        row.Amount,
 			PayeeID:       row.PayeeID.UUID,
 			Description:   row.Description,
+			Trade:         row.Trade,
+			NoteID:        row.NoteID.UUID,
 		}
 	}), err
 }
@@ -322,4 +324,33 @@ func (r *Repository) ImportCounterparts(
 
 func (r *Repository) ClearRecordLinks(ctx context.Context, booksID int64, txID uuid.UUID) error {
 	return r.q.ClearRecordLinks(ctx, ClearRecordLinksParams{BooksID: booksID, TransactionID: txID})
+}
+
+func (r *Repository) NoteCash(
+	ctx context.Context,
+	booksID int64,
+	txID, accountID uuid.UUID,
+) ([]app.UnlinkedPosting, error) {
+	rows, err := r.q.ListNoteCash(ctx, ListNoteCashParams{
+		BooksID:       booksID,
+		AccountID:     accountID,
+		TransactionID: txID,
+	})
+
+	return mapAll(rows, func(row ListNoteCashRow) app.UnlinkedPosting {
+		return app.UnlinkedPosting{TransactionID: row.TransactionID, Amount: row.Amount}
+	}), err
+}
+
+func (r *Repository) RecordPostingCount(
+	ctx context.Context,
+	booksID int64,
+	recordID uuid.UUID,
+) (int, error) {
+	n, err := r.q.CountRecordPostings(ctx, CountRecordPostingsParams{
+		BooksID:          booksID,
+		ExternalRecordID: nullUUID(recordID),
+	})
+
+	return int(n), err
 }

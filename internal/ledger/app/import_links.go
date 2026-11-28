@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -67,6 +66,11 @@ type UnlinkedPosting struct {
 	Description   string
 	// StatementID is the card statement of the posting, uuid.Nil without one.
 	StatementID uuid.UUID
+	// Trade is true for the cash posting of a trade; NoteID is the trade's brokerage note.
+	Trade  bool
+	NoteID uuid.UUID
+	// Others are the other trades of a note candidate, ascending; nil for one posting (A273 NM3).
+	Others []uuid.UUID
 }
 
 // UnconfirmedPostings lists the first posting of each transaction on the account that no
@@ -82,15 +86,17 @@ func (s *Service) UnconfirmedPostings(
 }
 
 // UnlinkedPostings lists the account's postings in [from, to] whose transaction is not
-// voided and carries no external record (I07). Ingestion chooses among them (chapter 5,
-// 5.7, Matcher).
+// voided and carries no external record (I07), the trades of a note as one (A273 NM3).
+// Ingestion chooses among them (chapter 5, 5.7, Matcher).
 func (s *Service) UnlinkedPostings(
 	ctx context.Context,
 	booksID int64,
 	accountID uuid.UUID,
 	from, to time.Time,
 ) ([]UnlinkedPosting, error) {
-	return s.repo.UnlinkedPostings(ctx, booksID, accountID, from, to)
+	rows, err := s.repo.UnlinkedPostings(ctx, booksID, accountID, from, to)
+
+	return collapseNotes(rows), err
 }
 
 // PostingLink is a posting on an account and the external record that confirms it.
@@ -278,6 +284,9 @@ type Match struct {
 	RecordID, TransactionID, AccountID uuid.UUID
 	// KeepPending links a line the institution has not settled without clearing the posting.
 	KeepPending bool
+	// Others are the other transactions the record confirms with TransactionID, as the trades of
+	// a note (A273 NM4); the match links all of them or none.
+	Others []uuid.UUID
 }
 
 // ClearMatched links one record; a transaction carrying another record is ErrAlreadyMatched.
@@ -357,43 +366,30 @@ func (s *Service) clearMatched(
 	booksID int64,
 	m Match,
 ) (conflict bool, err error) {
-	links, err := r.LockAccountPostingLinks(ctx, booksID, m.TransactionID, m.AccountID)
-	if err != nil {
-		return false, err
+	txIDs := append([]uuid.UUID{m.TransactionID}, m.Others...)
+
+	free, conflict, err := freeLinks(ctx, r, booksID, m.RecordID, m.AccountID, txIDs)
+	if err != nil || conflict {
+		return conflict, err
 	}
 
-	if slices.ContainsFunc(
-		links,
-		func(l PostingLink) bool { return l.RecordID == m.RecordID },
-	) {
-		return false, nil
+	for i, txID := range txIDs {
+		if free[i] == uuid.Nil {
+			continue
+		}
+
+		if err := r.LinkExternalRecord(ctx, booksID, free[i], m.RecordID); err != nil {
+			return false, err
+		}
+
+		if m.KeepPending {
+			continue
+		}
+
+		if err := r.ClearPendingPostings(ctx, booksID, txID, m.AccountID); err != nil {
+			return false, err
+		}
 	}
 
-	free := slices.IndexFunc(
-		links,
-		func(l PostingLink) bool { return l.RecordID == uuid.Nil },
-	)
-	if free < 0 || links[free].Voided {
-		return true, nil
-	}
-
-	if err := r.LinkExternalRecord(
-		ctx,
-		booksID,
-		links[free].PostingID,
-		m.RecordID,
-	); err != nil {
-		return false, err
-	}
-
-	if m.KeepPending {
-		return false, nil
-	}
-
-	return false, r.ClearPendingPostings(
-		ctx,
-		booksID,
-		m.TransactionID,
-		m.AccountID,
-	)
+	return false, nil
 }

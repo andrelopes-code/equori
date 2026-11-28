@@ -496,8 +496,9 @@ func TestDBInvestmentIncomeTypeIsAnIdentifier(t *testing.T) {
 	}
 }
 
-// A172 (I07): a record confirms one posting.
-func TestDBRejectsOneRecordOnTwoPostings(t *testing.T) {
+// A273 (I07 as amended): a record confirms one or more postings, as the bank line of a note
+// confirms each of its trades.
+func TestDBAllowsOneRecordOnTwoPostings(t *testing.T) {
 	t.Parallel()
 	f := newSchemaFixture(t)
 
@@ -533,7 +534,44 @@ func TestDBRejectsOneRecordOnTwoPostings(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	requireViolation(t, link(), uniqueViolation, "ledger_posting_external_record_idx")
+	if err := link(); err != nil {
+		t.Fatalf("second posting of the record: %v", err)
+	}
+}
+
+// A273 (I07 as amended): the postings of one record are on one account.
+func TestDBRejectsOneRecordOnTwoAccounts(t *testing.T) {
+	t.Parallel()
+	f := newSchemaFixture(t)
+
+	id, err := f.recordTx(
+		t,
+		f.booksID,
+		"2026-03-01",
+		postingRow{f.checking, -10000},
+		postingRow{f.food, 10000},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	link := func(position int) error {
+		_, err := f.pool.Exec(
+			t.Context(),
+			`UPDATE ledger_posting SET external_record_id = '01a22000-0000-7000-8000-000000000001'
+			 WHERE transaction_id = $1 AND position = $2`,
+			id,
+			position,
+		)
+
+		return err
+	}
+
+	if err := link(0); err != nil {
+		t.Fatal(err)
+	}
+
+	requireViolation(t, link(1), checkViolation, "postings of one account")
 }
 
 // A228 IO26: the detail of a corporate action belongs to a book and keeps a cost to a bonus.

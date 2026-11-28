@@ -133,6 +133,13 @@ type Ledger interface {
 	// RecordImported creates the transactions of the lines, ids in input order; a refused
 	// line is a *RejectedLine and creates none.
 	RecordImported(ctx context.Context, booksID int64, lines []NewLine) ([]uuid.UUID, error)
+	// NoteCash returns the trades of the note of txID whose cash posting on the account no
+	// record confirms, by id, and their sum; none without a note (A273 NM4).
+	NoteCash(
+		ctx context.Context,
+		booksID int64,
+		txID, accountID uuid.UUID,
+	) ([]uuid.UUID, int64, error)
 	// ConfirmLine corrects the transaction to the line's amount and date (A101); a voided
 	// transaction is ErrTransactionVoided and a reconciled posting ErrReconciled.
 	ConfirmLine(

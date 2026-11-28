@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 
 	"github.com/google/uuid"
@@ -202,22 +203,23 @@ func (s *Service) resolveMatch(
 		return s.resolveTransfer(ctx, booksID, rec, txID)
 	}
 
-	// A101: the institution's amount and date win; the owner's classification stays.
-	if err := s.ledger.ConfirmLine(
-		ctx,
-		booksID,
-		txID,
-		rec.AccountID,
-		rec.Amount,
-		rec.Date,
-	); err != nil {
+	others, err := s.noteOthers(ctx, booksID, rec, txID)
+	if err != nil {
 		return err
+	}
+
+	// A101: the institution's amount and date win on one posting; a note keeps its trades (A273).
+	if others == nil {
+		err := s.ledger.ConfirmLine(ctx, booksID, txID, rec.AccountID, rec.Amount, rec.Date)
+		if err != nil {
+			return err
+		}
 	}
 
 	conflicts, err := s.ledger.ClearMatched(
 		ctx,
 		booksID,
-		[]Match{{RecordID: rec.ID, TransactionID: txID, AccountID: rec.AccountID}},
+		[]Match{{RecordID: rec.ID, TransactionID: txID, AccountID: rec.AccountID, Others: others}},
 	)
 	if err != nil {
 		return err
@@ -351,4 +353,33 @@ func (s *Service) Unconfirmed(
 	ps, err := s.ledger.UnconfirmedPostings(ctx, booksID, accountID, *feed.From, to)
 
 	return ps, target.Currency, err
+}
+
+// noteOthers returns the other trades of txID's note that the record confirms with it, nil when
+// txID stands alone; a note whose sum differs from the line is match_amount (A273 NM4).
+func (s *Service) noteOthers(
+	ctx context.Context,
+	booksID int64,
+	rec *domain.ExternalRecord,
+	txID uuid.UUID,
+) ([]uuid.UUID, error) {
+	ids, sum, err := s.ledger.NoteCash(ctx, booksID, txID, rec.AccountID)
+	if err != nil || len(ids) < 2 {
+		return nil, err
+	}
+
+	if sum != rec.Amount {
+		return nil, &LedgerRefusal{
+			Code:  "match_amount",
+			Field: "transaction_id",
+			Message: fmt.Sprintf(
+				"the trades of the note sum to %d minor units and the line to %d, a difference of %d",
+				sum,
+				rec.Amount,
+				rec.Amount-sum,
+			),
+		}
+	}
+
+	return slices.DeleteFunc(ids, func(id uuid.UUID) bool { return id == txID }), nil
 }

@@ -78,9 +78,9 @@ func TestCorrectionKeepsTheNote(t *testing.T) {
 	}
 }
 
-// S710 (A273 NM2): the migration gives one note id to the trades recorded in one database
+// S785 (A273 NM2): the migration gives one note id to the trades recorded in one database
 // transaction on one date and cash account, and none to a trade recorded alone.
-func TestS710NoteBackfill(t *testing.T) {
+func TestS785NoteBackfill(t *testing.T) {
 	t.Parallel()
 	f := newInvestFixture(t)
 

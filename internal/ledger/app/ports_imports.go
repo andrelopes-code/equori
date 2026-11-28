@@ -37,6 +37,15 @@ type importStore interface {
 		accountID uuid.UUID,
 		from, to time.Time,
 	) ([]UnlinkedPosting, error)
+	// NoteCash returns the unconfirmed cash postings on the account of the trades of the
+	// transaction's note, by transaction id; none without a note (A273).
+	NoteCash(
+		ctx context.Context,
+		booksID int64,
+		txID, accountID uuid.UUID,
+	) ([]UnlinkedPosting, error)
+	// RecordPostingCount counts the postings an external record confirms (A273).
+	RecordPostingCount(ctx context.Context, booksID int64, recordID uuid.UUID) (int, error)
 	UnconfirmedPostings(
 		ctx context.Context,
 		booksID int64,
