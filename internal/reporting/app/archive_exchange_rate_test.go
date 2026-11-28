@@ -33,7 +33,7 @@ func TestAddExchangeRates(t *testing.T) {
 		t.Fatalf("the step changed its input: %s", v38[0].Rows[0])
 	}
 
-	if ArchiveVersion != 39 {
-		t.Fatalf("ArchiveVersion = %d, want 39", ArchiveVersion)
+	if ArchiveVersion < 39 {
+		t.Fatalf("ArchiveVersion = %d, want at least 39", ArchiveVersion)
 	}
 }

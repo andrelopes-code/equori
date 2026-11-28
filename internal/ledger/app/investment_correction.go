@@ -43,6 +43,8 @@ func (s *Service) CorrectTrade(
 			return err
 		}
 
+		o.NoteID = prev.Trade.NoteID
+
 		next, err := s.buildTrade(ctx, r, booksID, o, security, cash, base, id)
 		if err != nil {
 			return err

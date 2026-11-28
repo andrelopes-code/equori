@@ -135,6 +135,7 @@ func (r *Repository) insertTrade(ctx context.Context, t domain.Transaction) erro
 		DayTradeCost:     tr.DayTradeCost.Amount(),
 		Currency:         string(tr.Gross.Currency()),
 		ExchangeRate:     rateColumn(tr.ExchangeRate),
+		NoteID:           nullUUID(tr.NoteID),
 	})
 }
 

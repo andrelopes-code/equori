@@ -38,6 +38,8 @@ type TradeOrder struct {
 	// when the cash is in another currency than the base (foreign cash FC2).
 	ExchangeRate *money.Rate
 	Description  string
+	// NoteID is the brokerage note of the order, uuid.Nil for a trade recorded alone (A273 NM1).
+	NoteID uuid.UUID
 }
 
 // Trade is the D1 detail stored with a trade transaction (P8 amendment A68). Cost is
@@ -55,6 +57,8 @@ type Trade struct {
 	// DayTradeQuantity and DayTradeCost are the part of a sale that closes the purchases of its
 	// date (A228 IO12); zero on a purchase. The cost is in the cash currency.
 	DayTradeQuantity, DayTradeCost money.Money
+	// NoteID is the brokerage note of the trade, uuid.Nil for a trade recorded alone (A273 NM1).
+	NoteID uuid.UUID
 }
 
 // Holding is the security account on the trade date: quantity is the sum of its

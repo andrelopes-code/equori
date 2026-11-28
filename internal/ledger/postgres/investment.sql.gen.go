@@ -397,7 +397,8 @@ INSERT INTO
         day_trade_quantity,
         day_trade_cost,
         currency,
-        exchange_rate
+        exchange_rate,
+        note_id
     )
 VALUES
     (
@@ -415,7 +416,8 @@ VALUES
         $12,
         $13,
         $14,
-        $15
+        $15,
+        $16
     )
 `
 
@@ -435,6 +437,7 @@ type InsertTradeParams struct {
 	DayTradeCost     int64
 	Currency         string
 	ExchangeRate     pgtype.Numeric
+	NoteID           uuid.NullUUID
 }
 
 func (q *Queries) InsertTrade(ctx context.Context, arg InsertTradeParams) error {
@@ -454,6 +457,7 @@ func (q *Queries) InsertTrade(ctx context.Context, arg InsertTradeParams) error 
 		arg.DayTradeCost,
 		arg.Currency,
 		arg.ExchangeRate,
+		arg.NoteID,
 	)
 	return err
 }
@@ -602,7 +606,7 @@ func (q *Queries) ListInvestmentIncome(ctx context.Context, arg ListInvestmentIn
 
 const listTrades = `-- name: ListTrades :many
 SELECT
-    transaction_id, books_id, account_id, cash_account_id, side, quantity, unit_price, gross, fees, taxes, cost, currency, day_trade_quantity, day_trade_cost, exchange_rate
+    transaction_id, books_id, account_id, cash_account_id, side, quantity, unit_price, gross, fees, taxes, cost, currency, day_trade_quantity, day_trade_cost, exchange_rate, note_id
 FROM
     ledger_trade
 WHERE
@@ -640,6 +644,7 @@ func (q *Queries) ListTrades(ctx context.Context, arg ListTradesParams) ([]Ledge
 			&i.DayTradeQuantity,
 			&i.DayTradeCost,
 			&i.ExchangeRate,
+			&i.NoteID,
 		); err != nil {
 			return nil, err
 		}

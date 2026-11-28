@@ -119,6 +119,8 @@ func (s *Service) buildTrade(
 		return domain.Transaction{}, err
 	}
 
+	trade.NoteID = o.NoteID
+
 	return domain.Transaction{
 		BooksID:           booksID,
 		Date:              o.Date,

@@ -65,7 +65,9 @@ func (s *Service) RecordBrokerageNote(
 			return err
 		}
 
+		note := uuid.Must(uuid.NewV7())
 		for _, i := range buysFirst(n.Orders) {
+			orders[i].NoteID = note
 			created[i], err = s.recordTrade(ctx, r, booksID, orders[i], base)
 			if err != nil {
 				return inOrder(err, i)

@@ -61,6 +61,7 @@ func (r *Repository) toTrade(
 		Gross:            amounts[0],
 		Fees:             amounts[1],
 		Taxes:            amounts[2],
+		NoteID:           row.NoteID.UUID,
 	}
 
 	trade.ExchangeRate, err = optionalRate(row.ExchangeRate)

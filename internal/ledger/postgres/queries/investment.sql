@@ -15,7 +15,8 @@ INSERT INTO
         day_trade_quantity,
         day_trade_cost,
         currency,
-        exchange_rate
+        exchange_rate,
+        note_id
     )
 VALUES
     (
@@ -33,7 +34,8 @@ VALUES
         @day_trade_quantity,
         @day_trade_cost,
         @currency,
-        sqlc.narg (exchange_rate)
+        sqlc.narg (exchange_rate),
+        sqlc.narg (note_id)
     );
 
 -- name: ListTrades :many
