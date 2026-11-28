@@ -10,6 +10,7 @@ import type { components } from "@/api/schema.gen";
 import { useResolveRecord } from "@/features/accounts/api";
 import { CandidateList } from "@/features/accounts/candidates/candidate-list";
 import { GroupConfirm } from "@/features/accounts/review/group-confirm";
+import { TradesConfirm } from "@/features/accounts/trades-confirm/trades-confirm";
 import { TransferCandidateList } from "@/features/accounts/transfer-candidates/transfer-candidate-list";
 import type { MessageKey } from "@/i18n/catalog.en";
 import { formatDate } from "@/i18n/format";
@@ -174,8 +175,19 @@ export function ReviewRecord({
           }}
         />
       )}
+      {record.review_reason === "unlinked_trades" && (
+        <TradesConfirm
+          record={record}
+          scale={scale}
+          busy={pending === "trades"}
+          onConfirm={(transactionIds) => {
+            run({ action: "match", transaction_ids: transactionIds }, "trades");
+          }}
+        />
+      )}
       {record.review_reason !== "group" &&
-        record.review_reason !== "transfer" && (
+        record.review_reason !== "transfer" &&
+        record.review_reason !== "unlinked_trades" && (
           <CandidateList
             record={record}
             scale={scale}

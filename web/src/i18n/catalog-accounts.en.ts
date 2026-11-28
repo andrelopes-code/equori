@@ -664,6 +664,10 @@ export const accountsEn = {
     "This line looks like a reserve's withdrawal that the bank listed under this account, but the reported balance did not confirm it. Discard it if it did not move this account; create it if it did.",
   "batch.reason.unlinked_trades":
     "This line may pay trades already recorded on this account, and none of them alone has its amount. Mark the trades it pays; create it if it is something else.",
+  "batch.trades.label": "Trades this line may pay",
+  "batch.trades.total": "Marked {total} of {line}",
+  "batch.trades.difference": "Difference {difference}",
+  "batch.trades.confirm": "Confirm the marked trades",
   "batch.group.confirm": "Confirm the group",
   "batch.group.lines": "Group of {count} bank lines.",
   "batch.unapplied": "Change not applied: {change}",

@@ -662,6 +662,10 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
     "Esta linha parece a saída de uma reserva que o banco listou nesta conta, mas o saldo informado não confirmou. Descarte se ela não mexeu nesta conta; crie se mexeu.",
   "batch.reason.unlinked_trades":
     "Esta linha pode pagar compras ou vendas já registradas nesta conta, e nenhuma delas sozinha tem o valor dela. Marque as que ela paga; crie se for outra coisa.",
+  "batch.trades.label": "Compras que esta linha pode pagar",
+  "batch.trades.total": "Marcado {total} de {line}",
+  "batch.trades.difference": "Diferença {difference}",
+  "batch.trades.confirm": "Confirmar as compras marcadas",
   "batch.group.confirm": "Confirmar o grupo",
   "batch.group.lines": "Grupo de {count} linhas do banco.",
   "batch.unapplied": "Alteração não aplicada: {change}",
