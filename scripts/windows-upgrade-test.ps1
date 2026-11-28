@@ -24,6 +24,10 @@ function Install([string]$Zip) {
     $env:EQUORI_LANG = 'en'
     $env:EQUORI_ZIP = $Zip
     $env:EQUORI_SUMS = $sums
+    # The feeds of scripts/upgrade-test.sh point at a closed local port: a fetch of real rates
+    # would revise the stored ones between the two snapshots. equori.exe inherits them.
+    $env:EQUORI_FEED_BR_CDI_URL = 'http://127.0.0.1:9'
+    $env:EQUORI_FEED_BR_IPCA_URL = 'http://127.0.0.1:9'
     # Unset, Windows PowerShell 5.1 does not inherit the PowerShell 7 modules of pwsh.
     $modules = $env:PSModulePath
     $env:PSModulePath = $null
@@ -38,7 +42,7 @@ function Install([string]$Zip) {
     } finally {
         $env:PSModulePath = $modules
         # The variables of install.ps1 hold for the child alone: equori-cli warns on them.
-        foreach ($name in 'EQUORI_DIR', 'EQUORI_LANG', 'EQUORI_ZIP', 'EQUORI_SUMS') {
+        foreach ($name in 'EQUORI_DIR', 'EQUORI_LANG', 'EQUORI_ZIP', 'EQUORI_SUMS', 'EQUORI_FEED_BR_CDI_URL', 'EQUORI_FEED_BR_IPCA_URL') {
             Remove-Item "Env:$name" -ErrorAction SilentlyContinue
         }
     }
@@ -54,6 +58,20 @@ FROM information_schema.columns
 WHERE table_schema = 'public' AND column_name IN ('user_id', 'books_id')
   AND table_name NOT LIKE 'outbox\_%' AND table_name NOT IN ('identity_session', 'identity_membership')
 ORDER BY table_name \gexec
+'@
+$ratesSQL = @'
+INSERT INTO marketdata_feed (id, enabled) VALUES ('br_cdi', true), ('br_ipca', true)
+ON CONFLICT (id) DO UPDATE SET enabled = true;
+INSERT INTO marketdata_index_rate (index_id, date, rate, source)
+SELECT 'cdi', d::date, 0.0004, 'br_cdi'
+FROM generate_series(current_date - interval '12 years', current_date, interval '1 day') d
+WHERE extract(isodow FROM d) < 6
+ON CONFLICT DO NOTHING;
+INSERT INTO marketdata_index_rate (index_id, date, rate, source)
+SELECT 'ipca', d::date, 0.004, 'br_ipca'
+FROM generate_series(date_trunc('month', current_date - interval '12 years'), current_date,
+    interval '1 month') d
+ON CONFLICT DO NOTHING;
 '@
 $dsn = "host=$($data -replace '\\', '/')/run user=equori dbname=equori"
 function Snapshot { $snapshotSQL | & $Psql $dsn -At -v ON_ERROR_STOP=1 }
@@ -76,6 +94,10 @@ try {
     $token = ([uri]$url).Fragment -replace '^#token=', ''
     $body = @{ token = $token; email = 'upgrade@equori.test'; password = 'equori-upgrade-test'; language = 'pt'; region = 'BR'; update_check = $false } | ConvertTo-Json
     Invoke-WebRequest -UseBasicParsing -Method Post -ContentType 'application/json' -Body $body "$base/api/v1/setup" | Out-Null
+    # The rates of scripts/upgrade-test.sh: the seeder prices fixed income on the cdi and the ipca,
+    # and a new instance enables no feed.
+    $ratesSQL | & $Psql $dsn -q -v ON_ERROR_STOP=1
+    if ($LASTEXITCODE -ne 0) { throw 'storing the index rates failed' }
     $src = Join-Path $env:RUNNER_TEMP 'upgrade-src'
     git worktree add --detach $src $PreviousRef | Out-Null
     Push-Location $src
