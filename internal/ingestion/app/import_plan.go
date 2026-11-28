@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -175,6 +176,8 @@ func (p *importPlan) route(
 	grouped map[int]uuid.UUID,
 	held map[int]bool,
 ) {
+	p.postings = untaken(p.postings, assigned)
+
 	for i, a := range assigned {
 		rec := p.scoring[i].rec
 		if repeated[i] {
@@ -318,4 +321,19 @@ func (p *importPlan) awaitsTrades(rec *domain.ExternalRecord) bool {
 		domain.ReviewUnlinkedTrades, near
 
 	return true
+}
+
+// untaken leaves out of postings the transactions a line of the batch links, so they send no
+// other line of the batch to review (A273 NM8).
+func untaken(postings []domain.LedgerPosting, assigned []domain.Assignment) []domain.LedgerPosting {
+	taken := map[uuid.UUID]bool{}
+	for _, a := range assigned {
+		if a.Zone == domain.ZoneLink {
+			taken[a.TransactionID] = true
+		}
+	}
+
+	return slices.DeleteFunc(slices.Clone(postings), func(p domain.LedgerPosting) bool {
+		return taken[p.TransactionID]
+	})
 }

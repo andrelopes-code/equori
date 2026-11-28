@@ -60,7 +60,7 @@ Evidence in the owner's book on 2026-11-28: four B3 lines; the three of a one-or
 
 | ID | Rule |
 |---|---|
-| NM8 | A line in zone New on an account that holds, within 10 days of the line, a trade cash posting of the line's sign that no record confirms, goes to review (probable, reason `unlinked_trades`) instead of being created. |
+| NM8 | A line in zone New on an account that holds, within 10 days of the line, a trade cash posting of the line's sign that no record confirms and no other line of the batch links, goes to review (probable, reason `unlinked_trades`) instead of being created, when its amount lies between the smallest of those trades and their sum, each widened by the 20% of A98. A line outside those bounds pays none of their sums and is created. |
 | NM9 | The resolution `match` takes `transaction_ids` (1 to 50) as an alternative to one candidate. Each transaction has a posting on the record's account that no record confirms; their sum equals the line's amount, else 422 `match_amount` with the difference. The postings link as NM4. |
 | NM10 | The review of such a line lists the unconfirmed postings of the account within 10 days, with a checkbox each, the running total and the line's amount; confirmation is enabled when they are equal. |
 

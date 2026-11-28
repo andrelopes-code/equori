@@ -31,7 +31,11 @@ func TestNearTrades(t *testing.T) {
 		want   []uuid.UUID
 	}{
 		{name: "a debit", amount: -50000, want: []uuid.UUID{buy, note, other}},
-		{name: "a credit", amount: 100000, want: []uuid.UUID{sale}},
+		{name: "a credit", amount: 12000, want: []uuid.UUID{sale}},
+		// A line below the smallest trade, or above all of them, pays none of their sums.
+		{name: "a debit below every trade", amount: -5000, want: nil},
+		{name: "a debit above all trades", amount: -200000, want: nil},
+		{name: "a credit above the sale", amount: 100000, want: nil},
 	}
 
 	for _, tc := range tests {

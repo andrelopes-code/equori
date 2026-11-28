@@ -431,3 +431,22 @@ func TestS784LinesNotNearTradesAreCreated(t *testing.T) {
 		}
 	})
 }
+
+// A273 NM8: a trade that another line of the same batch confirms is no longer unconfirmed, so it
+// sends no line to review.
+func TestTradeLinkedInTheBatchSendsNoLineToReview(t *testing.T) {
+	t.Parallel()
+	f := newNoteFixture(t)
+	f.note("2026-10-20", 0, f.order("buy", "PETR4", 10, "30.00"))
+	f.debit("n1", "2026-10-22", "-300.00")
+	f.debit("n2", "2026-10-22", "-280.00")
+	f.sync()
+
+	if state, _ := f.recordOf("n1"); state != "matched" {
+		t.Fatalf("n1 state = %s, want matched", state)
+	}
+
+	if r := f.review("n2"); r.State != "created" {
+		t.Fatalf("n2 = %+v, want created", r)
+	}
+}

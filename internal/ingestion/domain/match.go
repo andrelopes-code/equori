@@ -263,14 +263,33 @@ func reviewed(cands []Scored) []Scored {
 
 // NearTrades returns the trades of the line's sign within MatchHardLimit days of it that no
 // record confirms, in the order of postings, a note candidate followed by its other trades: a
-// line with none to link that may pay them waits for review (A273 NM8).
+// line with none to link that may pay them waits for review (A273 NM8). A line below the
+// smallest of them or above their sum, each widened by the amount bound of A98, pays none of
+// their sums and gets none.
 func NearTrades(l MatchLine, postings []LedgerPosting) []uuid.UUID {
-	var out []uuid.UUID
+	var (
+		out      []uuid.UUID
+		least    int64
+		sum      int64
+		matching bool
+	)
 
 	for _, p := range postings {
-		if p.Trade && (p.Amount < 0) == (l.Amount < 0) && dayGap(p.Date, l.Date) <= MatchHardLimit {
-			out = append(append(out, p.TransactionID), p.Others...)
+		if !p.Trade || (p.Amount < 0) != (l.Amount < 0) || dayGap(p.Date, l.Date) > MatchHardLimit {
+			continue
 		}
+
+		if !matching || abs(p.Amount) < least {
+			least = abs(p.Amount)
+		}
+
+		matching, sum = true, sum+abs(p.Amount)
+		out = append(append(out, p.TransactionID), p.Others...)
+	}
+
+	line := abs(l.Amount) * 100
+	if line < least*(100-amountBoundPercent) || line > sum*(100+amountBoundPercent) {
+		return nil
 	}
 
 	return out

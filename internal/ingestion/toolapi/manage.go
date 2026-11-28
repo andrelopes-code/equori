@@ -188,24 +188,7 @@ func applyImportsAction(
 	case "map_account":
 		return applyMapAccount(ctx, svc, names, booksID, a, in)
 	case "resolve_record":
-		rec, _, err := svc.Resolve(
-			ctx,
-			booksID,
-			a.record,
-			string(in.Resolution),
-			a.transaction,
-			nil,
-		)
-		if err != nil {
-			return manageImportsOut{}, err
-		}
-
-		out := manageImportsOut{RecordID: rec.ID.String(), State: string(rec.State)}
-		if rec.TransactionID != uuid.Nil {
-			out.TransactionID = rec.TransactionID.String()
-		}
-
-		return out, nil
+		return applyResolve(ctx, svc, booksID, a, in)
 	case "reopen_record":
 		rec, _, err := svc.Reopen(ctx, booksID, a.record)
 		if err != nil {
@@ -285,6 +268,28 @@ func applyMapAccount(
 		}
 
 		out.AccountName = named[*ext.AccountID]
+	}
+
+	return out, nil
+}
+
+// applyResolve settles the record with one transaction; the tool takes no transaction_ids, since
+// the catalog sits at its size ceiling (A273).
+func applyResolve(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	a importsAction,
+	in manageImportsIn,
+) (manageImportsOut, error) {
+	rec, _, err := svc.Resolve(ctx, booksID, a.record, string(in.Resolution), a.transaction, nil)
+	if err != nil {
+		return manageImportsOut{}, err
+	}
+
+	out := manageImportsOut{RecordID: rec.ID.String(), State: string(rec.State)}
+	if rec.TransactionID != uuid.Nil {
+		out.TransactionID = rec.TransactionID.String()
 	}
 
 	return out, nil
