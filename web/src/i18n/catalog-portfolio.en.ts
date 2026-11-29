@@ -79,6 +79,14 @@ export const portfolioEn = {
   "portfolio.quoteWarnings.other":
     "{count} holdings have a late or missing quote.",
   "portfolio.quoteWarnings.open": "Open {code}",
+  "portfolio.stalePrices.title": "Approximate return",
+  "portfolio.stalePrices.one":
+    "1 asset uses a quote older than 7 days on some date of the period.",
+  "portfolio.stalePrices.other":
+    "{count} assets use a quote older than 7 days on some date of the period.",
+  "portfolio.stalePrices.item":
+    "{instrument}: quote of {pricedOn} used on {valuedOn}",
+  "portfolio.stalePrices.rest": "and {rest} more",
   "portfolio.valueIn": "Valuation currency",
   "portfolio.by.type": "Type",
   "portfolio.by.currency": "Currency",

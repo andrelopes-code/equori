@@ -210,16 +210,21 @@ func (p ledgerPort) ValuedBalance(
 	accountID uuid.UUID,
 	date time.Time,
 	in money.Currency,
-) (money.Money, error) {
+) (money.Money, []app.Price, error) {
 	c, err := p.l.ValuedBalance(ctx, booksID, accountID, date, in)
 	switch {
 	case errors.Is(err, ledger.ErrNotFound):
-		return money.Money{}, fmt.Errorf("%w: %w", app.ErrNotFound, err)
+		return money.Money{}, nil, fmt.Errorf("%w: %w", app.ErrNotFound, err)
 	case errors.Is(err, ledger.ErrPriceMissing):
-		return money.Money{}, fmt.Errorf("%w: %w", app.ErrPriceMissing, err)
+		return money.Money{}, nil, fmt.Errorf("%w: %w", app.ErrPriceMissing, err)
 	}
 
-	return c.Value, err
+	prices := make([]app.Price, len(c.Prices))
+	for i, x := range c.Prices {
+		prices[i] = app.Price{Instrument: x.Instrument, Quote: x.Quote, Date: x.Date}
+	}
+
+	return c.Value, prices, err
 }
 
 func (p ledgerPort) RecordedYield(

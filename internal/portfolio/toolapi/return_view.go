@@ -5,7 +5,14 @@ import (
 
 	"github.com/andrelopes-code/equori/internal/platform/tool"
 	"github.com/andrelopes-code/equori/internal/portfolio/app"
+	"github.com/andrelopes-code/equori/internal/portfolio/domain"
 )
+
+type stalePriceView struct {
+	Instrument string `json:"instrument"`
+	ValuedOn   string `json:"valued_on"`
+	PricedOn   string `json:"priced_on"`
+}
 
 func excludedViewOf(e *app.Excluded) excludedView {
 	if e == nil {
@@ -62,6 +69,19 @@ func benchmarkOf(b *app.Benchmark) benchmarkView {
 		StartedLate:    b.StartedLate,
 		PercentErrorBP: valueOf(b.PercentErrorBP),
 	}
+}
+
+func stalePricesOf(stale []domain.StalePrice) []stalePriceView {
+	out := make([]stalePriceView, len(stale))
+	for i, x := range stale {
+		out[i] = stalePriceView{
+			Instrument: string(x.Instrument),
+			ValuedOn:   x.ValuedOn.Format(time.DateOnly),
+			PricedOn:   x.PricedOn.Format(time.DateOnly),
+		}
+	}
+
+	return out
 }
 
 // valueOf is the integer p points to, or 0; a tool schema has no null (ADR 012 T4).

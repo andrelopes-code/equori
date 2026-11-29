@@ -10,6 +10,7 @@ import (
 	"github.com/andrelopes-code/equori/internal/platform/httpserver"
 	"github.com/andrelopes-code/equori/internal/platform/money"
 	"github.com/andrelopes-code/equori/internal/portfolio/app"
+	"github.com/andrelopes-code/equori/internal/portfolio/domain"
 )
 
 func (s *Server) getReturn(
@@ -61,6 +62,8 @@ func toReturnReportAPI(res app.ReturnReport) ReturnReport {
 		Flows:    make([]ReturnFlow, len(res.Flows)),
 		Profile:  ReturnReportProfile(res.Profile),
 		PeriodBp: res.PeriodBP,
+
+		StalePrices: new(toStalePricesAPI(res.StalePrices)),
 	}
 	for i, f := range res.Flows {
 		out.Flows[i] = ReturnFlow{Date: date(f.Date), Amount: toMoney(f.Amount)}
@@ -122,6 +125,20 @@ func toReturnInflationAPI(i *app.Inflation) *ReturnInflation {
 		ReturnBp: i.ReturnBP,
 		RealBp:   i.RealBP,
 	}
+}
+
+// toStalePricesAPI is never nil: stale_prices is a required array.
+func toStalePricesAPI(stale []domain.StalePrice) []ReturnStalePrice {
+	out := make([]ReturnStalePrice, len(stale))
+	for i, x := range stale {
+		out[i] = ReturnStalePrice{
+			Instrument: string(x.Instrument),
+			ValuedOn:   date(x.ValuedOn),
+			PricedOn:   date(x.PricedOn),
+		}
+	}
+
+	return out
 }
 
 func excludedOf(t *app.ExcludedTotal) *ReturnExcludedPart {

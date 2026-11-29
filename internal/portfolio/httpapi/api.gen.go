@@ -1279,7 +1279,7 @@ type ReturnInflation struct {
 
 // ReturnReport defines model for ReturnReport.
 type ReturnReport struct {
-	// AnnualBp The money-weighted return a year; absent when every flow is dated on one day or the rate lies outside [-99.99%, 100000%] (RE1, RE2).
+	// AnnualBp The money-weighted return a year; absent when every flow is dated on one day, when no rate in [-99.99%, 100000%] solves the flows or when several do (RE1, RE2, RR5).
 	AnnualBp  *int             `json:"annual_bp,omitempty"`
 	Benchmark *ReturnBenchmark `json:"benchmark,omitempty"`
 	Closing   Money            `json:"closing"`
@@ -1299,6 +1299,9 @@ type ReturnReport struct {
 	// Profile rate when every holding is the value_in currency or a fixed income instrument quoted in it; market otherwise (amendment A208 R11).
 	Profile ReturnReportProfile `json:"profile"`
 
+	// StalePrices The prices more than 7 days older than a day the report valued, one per instrument, ordered by code; the server always sends it, empty when none (return robustness RR3).
+	StalePrices *[]ReturnStalePrice `json:"stale_prices,omitempty"`
+
 	// UnavailableReason Why benchmark, or its percent_bp and annual_bp, is absent - no_index_for_region, currency_mismatch, nothing_held, no_yield_recorded, single_credit, single_credit_after_flow, too_small, too_few_days, no_rate_in_window or percent_undefined (amendment A208 R21).
 	UnavailableReason *string `json:"unavailable_reason,omitempty"`
 }
@@ -1315,7 +1318,10 @@ type ReturnSeries struct {
 	// Opening The value of the tree at the end of the day before from, in minor units of currency.
 	Opening int64               `json:"opening"`
 	Points  []ReturnSeriesPoint `json:"points"`
-	To      openapi_types.Date  `json:"to"`
+
+	// StalePrices The old prices of the valuations of the series, as in ReturnReport (RR3).
+	StalePrices *[]ReturnStalePrice `json:"stale_prices,omitempty"`
+	To          openapi_types.Date  `json:"to"`
 }
 
 // ReturnSeriesIndex defines model for ReturnSeriesIndex.
@@ -1344,6 +1350,17 @@ type ReturnSeriesPoint struct {
 	// ReturnBp Absent from the first point whose time-weighted return is undefined.
 	ReturnBp *int  `json:"return_bp,omitempty"`
 	Value    int64 `json:"value"`
+}
+
+// ReturnStalePrice defines model for ReturnStalePrice.
+type ReturnStalePrice struct {
+	Instrument string `json:"instrument"`
+
+	// PricedOn The date of the price that valuation used.
+	PricedOn openapi_types.Date `json:"priced_on"`
+
+	// ValuedOn The day of the valuation with the largest gap of the instrument.
+	ValuedOn openapi_types.Date `json:"valued_on"`
 }
 
 // SubtypeList defines model for SubtypeList.

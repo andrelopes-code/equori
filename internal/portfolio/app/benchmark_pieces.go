@@ -139,12 +139,13 @@ func (s *Service) valueOn(ctx context.Context, p period, day time.Time) (int64, 
 		return v, nil
 	}
 
-	m, err := s.valued(ctx, p.booksID, p.ids, day, p.report.Opening.Currency())
+	m, used, err := s.valued(ctx, p.booksID, p.ids, day, p.report.Opening.Currency())
 	if err != nil {
 		return 0, err
 	}
 
 	p.values[day] = m.Amount()
+	p.report.StalePrices = append(p.report.StalePrices, used...)
 
 	return m.Amount(), nil
 }

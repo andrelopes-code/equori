@@ -59,6 +59,10 @@ type ReturnReport struct {
 	// income and expense of a cash tree treated as flows (R19).
 	UnavailableReason string
 	Excluded          *Excluded
+
+	// StalePrices are the prices more than domain.StalePriceDays older than a day the report
+	// valued, one per instrument (return robustness RR3).
+	StalePrices []domain.StalePrice
 }
 
 // Return values the account tree the day before from and on to, values each external flow at the
@@ -90,6 +94,8 @@ func (s *Service) Return(
 	if report.AnnualBP == nil && report.PeriodBP == nil {
 		return ReturnReport{}, ErrReturnUndefined
 	}
+
+	report.StalePrices = domain.WorstStale(report.StalePrices)
 
 	return report, nil
 }
@@ -198,12 +204,12 @@ func (s *Service) treeMoney(
 		return ReturnReport{}, err
 	}
 
-	opening, err := s.valued(ctx, booksID, accountIDs, from.AddDate(0, 0, -1), in)
+	opening, openingStale, err := s.valued(ctx, booksID, accountIDs, from.AddDate(0, 0, -1), in)
 	if err != nil {
 		return ReturnReport{}, err
 	}
 
-	closing, err := s.valued(ctx, booksID, accountIDs, to, in)
+	closing, closingStale, err := s.valued(ctx, booksID, accountIDs, to, in)
 	if err != nil {
 		return ReturnReport{}, err
 	}
@@ -213,7 +219,11 @@ func (s *Service) treeMoney(
 		return ReturnReport{}, err
 	}
 
-	report := ReturnReport{Opening: opening, Closing: closing}
+	report := ReturnReport{
+		Opening:     opening,
+		Closing:     closing,
+		StalePrices: append(openingStale, closingStale...),
+	}
 
 	for _, f := range flows {
 		value, err := s.valueIn(ctx, f.Value, in, f.Date)
@@ -227,31 +237,41 @@ func (s *Service) treeMoney(
 	return report, nil
 }
 
-// valued sums the value of each account tree in currency in.
+// valued sums the value of each account tree in currency in, with each price it used dated as
+// the candidate of an old price of date (RR3).
 func (s *Service) valued(
 	ctx context.Context,
 	booksID int64,
 	accountIDs []uuid.UUID,
 	date time.Time,
 	in money.Currency,
-) (money.Money, error) {
+) (money.Money, []domain.StalePrice, error) {
 	total, err := money.New(0, in)
 	if err != nil {
-		return money.Money{}, err
+		return money.Money{}, nil, err
 	}
 
+	var used []domain.StalePrice
+
 	for _, id := range accountIDs {
-		v, err := s.ledger.ValuedBalance(ctx, booksID, id, date, in)
+		v, prices, err := s.ledger.ValuedBalance(ctx, booksID, id, date, in)
 		if err != nil {
-			return money.Money{}, err
+			return money.Money{}, nil, err
 		}
 
 		if total, err = total.Add(v); err != nil {
-			return money.Money{}, fmt.Errorf("sum valued balances: %w", err)
+			return money.Money{}, nil, fmt.Errorf("sum valued balances: %w", err)
+		}
+
+		for _, p := range prices {
+			used = append(
+				used,
+				domain.StalePrice{Instrument: p.Instrument, ValuedOn: date, PricedOn: p.Date},
+			)
 		}
 	}
 
-	return total, nil
+	return total, used, nil
 }
 
 const (

@@ -39,6 +39,9 @@ type ReturnSeries struct {
 	Opening  int64
 	Points   []SeriesPoint
 	Indexes  []IndexSeries
+
+	// StalePrices are the old prices of the valuations of the series (return robustness RR3).
+	StalePrices []domain.StalePrice
 }
 
 // ReturnSeries is the value, the flows and the cumulative time-weighted return of the tree at each
@@ -91,12 +94,13 @@ func (s *Service) ReturnSeries(
 	}
 
 	return ReturnSeries{
-		From:     from,
-		To:       to,
-		Currency: report.Opening.Currency(),
-		Opening:  start,
-		Points:   seriesPoints(p, steps, start, subs, dates),
-		Indexes:  indexes,
+		From:        from,
+		To:          to,
+		Currency:    report.Opening.Currency(),
+		Opening:     start,
+		Points:      seriesPoints(p, steps, start, subs, dates),
+		Indexes:     indexes,
+		StalePrices: domain.WorstStale(report.StalePrices),
 	}, nil
 }
 

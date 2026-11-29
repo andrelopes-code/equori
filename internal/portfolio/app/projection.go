@@ -132,7 +132,7 @@ func (s *Service) projectionBaseline(
 		return ProjectionView{}, err
 	}
 
-	total, err := s.valued(ctx, booksID, roots, today, base)
+	total, _, err := s.valued(ctx, booksID, roots, today, base)
 	if err != nil {
 		return ProjectionView{}, err
 	}

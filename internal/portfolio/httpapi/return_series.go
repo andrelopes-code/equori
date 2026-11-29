@@ -62,6 +62,8 @@ func toReturnSeriesAPI(res app.ReturnSeries) ReturnSeries {
 		Opening:  res.Opening,
 		Points:   make([]ReturnSeriesPoint, len(res.Points)),
 		Indexes:  make([]ReturnSeriesIndex, len(res.Indexes)),
+
+		StalePrices: new(toStalePricesAPI(res.StalePrices)),
 	}
 
 	for i, p := range res.Points {

@@ -9230,7 +9230,7 @@ export interface components {
             real_bp?: number;
         };
         ReturnReport: {
-            /** @description The money-weighted return a year; absent when every flow is dated on one day or the rate lies outside [-99.99%, 100000%] (RE1, RE2). */
+            /** @description The money-weighted return a year; absent when every flow is dated on one day, when no rate in [-99.99%, 100000%] solves the flows or when several do (RE1, RE2, RR5). */
             annual_bp?: number;
             flows: components["schemas"]["ReturnFlow"][];
             opening: components["schemas"]["Money"];
@@ -9248,6 +9248,21 @@ export interface components {
             /** @description Why benchmark, or its percent_bp and annual_bp, is absent - no_index_for_region, currency_mismatch, nothing_held, no_yield_recorded, single_credit, single_credit_after_flow, too_small, too_few_days, no_rate_in_window or percent_undefined (amendment A208 R21). */
             unavailable_reason?: string;
             excluded?: components["schemas"]["ReturnExcluded"];
+            /** @description The prices more than 7 days older than a day the report valued, one per instrument, ordered by code; the server always sends it, empty when none (return robustness RR3). */
+            stale_prices?: components["schemas"]["ReturnStalePrice"][];
+        };
+        ReturnStalePrice: {
+            instrument: string;
+            /**
+             * Format: date
+             * @description The day of the valuation with the largest gap of the instrument.
+             */
+            valued_on: string;
+            /**
+             * Format: date
+             * @description The date of the price that valuation used.
+             */
+            priced_on: string;
         };
         /** @description For a tree of cash whose yield is what the ledger records against the Yield account, the income and expense of the period that the comparison treated as flows, not as yield (amendment A208 R19). */
         ReturnExcluded: {
@@ -9267,6 +9282,8 @@ export interface components {
             opening: number;
             points: components["schemas"]["ReturnSeriesPoint"][];
             indexes: components["schemas"]["ReturnSeriesIndex"][];
+            /** @description The old prices of the valuations of the series, as in ReturnReport (RR3). */
+            stale_prices?: components["schemas"]["ReturnStalePrice"][];
         };
         ReturnSeriesPoint: {
             /** Format: date */

@@ -17,15 +17,16 @@ type Ledger interface {
 	BaseCurrency(ctx context.Context, booksID int64) (money.Currency, error)
 	// Today is the current date of the book time zone (CN5).
 	Today(ctx context.Context) time.Time
-	// ValuedBalance values the account and its sub-accounts at the end of date in currency in; the
-	// error wraps ErrNotFound for an unknown account and ErrPriceMissing for a missing price.
+	// ValuedBalance values the account and its sub-accounts at the end of date in currency in, with
+	// the prices it used; the error wraps ErrNotFound for an unknown account and ErrPriceMissing
+	// for a missing price.
 	ValuedBalance(
 		ctx context.Context,
 		booksID int64,
 		accountID uuid.UUID,
 		date time.Time,
 		in money.Currency,
-	) (money.Money, error)
+	) (money.Money, []Price, error)
 	// ExternalFlows takes the accounts as one tree; FirstPosting is the earliest booked date of it.
 	ExternalFlows(
 		ctx context.Context,

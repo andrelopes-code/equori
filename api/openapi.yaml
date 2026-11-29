@@ -16499,8 +16499,8 @@ components:
         annual_bp:
           type: integer
           description: >-
-            The money-weighted return a year; absent when every flow is dated on one day or the
-            rate lies outside [-99.99%, 100000%] (RE1, RE2).
+            The money-weighted return a year; absent when every flow is dated on one day, when no
+            rate in [-99.99%, 100000%] solves the flows or when several do (RE1, RE2, RR5).
         flows:
           type: array
           items:
@@ -16529,6 +16529,26 @@ components:
           description: Why benchmark, or its percent_bp and annual_bp, is absent - no_index_for_region, currency_mismatch, nothing_held, no_yield_recorded, single_credit, single_credit_after_flow, too_small, too_few_days, no_rate_in_window or percent_undefined (amendment A208 R21).
         excluded:
           $ref: "#/components/schemas/ReturnExcluded"
+        stale_prices:
+          type: array
+          description: The prices more than 7 days older than a day the report valued, one per instrument, ordered by code; the server always sends it, empty when none (return robustness RR3).
+          items:
+            $ref: "#/components/schemas/ReturnStalePrice"
+    ReturnStalePrice:
+      type: object
+      additionalProperties: false
+      required: [instrument, valued_on, priced_on]
+      properties:
+        instrument:
+          type: string
+        valued_on:
+          type: string
+          format: date
+          description: The day of the valuation with the largest gap of the instrument.
+        priced_on:
+          type: string
+          format: date
+          description: The date of the price that valuation used.
     ReturnExcluded:
       type: object
       description: For a tree of cash whose yield is what the ledger records against the Yield account, the income and expense of the period that the comparison treated as flows, not as yield (amendment A208 R19).
@@ -16562,6 +16582,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ReturnSeriesIndex"
+        stale_prices:
+          type: array
+          description: The old prices of the valuations of the series, as in ReturnReport (RR3).
+          items:
+            $ref: "#/components/schemas/ReturnStalePrice"
     ReturnSeriesPoint:
       type: object
       required: [date, value, flows]

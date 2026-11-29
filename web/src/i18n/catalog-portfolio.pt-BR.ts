@@ -81,6 +81,14 @@ export const portfolioPtBR: Record<keyof typeof portfolioEn, string> = {
   "portfolio.quoteWarnings.other":
     "{count} posições estão com cotação atrasada ou ausente.",
   "portfolio.quoteWarnings.open": "Abrir {code}",
+  "portfolio.stalePrices.title": "Rendimento aproximado",
+  "portfolio.stalePrices.one":
+    "1 ativo usa uma cotação com mais de 7 dias em alguma data do período.",
+  "portfolio.stalePrices.other":
+    "{count} ativos usam uma cotação com mais de 7 dias em alguma data do período.",
+  "portfolio.stalePrices.item":
+    "{instrument}: cotação de {pricedOn} usada em {valuedOn}",
+  "portfolio.stalePrices.rest": "e mais {rest}",
   "portfolio.valueIn": "Moeda de avaliação",
   "portfolio.by.type": "Tipo",
   "portfolio.by.currency": "Moeda",

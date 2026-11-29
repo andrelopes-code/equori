@@ -137,6 +137,7 @@ type getPortfolioOut struct {
 	Reason      string            `json:"unavailable_reason,omitzero" jsonschema:"for return: why benchmark or its percent is absent - no_index_for_region, currency_mismatch, nothing_held, no_yield_recorded, single_credit, too_small, too_few_days, no_rate_in_window or percent_undefined"`
 	Excluded    excludedView      `json:"excluded,omitzero"           jsonschema:"for return: income and expense of the period treated as money in or out, not as yield"`
 	Inflation   inflationView     `json:"inflation,omitzero"`
+	StalePrices []stalePriceView  `json:"stale_prices,omitzero"       jsonschema:"for return: prices more than 7 days older than a day the return valued, one per instrument; the return is approximate"`
 	IncomeTypes []string          `json:"income_types,omitzero"`
 	Subtypes    []string          `json:"subtypes,omitzero"`
 	Days        []netWorthDayView `json:"days,omitzero"               jsonschema:"for net_worth_days: the net worth at the end of each day"`
@@ -317,6 +318,8 @@ func returnView(
 		Index:     r.Index,
 		Reason:    r.UnavailableReason,
 		Excluded:  excludedViewOf(r.Excluded),
+
+		StalePrices: stalePricesOf(r.StalePrices),
 	}, nil
 }
 

@@ -5794,6 +5794,30 @@
           ],
           "additionalProperties": false
         },
+        "stale_prices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "instrument": {
+                "type": "string"
+              },
+              "valued_on": {
+                "type": "string"
+              },
+              "priced_on": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instrument",
+              "valued_on",
+              "priced_on"
+            ],
+            "additionalProperties": false
+          },
+          "description": "for return: prices more than 7 days older than a day the return valued, one per instrument; the return is approximate"
+        },
         "income_types": {
           "type": "array",
           "items": {
