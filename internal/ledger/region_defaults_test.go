@@ -38,6 +38,24 @@ func TestCostMethod(t *testing.T) {
 			instrumentType: "fixed_income",
 			want:           "average",
 		},
+
+		// RR6: the regions whose law takes the oldest units first.
+		{name: "US stock sells oldest first", region: "US", instrumentType: "stock", want: "fifo"},
+		{name: "US fund sells oldest first", region: "US", instrumentType: "fund", want: "fifo"},
+		{name: "DE stock sells oldest first", region: "DE", instrumentType: "stock", want: "fifo"},
+		{name: "ES stock sells oldest first", region: "ES", instrumentType: "stock", want: "fifo"},
+		{
+			name:           "PT fixed income sells oldest first",
+			region:         "PT",
+			instrumentType: "fixed_income",
+			want:           "fifo",
+		},
+		{
+			name:           "CA stock keeps the average",
+			region:         "CA",
+			instrumentType: "stock",
+			want:           "average",
+		},
 	}
 
 	for _, tt := range tests {

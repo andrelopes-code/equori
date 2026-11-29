@@ -66,11 +66,18 @@ func SeparatesDayTrades(region string) bool {
 }
 
 // CostMethod returns how a sale of an instrument type removes cost in a book of region: the
-// oldest lot first for a fixed income security in BR (Tesouro Direto sells by PEPS), the average
-// cost of the holding otherwise.
+// oldest lot first for a fixed income security in BR (Tesouro Direto sells by PEPS) and for every
+// instrument in US (26 CFR 1.1012-1(c)(1)), DE (§ 20 Abs. 4 Satz 7 EStG), ES (Ley 35/2006,
+// art. 37.2) and PT (CIRS, art. 43.º); the average cost of the holding otherwise (return
+// robustness RR6).
 func CostMethod(region, instrumentType string) string {
-	if region == "BR" && instrumentType == "fixed_income" {
+	switch region {
+	case "US", "DE", "ES", "PT":
 		return domain.CostFIFO
+	case "BR":
+		if instrumentType == "fixed_income" {
+			return domain.CostFIFO
+		}
 	}
 
 	return domain.CostAverage
