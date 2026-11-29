@@ -32,6 +32,12 @@ Four corrections to the measurement of investments after the owner review of 202
 
 **RR6 Cost method by region.** `CostMethod` returns `fifo` for every instrument type in a book of region `US` (26 CFR 1.1012-1(c)(1): a lot not identified is the earliest acquired), `DE` (§ 20 Abs. 4 Satz 7 EStG, securities in collective custody), `ES` (Ley 35/2006, art. 37.2, homogeneous securities) and `PT` (CIRS, art. 43.º, securities of the same kind: the ones held longest). `BR` keeps `fifo` for `fixed_income` and `average` otherwise; any other region keeps `average`. A sale recorded before this change keeps the cost it posted; the lots of a holding replay that cost as A234 does for a book that changed method.
 
+## Tax audit of Brazil
+
+Owner, 2026-11-29: audit the Brazilian tax calculations. Each finding has its test.
+
+**A1 Sale abroad in the monthly tax.** A sale of an instrument quoted in a currency other than the base entered both the monthly tax of variable income and the annual tax of the investments held abroad: the S637 gain of R$ 1,000.00 drew a DARF of R$ 150.00 and an annual tax of R$ 150.00. Since 2024 such a sale pays the annual tax only (Lei 14.754/2023 art. 2). `GainTax` reads the sales of instruments quoted in the base currency, by the criterion of `AbroadTax`.
+
 ## Decisions
 
 | Question | Choice | Reason |

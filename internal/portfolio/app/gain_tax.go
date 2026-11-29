@@ -47,9 +47,9 @@ func (s *Service) GainTax(
 		return nil, "", err
 	}
 
-	sales := make([]domain.TaxSale, 0, len(results))
-	for _, r := range results {
-		sales = append(sales, taxSale(r, trades[r.TransactionID]))
+	sales, err := s.domesticSales(ctx, base, results, trades)
+	if err != nil {
+		return nil, "", err
 	}
 
 	var out []domain.TaxMonth
@@ -61,6 +61,32 @@ func (s *Service) GainTax(
 	}
 
 	return out, base, nil
+}
+
+// domesticSales are the sales of the results whose instrument is quoted in base: a sale of an
+// instrument held abroad pays the annual tax of AbroadTax, not the monthly one (Lei 14.754/2023
+// art. 2; return robustness audit A1).
+func (s *Service) domesticSales(
+	ctx context.Context,
+	base money.Currency,
+	results []domain.RealizedResult,
+	trades map[uuid.UUID]domain.Trade,
+) ([]domain.TaxSale, error) {
+	abroad := abroadFilter{s: s, base: base, seen: map[money.Currency]bool{}}
+	sales := make([]domain.TaxSale, 0, len(results))
+
+	for _, r := range results {
+		held, err := abroad.holds(ctx, r.Instrument)
+		if err != nil {
+			return nil, err
+		}
+
+		if !held {
+			sales = append(sales, taxSale(r, trades[r.TransactionID]))
+		}
+	}
+
+	return sales, nil
 }
 
 // saleFacts are the trades of every brokerage of the book, by transaction.
