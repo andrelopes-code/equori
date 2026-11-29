@@ -49,8 +49,8 @@ describe("irrRow", () => {
   it.each([
     { days: 364, bp: 961, expected: { kind: "short" } },
     { days: 365, bp: 961, expected: { kind: "rate", bp: 961 } },
-    { days: 3660, bp: -20, expected: { kind: "rate", bp: -20 } },
-    { days: 3661, bp: 961, expected: null },
+    { days: 18300, bp: -20, expected: { kind: "rate", bp: -20 } },
+    { days: 18301, bp: 961, expected: null },
     { days: 400, bp: undefined, expected: null },
   ])("days $days, rate $bp", ({ days, bp, expected }) => {
     expect(irrRow(days, bp)).toEqual(expected);

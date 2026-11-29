@@ -36,8 +36,8 @@ describe("periodDays", () => {
 describe("periodProblem", () => {
   it.each([
     ["2025-11-01", "2026-10-31", undefined],
-    ["2016-10-24", "2026-10-31", undefined],
-    ["2016-10-23", "2026-10-31", "tooLong"],
+    ["1976-09-24", "2026-10-31", undefined],
+    ["1976-09-23", "2026-10-31", "tooLong"],
     ["2026-10-31", "2026-10-30", "reversed"],
     ["2026-10-31", "2026-10-31", undefined],
   ])("reads %s to %s as %s", (from, to, problem) => {

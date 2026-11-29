@@ -142,6 +142,18 @@ func TestReturnOverYears(t *testing.T) {
 	}
 }
 
+// RR1, RR2: a period of 21 years, 7,684 days, reads its CDI rates in windows of at most 7,320 days
+// and compares the savings account with them.
+func TestReturnOverTwentyOneYears(t *testing.T) {
+	t.Parallel()
+	b := newBenchmarkBook(t)
+
+	r := b.compared(t, "2005-01-02", "2026-01-16", "")
+	if r.Benchmark == nil || r.Benchmark.Index != "cdi" {
+		t.Fatalf("report = %+v", r)
+	}
+}
+
 // Return honesty HR10: an opening balance dated in the period is money that entered the tree, a
 // flow, not a gain.
 func TestReturnCountsAnOpeningBalanceAsAFlow(t *testing.T) {
@@ -172,11 +184,14 @@ func TestReturnCountsAnOpeningBalanceAsAFlow(t *testing.T) {
 	}
 }
 
-// HR2: the longest period is 3,660 days.
+// RR1: the longest period is 18,300 days, both ends included: 1976-10-30 to 2026-10-31 lies 18,263
+// days apart, 1976-01-01 to 2026-10-31 18,566.
 func TestReturnRequestErrors(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
-	r, _ := f.returnOf(t, f.xp, "2015-10-31", "2026-10-31")
+	r, _ := f.returnOf(t, f.xp, "1976-10-30", "2026-10-31")
+	f.h.ExpectProblem(r, http.StatusUnprocessableEntity, "return_undefined", "")
+	r, _ = f.returnOf(t, f.xp, "1976-01-01", "2026-10-31")
 	f.h.ExpectProblem(r, http.StatusBadRequest, "invalid_request", "to")
 	r, _ = f.returnOf(t, f.xp, "2026-10-31", "2026-10-01")
 	f.h.ExpectProblem(r, http.StatusBadRequest, "invalid_request", "to")

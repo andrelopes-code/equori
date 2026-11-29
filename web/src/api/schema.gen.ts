@@ -4484,7 +4484,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Money-weighted annual return of an account and its sub-accounts over a period of at most 3660 days (return honesty HR2).
+         * Money-weighted annual return of an account and its sub-accounts over a period of at most 18300 days (return robustness RR1).
          * @description The flows are the money that entered or left the tree in transactions that also touch a balance account
          *     outside it; income, expense and tax postings are performance. Opening is valued on the day before from, closing
          *     on to, flows on their dates, all in value_in (the base currency by default). annual_bp is the internal rate of

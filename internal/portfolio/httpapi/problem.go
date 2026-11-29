@@ -157,10 +157,10 @@ func rangeProblem(err error) (problem.Details, bool) {
 		d := problem.New(
 			http.StatusBadRequest,
 			"invalid_request",
-			"from must not be after to, and the period must not exceed 3660 days",
+			"from must not be after to, and the period must not exceed 18300 days",
 		)
 		d.Errors = []problem.FieldError{
-			{Field: "to", Message: "must be on or after from and at most 3659 days after it"},
+			{Field: "to", Message: "must be on or after from and at most 18299 days after it"},
 		}
 
 		return d, true

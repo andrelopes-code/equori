@@ -14,9 +14,9 @@ import (
 	"github.com/andrelopes-code/equori/internal/portfolio/domain"
 )
 
-// MaxReturnDays is the longest period of a return: ten years with their leap days (return honesty
-// HR2, amending investments design 4.3).
-const MaxReturnDays = 3660
+// MaxReturnDays is the longest period of a return: fifty years with their leap days (return
+// robustness RR1, amending return honesty HR2).
+const MaxReturnDays = 18300
 
 var (
 	ErrNotFound = errors.New("not found")

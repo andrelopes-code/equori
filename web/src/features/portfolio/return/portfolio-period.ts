@@ -1,8 +1,8 @@
 import { shiftDate } from "@/i18n/format";
 
-// The longest period getReturn accepts, in days between its two ends: 3,660 days with both ends
-// (return honesty HR2).
-const maxDays = 3659;
+// The longest period getReturn accepts, in days between its two ends: 18,300 days with both ends
+// (return robustness RR1).
+export const maxReturnDays = 18299;
 
 function utc(iso: string): number {
   const [year = 0, month = 1, day = 1] = iso.split("-").map(Number);
@@ -25,7 +25,7 @@ export function periodDays(from: string, to: string): number {
 export function periodProblem(
   from: string,
   to: string,
-  limit = maxDays,
+  limit = maxReturnDays,
 ): "reversed" | "tooLong" | undefined {
   const days = (utc(to) - utc(from)) / 86_400_000;
   if (days < 0) return "reversed";

@@ -199,7 +199,7 @@ func (p marketPort) rates(
 		return nil, wrongPeriod
 	}
 
-	rates, err := p.md.IndexRates(ctx, id, from, to)
+	rates, err := p.windowedRates(ctx, id, from, to)
 	if err != nil {
 		return nil, err
 	}
@@ -217,6 +217,33 @@ func (p marketPort) rates(
 		}
 
 		out[i] = app.IndexRate{Date: r.Date, Rate: v}
+	}
+
+	return out, nil
+}
+
+// windowedRates reads the rates of [from, to] in consecutive windows of at most
+// marketdata.MaxIndexRange days, oldest first (return robustness RR2).
+func (p marketPort) windowedRates(
+	ctx context.Context,
+	id string,
+	from, to time.Time,
+) ([]marketdata.IndexRate, error) {
+	var out []marketdata.IndexRate
+
+	for start := from; !start.After(to); {
+		end := start.AddDate(0, 0, marketdata.MaxIndexRange-1)
+		if end.After(to) {
+			end = to
+		}
+
+		rates, err := p.md.IndexRates(ctx, id, start, end)
+		if err != nil {
+			return nil, err
+		}
+
+		out = append(out, rates...)
+		start = end.AddDate(0, 0, 1)
 	}
 
 	return out, nil

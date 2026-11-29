@@ -19,7 +19,7 @@ import { useToday } from "@/i18n/today";
 // The reads of the results tab: the history (PR3, the whole history by month), the period at its
 // step, which is the history itself while the whole history is read by month, the 12 months to
 // today (PR7) and the return of getReturn that feeds the method layer while the period holds at
-// most 3,660 days (PR9).
+// most 18,300 days (PR9, RR1).
 export function useResults() {
   const api = useApi();
   const today = useToday();

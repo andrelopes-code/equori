@@ -20,6 +20,9 @@ var (
 	ErrUnofficialSource = domain.ErrUnofficialSource
 )
 
+// MaxIndexRange is the most days one read of the rates of an index spans.
+const MaxIndexRange = domain.MaxIndexRange
+
 type (
 	Instrument   = domain.Instrument
 	Price        = domain.Price

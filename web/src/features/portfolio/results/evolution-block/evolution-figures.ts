@@ -1,8 +1,6 @@
 import { minAnnualDays } from "@/features/portfolio/model/annual-rate-days";
 import type { HistoryCut } from "@/features/portfolio/results/evolution-block/evolution-cut";
-
-// The last day of the span in which the money-weighted annual rate is stated (PR9).
-const longDays = 3660;
+import { maxReturnDays } from "@/features/portfolio/return/portfolio-period";
 
 // All in minor units of the series currency.
 export interface EvolutionFigures {
@@ -27,14 +25,14 @@ export function evolutionFigures(cut: HistoryCut): EvolutionFigures {
   };
 }
 
-// PR9: under 365 days the row reads "under 12 months"; beyond 3,660 days it is absent, as it is
-// while the rate has not arrived.
+// PR9: under 365 days the row reads "under 12 months"; beyond the 18,300 days of getReturn (RR1)
+// it is absent, as it is while the rate has not arrived.
 export function irrRow(
   days: number,
   annualBp: number | undefined,
 ): IrrRow | null {
   if (days < minAnnualDays) return { kind: "short" };
-  if (days > longDays || annualBp === undefined) return null;
+  if (days > maxReturnDays + 1 || annualBp === undefined) return null;
 
   return { kind: "rate", bp: annualBp };
 }
