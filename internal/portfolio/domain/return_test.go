@@ -74,6 +74,31 @@ func TestAnnualReturnBP(t *testing.T) {
 			0,
 			false,
 		},
+		// RR5: years of 365 days. −100,000 + 50,000x − 10,000x² + 83,600x³ = 0, x = 1/(1 + rate),
+		// holds at 10% only.
+		{
+			"one rate after three sign changes",
+			[]CashFlow{
+				flow("2021-01-01", -100000),
+				flow("2022-01-01", 50000),
+				flow("2023-01-01", -10000),
+				flow("2024-01-01", 83600),
+			},
+			1000,
+			true,
+		},
+		// RR5: −100,000 + 330,000x − 362,000x² + 132,000x³ = 0 holds at 0%, 10% and 20%.
+		{
+			"three rates",
+			[]CashFlow{
+				flow("2021-01-01", -100000),
+				flow("2022-01-01", 330000),
+				flow("2023-01-01", -362000),
+				flow("2024-01-01", 132000),
+			},
+			0,
+			false,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

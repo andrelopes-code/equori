@@ -17,12 +17,15 @@ const (
 	minRate   = -0.9999
 	maxRate   = 1000.0
 	solverMax = 200
+
+	// rateSteps divides ln(1 + rate) between minRate and maxRate: steps of 0.008 (RR5).
+	rateSteps = 2000
 )
 
 // AnnualReturnBP is the internal rate of return of the flows, annualized by days over 365 from
 // the first flow, in basis points rounded half to even. ok is false when no money was put in,
-// when there are fewer than two flows, when every nonzero flow is dated on one day (RE1) or when
-// the rate lies outside [-99.99%, 100000%].
+// when there are fewer than two flows, when every nonzero flow is dated on one day (RE1), when
+// no rate in [-99.99%, 100000%] solves the flows, or when several do (return robustness RR5).
 // The solver runs in floating point; the result leaves as an integer (investments design AG2).
 func AnnualReturnBP(flows []CashFlow) (bp int, ok bool) {
 	if len(flows) < 2 ||
@@ -48,15 +51,15 @@ func AnnualReturnBP(flows []CashFlow) (bp int, ok bool) {
 
 		return sum
 	}
-	lo, hi := minRate, maxRate
 
-	vlo, vhi := value(lo), value(hi)
-	if vlo == 0 {
-		return int(math.RoundToEven(lo * 10000)), true
+	lo, hi, ok := rateBracket(value)
+	if !ok {
+		return 0, false
 	}
 
-	if (vlo > 0) == (vhi > 0) {
-		return 0, false
+	vlo := value(lo)
+	if vlo == 0 {
+		return int(math.RoundToEven(lo * 10000)), true
 	}
 
 	for range solverMax {
@@ -71,6 +74,37 @@ func AnnualReturnBP(flows []CashFlow) (bp int, ok bool) {
 	}
 
 	return int(math.RoundToEven((lo + hi) / 2 * 10000)), true
+}
+
+// rateBracket returns the one step of ln(1 + rate) whose ends hold a sign change of value, or the
+// rate where value is exactly zero; ok is false with no sign change or with two or more (RR5).
+func rateBracket(value func(float64) float64) (lo, hi float64, ok bool) {
+	from := math.Log1p(minRate)
+	step := (math.Log1p(maxRate) - from) / rateSteps
+
+	found := 0
+	prev := minRate
+
+	vprev := value(prev)
+	if vprev == 0 {
+		found, lo, hi = 1, prev, prev
+	}
+
+	for i := 1; i <= rateSteps; i++ {
+		rate := math.Expm1(from + float64(i)*step)
+
+		v := value(rate)
+		switch {
+		case v == 0:
+			found, lo, hi = found+1, rate, rate
+		case vprev != 0 && (v > 0) != (vprev > 0):
+			found, lo, hi = found+1, prev, rate
+		}
+
+		prev, vprev = rate, v
+	}
+
+	return lo, hi, found == 1
 }
 
 // oneDate reports whether every nonzero flow is dated on the same day.
