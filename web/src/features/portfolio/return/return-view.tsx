@@ -46,7 +46,7 @@ export function ReturnView({ report, window, days }: ReturnViewProps) {
     days,
   );
   const groups = yieldGroups(report, t, tag, window);
-  const notes = yieldNotes(report, t, (m: Money) =>
+  const notes = yieldNotes(report, t, tag, (m: Money) =>
     fmt.money(m, scale?.(m.currency) ?? 0),
   );
   const index = report.benchmark && indexName(report.benchmark.index);

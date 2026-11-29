@@ -653,11 +653,34 @@ describe("yieldNotes", () => {
     },
   };
 
+  it("RR7: states the assets valued with an old quote", () => {
+    expect(
+      yieldNotes(
+        {
+          ...rate,
+          stale_prices: [
+            {
+              instrument: "MXRF11",
+              valued_on: "2026-02-10",
+              priced_on: "2026-01-06",
+            },
+          ],
+        },
+        t,
+        "en",
+        money,
+      ),
+    ).toEqual([
+      "Approximate return: the quote of MXRF11 was more than 7 days old on some date of the period.",
+    ]);
+  });
+
   it("states each reason where a figure is absent (R23)", () => {
     expect(
       yieldNotes(
         { ...base, profile: "rate", unavailable_reason: "nothing_held" },
         t,
+        "en",
         money,
       ),
     ).toEqual(["Nothing held in the period"]);
@@ -668,13 +691,14 @@ describe("yieldNotes", () => {
       yieldNotes(
         { ...base, profile: "rate", unavailable_reason: "no_rate_in_window" },
         tPtBR,
+        "pt-BR",
         money,
       ),
     ).toEqual(["O índice CDI ainda não tem taxa para os dias comparados"]);
   });
 
   it("states the income and expense treated as money in or out, with a hint (R19)", () => {
-    expect(yieldNotes({ ...rate, excluded }, t, money)).toEqual([
+    expect(yieldNotes({ ...rate, excluded }, t, "en", money)).toEqual([
       "BRL 1500.00 in other income / BRL 320.50 in other expenses in this account were treated as money in or out, not yield (Salary, Gifts, Taxes).",
       "To count a credit as yield, categorize it under Yield.",
     ]);
@@ -693,6 +717,7 @@ describe("yieldNotes", () => {
           },
         },
         tPtBR,
+        "pt-BR",
         money,
       ),
     ).toEqual([
@@ -702,6 +727,6 @@ describe("yieldNotes", () => {
   });
 
   it("states nothing when the report holds every figure", () => {
-    expect(yieldNotes(rate, t, money)).toEqual([]);
+    expect(yieldNotes(rate, t, "en", money)).toEqual([]);
   });
 });

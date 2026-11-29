@@ -9,6 +9,7 @@ import {
 } from "@slotted/react/section";
 
 import type { components } from "@/api/schema.gen";
+import { ApproximateMark } from "@/features/portfolio/results/approximate-mark/approximate-mark";
 import {
   blockFigures,
   comparisonsOf,
@@ -35,7 +36,7 @@ interface ReturnBlockProps {
 }
 
 // PR4: the return of the period against the indexes, the series list that switches the lines and
-// the figures beside the plot.
+// the figures beside the plot. RR4: the period line marks an approximate return.
 export function ReturnBlock({ series, report, whole }: ReturnBlockProps) {
   const t = useT();
   const [tag] = useAppLocale();
@@ -60,6 +61,7 @@ export function ReturnBlock({ series, report, whole }: ReturnBlockProps) {
               from: formatDate(series.from, tag),
               to: formatDate(series.to, tag),
             })}
+            <ApproximateMark stale={series.stale_prices ?? []} />
           </SectionDescription>
         </SectionTitle>
 

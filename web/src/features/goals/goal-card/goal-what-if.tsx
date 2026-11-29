@@ -41,6 +41,10 @@ export function GoalWhatIf({
   );
   const [percent, setPercent] = useState(0);
   const trailing = goal.trailing_return;
+  const trailingKey =
+    trailing?.approximate === true
+      ? "goals.trailingApproximate"
+      : "goals.trailing";
   const line = goalLine(goal, major, scale, today, percent);
   const months =
     line.ready === null
@@ -110,7 +114,7 @@ export function GoalWhatIf({
           {trailing !== undefined && (
             <Inline justify="between" gap={3}>
               <Text size="sm" tone="muted">
-                {t("goals.trailing", {
+                {t(trailingKey, {
                   months: trailing.period_months,
                   rate: numberFormatter(locale, {
                     style: "percent",

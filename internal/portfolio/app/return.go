@@ -282,19 +282,20 @@ const (
 )
 
 // TrailingReturn is the return of the accounts over the last 12 months, in basis points, with
-// the whole months the window covers. ok is false, with no error, when the accounts have less
-// than three months of postings, no external flow in the window, no price for a flow, or no
-// solution (investments design 4.4, AG4).
+// the whole months the window covers; approximate when the opening or the closing used a price
+// more than domain.StalePriceDays old (return robustness RR7). ok is false, with no error, when
+// the accounts have less than three months of postings, no external flow in the window, no price
+// for a flow, or no solution (investments design 4.4, AG4).
 func (s *Service) TrailingReturn(
 	ctx context.Context,
 	booksID int64,
 	accountIDs []uuid.UUID,
 	today time.Time,
 	in money.Currency,
-) (bp, months int, ok bool, err error) {
+) (bp, months int, approximate, ok bool, err error) {
 	first, found, err := s.ledger.FirstPosting(ctx, booksID, accountIDs)
 	if err != nil || !found || first.After(today.AddDate(0, -minHistoryMonths, 0)) {
-		return 0, 0, false, err
+		return 0, 0, false, false, err
 	}
 
 	from := today.AddDate(0, 0, -trailingDays)
@@ -304,14 +305,15 @@ func (s *Service) TrailingReturn(
 
 	report, err := s.returnOf(ctx, booksID, accountIDs, from, today, in)
 	if errors.Is(err, ErrReturnUndefined) || errors.Is(err, ErrPriceMissing) {
-		return 0, 0, false, nil
+		return 0, 0, false, false, nil
 	}
 
 	if err != nil || len(report.Flows) == 0 || report.AnnualBP == nil {
-		return 0, 0, false, err
+		return 0, 0, false, false, err
 	}
 
 	months = min(maxTrailingMonths, int(math.Round(today.Sub(from).Hours()/24/daysPerMonth)))
+	approximate = len(domain.WorstStale(report.StalePrices)) > 0
 
-	return *report.AnnualBP, months, true, nil
+	return *report.AnnualBP, months, approximate, true, nil
 }

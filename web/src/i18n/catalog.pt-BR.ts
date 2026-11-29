@@ -568,6 +568,7 @@ export const catalogPtBR: Catalog = {
   "goals.schedule": "Agendar {amount} por mês",
   "goals.return": "Rendimento ao ano",
   "goals.trailing": "Últimos {months} meses: {rate}",
+  "goals.trailingApproximate": "Últimos {months} meses: {rate}, aproximado",
   "goals.useTrailing": "Usar este rendimento",
   "goals.valuedAt": "Investimentos avaliados pelo preço de {date}",
   "goals.spent": "Gastou {amount}",

@@ -1,5 +1,6 @@
 import type { components } from "@/api/schema.gen";
 import { indexName } from "@/features/calculators";
+import { staleNote } from "@/features/portfolio/model/stale-note";
 import {
   formatBasisPoints,
   formatDate,
@@ -151,15 +152,18 @@ export function yieldLine(
 }
 
 // yieldNotes are the lines under the groups of the yield section: why a figure is absent (R23),
-// then the income and expense treated as money in or out and where to record yield (R19).
+// the assets valued with an old quote (RR7), then the income and expense treated as money in or
+// out and where to record yield (R19).
 export function yieldNotes(
   report: ReturnReport,
   t: TFunction,
+  tag: string,
   money: (amount: Money) => string,
 ): string[] {
   const reason = reasonText(report, t);
+  const stale = staleNote(report.stale_prices ?? [], t, tag);
   const excluded = excludedText(report, t, money);
-  const notes = [reason, excluded].filter((note) => note !== undefined);
+  const notes = [reason, stale, excluded].filter((note) => note !== undefined);
 
   return excluded === undefined
     ? notes

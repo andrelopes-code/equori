@@ -19,7 +19,14 @@ Four corrections to the measurement of investments after the owner review of 202
 
 **RR3 Old price.** A valuation of a return or of a return series that uses a price dated more than 7 days (`StalePriceDays`) before the valued day reports that price. `stale_prices` of `getReturn` and of the return series, optional in the schema and always sent, lists one item per instrument: the instrument, the valued day and the price date of its largest gap, ordered by instrument code. The figures are unchanged. 7 days hold a weekend and a holiday week of a daily quote; a price observed once a month exceeds them.
 
-**RR4 Notice.** The Results tab draws one `Alert` in the warning tone with a title, as the quote warnings of MQ41, above the return blocks when the series of the period lists an old price: title "Rendimento aproximado" ("Approximate return"), body "{count} ativos usam uma cotação com mais de 7 dias em alguma data do período." ("{count} assets use a quote older than 7 days on some date of the period."), and one line per item, at most five: "{instrument}: cotação de {priced_on} usada em {valued_on}" ("{instrument}: quote of {priced_on} used on {valued_on}"). Beyond five, a last line reads "e mais {rest}" ("and {rest} more"). A count of one takes the singular form of the catalog.
+**RR4 Mark.** An approximate return is marked by words in the muted tone, never by an alert (owner, 2026-11-29: discreet notices). The return block of the Results tab ends its period line with " · Rendimento aproximado" ("Approximate return") and a `HelpPopover` named "Sobre o rendimento aproximado" ("About the approximate return"). The popover holds the sentence "{count} ativos usam uma cotação com mais de 7 dias em alguma data do período." ("{count} assets use a quote older than 7 days on some date of the period."), singular for one, and one line per item, at most five: "{instrument}: cotação de {priced_on} usada em {valued_on}" ("{instrument}: quote of {priced_on} used on {valued_on}"). Beyond five, a last line reads "e mais {rest}" ("and {rest} more").
+
+**RR7 Other surfaces.** The same mark reaches every figure that reads a time-weighted or money-weighted return of the tree:
+
+- The yield section of an account page adds the count sentence of RR4 to its notes.
+- The yield column of the Accounts screen ends its muted line with "aprox." ("approx."), on a desktop row and on a phone row.
+- The trailing return of a goal carries `approximate`, true when the 12 months valued a price older than 7 days; the goal writes "Últimos {months} meses: {rate}, aproximado" ("Last {months} months: {rate}, approximate").
+- Return by holding keeps its own rule: a year end valued with a price more than 14 days old withholds the return of that holding (`stale_since`).
 
 **RR5 Several rates.** `AnnualReturnBP` evaluates the net present value of the flows on 2,000 equal steps of `ln(1 + rate)` between −99.99% and 100,000%. No sign change gives no rate. One sign change gives the rate that bisection finds inside that step. Two or more sign changes give no rate: several rates solve the flows, and none of them is the investor's rate. An exact zero on a step counts as one sign change. The time-weighted return is unchanged, so the verdict of HR3 still states the period return.
 
@@ -44,7 +51,7 @@ Four corrections to the measurement of investments after the owner review of 202
 - R2: A region without a case keeps `average`; the other rules hold in every region.
 - R3: Does not apply: no value set grows.
 - R4: Does not apply: `CostMethod` is an extension point already; its row in `docs/contributing/regions.md` lists the new regions.
-- R5: The texts of RR4 have catalog keys in pt-BR and en.
+- R5: The texts of RR4 and RR7 have catalog keys in pt-BR and en.
 - R6: The dates of RR4 go through `formatDate`, the count through the catalog's plural.
 - C1: No amount is added; `priced_on` and `valued_on` are dates.
 - C2: Does not apply: no sum across currencies is added.
@@ -60,7 +67,7 @@ Four corrections to the measurement of investments after the owner review of 202
 - D3: A sale keeps its posted cost (RR6).
 - D4: Does not apply.
 - D5: Does not apply.
-- S1: `getReturn` and the return series gain `stale_prices`; `getReturn` changes its documented limit. No operation and no `Problem.code`.
+- S1: `getReturn` and the return series gain `stale_prices`, `TrailingReturn` of a goal gains `approximate`; `getReturn` changes its documented limit. No operation and no `Problem.code`.
 - S2: Does not apply: `/portfolio` is desktop-only (ADR 027).
 - S3: `investments.md` states the 18,300-day limit, the old-price notice and the absent rate of RR5; `investment_operations.md` states the cost method by region.
 - S4: The tool view of the return carries `stale_prices`.

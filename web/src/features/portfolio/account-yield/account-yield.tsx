@@ -27,10 +27,10 @@ interface AccountYieldProps {
 
 // The yield of an account over the 90 days of its balance trend (amendment A208 R8, R17, R21,
 // R23): two lines, right-aligned. The first is the figure, in the danger tone when negative. The
-// second, muted, joins with a separator the index it is read against and the day a late start
-// begins from, or states why there is no figure; only a reason wraps. A phone row keeps the figure
-// and the day on one line that never wraps; a reason alone is truncated to one line, whole in the
-// document.
+// second, muted, joins with a separator the index it is read against, the day a late start
+// begins from and "aprox." for a return valued with an old quote (RR7), or states why there is no
+// figure; only a reason wraps. A phone row keeps the figure, the day and "aprox." on one line that
+// never wraps; a reason alone is truncated to one line, whole in the document.
 export function AccountYield({
   accountId,
   date,
@@ -46,6 +46,11 @@ export function AccountYield({
     report === undefined ? undefined : yieldLine(report, t, tag, windowStart);
   if (line === undefined) return null;
 
+  const approx =
+    (report?.stale_prices?.length ?? 0) > 0
+      ? t("portfolio.stalePrices.short")
+      : undefined;
+
   const size = compact ? "xs" : "sm";
   const tone = amountTone("result", line.negative ? "out" : "in");
 
@@ -58,15 +63,17 @@ export function AccountYield({
   }
 
   if (compact) {
+    const tail = [line.since, approx].filter((part) => part !== undefined);
+
     return (
       <Inline gap={2} justify="end" wrap="nowrap">
         <Text size={size} tone={tone} numeric="tabular" wrap="nowrap">
           {line.primary}
         </Text>
 
-        {line.since !== undefined && (
+        {tail.length > 0 && (
           <Text size={size} tone="muted" numeric="tabular" wrap="nowrap">
-            {[SEPARATOR, line.since].join(" ")}
+            {[SEPARATOR, tail.join(` ${SEPARATOR} `)].join(" ")}
           </Text>
         )}
       </Inline>
@@ -74,7 +81,7 @@ export function AccountYield({
   }
 
   const separator = line.reason === true ? GLUED_SEPARATOR : ` ${SEPARATOR} `;
-  const second = [line.secondary, line.since]
+  const second = [line.secondary, line.since, approx]
     .filter((part) => part !== undefined)
     .join(separator);
 

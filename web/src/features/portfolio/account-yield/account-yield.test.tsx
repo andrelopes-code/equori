@@ -7,9 +7,12 @@ import { hideAmounts } from "@/testing/privacy";
 import { renderWithProviders } from "@/testing/render-app";
 
 const line = vi.hoisted(() => ({ negative: false }));
+const read = vi.hoisted((): { report: Record<string, unknown> } => ({
+  report: {},
+}));
 
 vi.mock("@/features/portfolio/account-yield/use-account-yield", () => ({
-  useAccountYield: () => ({}),
+  useAccountYield: () => read.report,
 }));
 
 vi.mock("@/features/portfolio/model/yield-figures", () => ({
@@ -23,6 +26,36 @@ function figureTone(): string {
 describe("AccountYield", () => {
   beforeEach(() => {
     localStorage.clear();
+    read.report = {};
+  });
+
+  it.each([false, true])(
+    "RR7: ends the muted line with approx. when a price is old (compact %s)",
+    (compact) => {
+      read.report = {
+        stale_prices: [
+          {
+            instrument: "MXRF11",
+            valued_on: "2026-09-01",
+            priced_on: "2026-08-01",
+          },
+        ],
+      };
+      renderWithProviders(
+        <AccountYield accountId="a" date="2026-10-01" compact={compact} />,
+        { fetch: fakeApi({}) },
+      );
+
+      expect(screen.getByText(/approx\./u)).toBeInTheDocument();
+    },
+  );
+
+  it("RR7: writes no approx. without an old price", () => {
+    renderWithProviders(<AccountYield accountId="a" date="2026-10-01" />, {
+      fetch: fakeApi({}),
+    });
+
+    expect(screen.queryByText(/approx\./u)).toBeNull();
   });
 
   it.each([

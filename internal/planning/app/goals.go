@@ -33,9 +33,11 @@ type GoalView struct {
 	SharedWith        []uuid.UUID
 }
 
-// TrailingReturn is a return in basis points a year over a window of whole months.
+// TrailingReturn is a return in basis points a year over a window of whole months; Approximate
+// when it used a price more than 7 days old (return robustness RR7).
 type TrailingReturn struct {
-	Months, BP int
+	Months, BP  int
+	Approximate bool
 }
 
 // withReturn attaches the spent amount and the trailing return; a goal without a return reads as
@@ -54,7 +56,7 @@ func (s *Service) withTrailing(ctx context.Context, booksID int64, v GoalView) (
 		return v, nil
 	}
 
-	bp, months, ok, err := s.returns.TrailingReturn(
+	bp, months, approximate, ok, err := s.returns.TrailingReturn(
 		ctx,
 		booksID,
 		v.AccountIDs,
@@ -65,7 +67,7 @@ func (s *Service) withTrailing(ctx context.Context, booksID int64, v GoalView) (
 		return v, err
 	}
 
-	v.Trailing = &TrailingReturn{Months: months, BP: bp}
+	v.Trailing = &TrailingReturn{Months: months, BP: bp, Approximate: approximate}
 
 	return v, nil
 }

@@ -44,7 +44,9 @@ export function AccountYieldSection({ accountId }: AccountYieldSectionProps) {
   const notes =
     report === undefined
       ? []
-      : yieldNotes(report, t, (m) => format.money(m, scale?.(m.currency) ?? 0));
+      : yieldNotes(report, t, tag, (m) =>
+          format.money(m, scale?.(m.currency) ?? 0),
+        );
   if (report === undefined || (groups.length === 0 && notes.length === 0)) {
     return null;
   }

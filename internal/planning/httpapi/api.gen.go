@@ -957,8 +957,11 @@ type TermsInput struct {
 // first posting if shorter, valued in the target currency (investments design 4.4). Absent with less than three
 // months of postings or no external flow in the window.
 type TrailingReturn struct {
-	AnnualBp     int `json:"annual_bp"`
-	PeriodMonths int `json:"period_months"`
+	AnnualBp int `json:"annual_bp"`
+
+	// Approximate True when the opening or the closing of the window used a price more than 7 days old; the server always sends it (return robustness RR7).
+	Approximate  *bool `json:"approximate,omitempty"`
+	PeriodMonths int   `json:"period_months"`
 }
 
 // Cursor defines model for Cursor.

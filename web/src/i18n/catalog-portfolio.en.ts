@@ -80,6 +80,12 @@ export const portfolioEn = {
     "{count} holdings have a late or missing quote.",
   "portfolio.quoteWarnings.open": "Open {code}",
   "portfolio.stalePrices.title": "Approximate return",
+  "portfolio.stalePrices.about": "About the approximate return",
+  "portfolio.stalePrices.short": "approx.",
+  "portfolio.stalePrices.noteOne":
+    "Approximate return: the quote of {assets} was more than 7 days old on some date of the period.",
+  "portfolio.stalePrices.noteOther":
+    "Approximate return: the quotes of {assets} were more than 7 days old on some date of the period.",
   "portfolio.stalePrices.one":
     "1 asset uses a quote older than 7 days on some date of the period.",
   "portfolio.stalePrices.other":

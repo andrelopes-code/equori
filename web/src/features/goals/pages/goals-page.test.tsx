@@ -270,6 +270,18 @@ describe("GoalsPage", () => {
     ).toHaveValue("8.5");
   });
 
+  it("RR7: says the trailing return is approximate when it used an old price", async () => {
+    const earned = {
+      ...portfolio,
+      trailing_return: { period_months: 12, annual_bp: 840, approximate: true },
+    };
+    await renderApp("/goals", { fetch: api([earned]) });
+    const card = await screen.findByRole("article", { name: "Portfolio" });
+    expect(
+      within(card).getByText("Last 12 months: 8.4%, approximate"),
+    ).toBeInTheDocument();
+  });
+
   it("offers no return when the goal has none", async () => {
     await renderApp("/goals", { fetch: api([portfolio]) });
     const card = await screen.findByRole("article", { name: "Portfolio" });

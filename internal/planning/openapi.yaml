@@ -2090,6 +2090,9 @@ schemas:
         type: integer
       annual_bp:
         type: integer
+      approximate:
+        type: boolean
+        description: True when the opening or the closing of the window used a price more than 7 days old; the server always sends it (return robustness RR7).
   GoalPart:
     type: object
     required: [account_id, instrument, quantity, value]

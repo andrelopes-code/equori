@@ -11,14 +11,15 @@ import (
 
 // TrailingReturn is the money-weighted return, in basis points, of the accounts taken as one tree
 // over the last 12 months up to today, valued in in, with the whole months the window covers;
-// ok is false when there is too little history or no flow (investments design 4.4).
+// approximate when its opening or closing used an old price (RR7); ok is false when there is too
+// little history or no flow (investments design 4.4).
 func (m *Module) TrailingReturn(
 	ctx context.Context,
 	booksID int64,
 	accountIDs []uuid.UUID,
 	today time.Time,
 	in money.Currency,
-) (bp, months int, ok bool, err error) {
+) (bp, months int, approximate, ok bool, err error) {
 	return m.svc.TrailingReturn(ctx, booksID, accountIDs, today, in)
 }
 

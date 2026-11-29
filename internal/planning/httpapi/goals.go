@@ -44,6 +44,7 @@ func toGoalAPI(g app.GoalView) Goal {
 		out.TrailingReturn = &TrailingReturn{
 			PeriodMonths: g.Trailing.Months,
 			AnnualBp:     g.Trailing.BP,
+			Approximate:  new(g.Trailing.Approximate),
 		}
 	}
 

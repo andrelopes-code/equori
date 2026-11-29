@@ -44,7 +44,9 @@ type goalView struct {
 	ProgressBP       int        `json:"progress_bp"`
 	DueOn            tool.Date  `json:"due_on"`
 	TrailingReturnBP int        `json:"trailing_return_bp,omitzero"`
-	CountsAsSavings  bool       `json:"counts_as_savings,omitzero"`
+	// TrailingApproximate: the trailing return used a price more than 7 days old (RR7).
+	TrailingApproximate bool `json:"trailing_return_approximate,omitzero"`
+	CountsAsSavings     bool `json:"counts_as_savings,omitzero"`
 	// Spent sums the expenses the goal paid; absent at zero (planning coherence A256).
 	Spent tool.Money `json:"spent,omitzero"`
 	// AllocatedAccounts lists the shared accounts with what the goal holds in each and what each
@@ -159,6 +161,7 @@ func toGoalView(g app.GoalView) (goalView, error) {
 
 	if g.Trailing != nil {
 		v.TrailingReturnBP = g.Trailing.BP
+		v.TrailingApproximate = g.Trailing.Approximate
 	}
 
 	return v, nil

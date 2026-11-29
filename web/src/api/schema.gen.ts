@@ -9003,6 +9003,8 @@ export interface components {
         TrailingReturn: {
             period_months: number;
             annual_bp: number;
+            /** @description True when the opening or the closing of the window used a price more than 7 days old; the server always sends it (return robustness RR7). */
+            approximate?: boolean;
         };
         GoalPart: {
             /** Format: uuid */

@@ -560,6 +560,7 @@ export const catalogEn = {
   "goals.schedule": "Schedule {amount} a month",
   "goals.return": "Return per year",
   "goals.trailing": "Last {months} months: {rate}",
+  "goals.trailingApproximate": "Last {months} months: {rate}, approximate",
   "goals.useTrailing": "Use this return",
   "goals.valuedAt": "Securities valued at the price of {date}",
   "goals.spent": "Spent {amount}",

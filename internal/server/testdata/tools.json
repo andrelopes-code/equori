@@ -1640,6 +1640,9 @@
               "trailing_return_bp": {
                 "type": "integer"
               },
+              "trailing_return_approximate": {
+                "type": "boolean"
+              },
               "counts_as_savings": {
                 "type": "boolean"
               },

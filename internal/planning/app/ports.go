@@ -66,7 +66,8 @@ type Prices interface {
 }
 
 // Returns gives the money-weighted return of accounts taken as one tree over the last 12 months
-// (Portfolio, investments design 4.4); ok is false when there is too little history or no flow.
+// (Portfolio, investments design 4.4), approximate when it used an old price (return robustness
+// RR7); ok is false when there is too little history or no flow.
 type Returns interface {
 	TrailingReturn(
 		ctx context.Context,
@@ -74,7 +75,7 @@ type Returns interface {
 		accountIDs []uuid.UUID,
 		today time.Time,
 		in money.Currency,
-	) (bp, months int, ok bool, err error)
+	) (bp, months int, approximate, ok bool, err error)
 }
 
 // Account is the part of a ledger account Planning checks.

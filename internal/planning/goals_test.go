@@ -39,8 +39,9 @@ type goalView struct {
 	} `json:"unexplained_withdrawal"`
 	// TrailingReturn is nil when the accounts have too little history or no flow (A124).
 	TrailingReturn *struct {
-		PeriodMonths int `json:"period_months"`
-		AnnualBP     int `json:"annual_bp"`
+		PeriodMonths int  `json:"period_months"`
+		AnnualBP     int  `json:"annual_bp"`
+		Approximate  bool `json:"approximate"`
 	} `json:"trailing_return"`
 }
 
