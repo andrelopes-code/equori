@@ -1,6 +1,6 @@
 # Password change: design
 
-- Status: proposed
+- Status: accepted (2026-11-30, issue #79)
 - Date: 2026-11-03
 - Extends: `docs/specs/2026-10-30-households-access-design.md` (HA numbering), ADR 003, ADR 030
 - Inputs: security check of 2026-11-03 (`.claude/progress/current.md`, slice 8)
@@ -34,12 +34,12 @@ Read on 2026-11-03 at `322db4d8`.
 
 - HA56. `POST /api/v1/me/password`, operationId `changePassword`, `x-book-role: read`, tag `identity`, body `ChangePasswordInput` with `current_password` and `new_password`, both required, `additionalProperties: false`. Success answers 204.
 - HA57. The service checks `current_password` with `checkPassword`. A wrong password answers 403 `password_invalid`. Attempts count against the login throttle of the email, so the sixth wrong attempt in 15 minutes answers 429 `too_many_attempts`.
-- HA58. `new_password` passes `domain.ValidatePassword`. A shorter or longer value answers 422 `validation_failed` on field `new_password`. A value equal to `current_password` answers 422 `validation_failed` on field `new_password`.
-- HA59. In one transaction under `withMemberLock` the operation stores the new argon2id hash, deletes every session of the member except the caller's, and deletes the pending logins of the member. The second factor and its recovery codes stay unchanged.
+- HA58. `new_password` passes `domain.ValidatePassword`. A shorter or longer value answers 422 `validation_failed` on field `new_password`. A value equal to `current_password` answers 422 `validation_failed` on field `new_password`. Both checks run before the check of HA57, so a rejected `new_password` costs no argon2id run and no attempt of the throttle.
+- HA59. In one transaction under `withMemberLock` the operation stores the new argon2id hash, deletes every session of the member except the caller's, and deletes the pending logins of the member. The second factor, its recovery codes and the access tokens stay unchanged. The update holds only while the stored hash is the one HA57 verified; a concurrent change of the same member makes the later one answer 403 `password_invalid`.
 - HA60. No tool exposes the operation: it maps to `-session` in `exposure`. An access token opens `/mcp` only (ADR 024, X11), so it cannot call `changePassword`.
-- HA61. `equori user set-password --email EMAIL` reads the password from stdin as `create` does, validates it with `domain.ValidatePassword`, stores the hash, and deletes every session and every pending login of the member. It leaves the second factor unchanged. An unknown email exits with a non-zero status and the message of `reset-second-factor`.
+- HA61. `equori user set-password --email EMAIL` reads the password from stdin as `create` does, validates it with `domain.ValidatePassword`, stores the hash, and deletes every session and every pending login of the member. It leaves the second factor and the access tokens unchanged. An unknown email exits with a non-zero status and the message of `reset-second-factor`.
 - HA62. Both paths log `password changed` with `member_id` and `via` (`api` or `cli`). No log record holds a password or a hash.
-- HA63. The settings screen of the member gets a form with `current_password`, `new_password` and a confirmation field. The confirmation is checked in the browser and is not sent. The success message states that the other sessions ended. The form follows `docs/contributing/forms.md`.
+- HA63. The Security pane of Settings gets a group Password with a button that opens a dialog with `current_password`, `new_password` and a confirmation field. The browser checks that the confirmation equals `new_password`, that `new_password` has 12 to 256 characters and that it differs from `current_password`; the confirmation is not sent. The success message states that the other sessions ended. The form follows `docs/contributing/forms.md`.
 
 ## 5. Region-dependent values
 
@@ -55,28 +55,57 @@ None. The rule of HA58 is the same in every region.
 | S276 | `changePassword` with a `new_password` of 11 runes, and with a `new_password` equal to the current one, each answer 422 `validation_failed` on `new_password`. |
 | S277 | A member with TOTP holds a pending login and a session. `equori user set-password` deletes both. A login with the new password asks for the second factor. |
 
-Each scenario has a test through `internal/apitest` whose name or comment carries the ID. S277 runs the command function of `cmd/equori` against the harness database.
+Each scenario has a test through `internal/apitest` whose name or comment carries the ID. S277 calls `identity.Module.SetPassword`, the function the command runs, as `TestResetSecondFactor` does for HA49; `cmd/equori/user_test.go` covers the flags of the command.
 
 ## 7. Documents changed with the code
 
-- `api/openapi.yaml`: `changePassword`, `ChangePasswordInput`.
+- `api/openapi.yaml` and `internal/identity/openapi.yaml`: `changePassword`, `ChangePasswordInput`.
 - `internal/server/tool_exposure_test.go`: `changePassword` as `-session`.
 - `docs/domain/06-scenarios.md`: S273 to S277.
 - `docs/adr/030-second-factor.md`: a bullet that a password change keeps the second factor.
 - `docs/adr/003-authentication.md`: an amendment naming HA56 to HA62.
-- `docs/install/` and `docs/operations/`: the command `equori user set-password` where `reset-second-factor` is described.
+- `web/src/features/help/content/{en,pt}/troubleshooting.md`: a forgotten password, solved by `equori user set-password`. No file of `docs/install/` or `docs/operations/` describes `reset-second-factor`.
+- `internal/assistant/guide/articles/settings_language_and_region.md` (topic of `/settings`) and `privacy_and_the_assistant.md`: the password change, done on the screen only.
 - `cmd/equori/user.go`: `userUsage`.
-- `web/src/i18n/catalog.en.ts` and `catalog.pt-BR.ts`: the labels and messages of the form.
+- `web/src/i18n/catalog-security.en.ts` and `catalog-security.pt-BR.ts`: the labels and messages of the form.
 
-## 8. Open decisions
+## 8. Decisions of 2026-11-30
 
-| Decision | Recommendation | Effect |
+The owner delegated the open decisions on 2026-11-30 ("faça tudo isso, autonomo"); each one takes the recommendation of the proposal.
+
+| Decision | Choice | Effect |
 |---|---|---|
-| Access tokens after a change | Keep them (HA59 as written). | A leaked password that created a token before the change leaves the token alive until the member deletes it on the token list. |
-| Revoke every access token on change | Offer it as an optional field `end_access_tokens`, default `false`, after the first version. | MCP clients of the member stop working until a new token is created. |
+| Access tokens after a change | Kept (HA59). | A leaked password that created a token before the change leaves the token alive until the member deletes it on the token list. |
+| Revoke every access token on change | Not in this version. | The member deletes tokens on the token list. |
 | Reset of a forgotten password by e-mail | Not planned. | The instance has no outgoing mail; the host operator uses HA61. |
 
-## 9. Out of scope
+## 9. Cross-cutting questions
+
+| ID | Answer |
+|---|---|
+| R1 | Does not apply: no value varies by country. |
+| R2 | Does not apply: the behavior is the same in every region. |
+| R3 | Does not apply: no value set. |
+| R4 | Does not apply: no extension point. |
+| R5 | The labels, hints and messages of HA63, keys `security.password.*` with pt-BR and en text. |
+| R6 | Does not apply: the form writes no number or date. |
+| C1 to C4 | Does not apply: no amount. |
+| T1, T2 | Does not apply: no date is stored or shown. |
+| B1 | Does not apply: no table. |
+| B2 | `changePassword` declares `x-book-role: read`: a member of any role changes the own password. S273 to S276 run as an owner; a test runs it as a member with role `read`. |
+| B3 | Does not apply: no setting. |
+| D1, D2 | Does not apply: no table and no migration. |
+| D3 | Does not apply: no recorded fact. |
+| D4 | Does not apply: no data from a bank, a file or a model. |
+| D5 | Does not apply: the diagnostic file gains no field. |
+| S1 | `changePassword` maps to `-session` (HA60). `password_invalid`, `too_many_attempts` and `validation_failed` are triggered by S275 and S276. |
+| S2 | The Security pane is drawn on a phone as every Settings pane; the dialog takes the phone layout of `Dialog`. |
+| S3 | `settings_language_and_region.md` states the change of the password. |
+| S4 | No: the assistant gets no tool (HA60); `privacy_and_the_assistant.md` lists it among the session operations. |
+| X1 | S273 to S277. |
+| X2 | Does not apply: R1, R2 and C2 to C3 do not apply. |
+
+## 10. Out of scope
 
 | Item | Reason |
 |---|---|
