@@ -33,7 +33,7 @@ type recordBrokerageNoteIn struct {
 	Taxes           string               `json:"taxes,omitzero"             jsonschema:"tax withheld on the note; split among sales"`
 	CostsPending    bool                 `json:"costs_pending,omitzero"     jsonschema:"note not out yet"`
 	TaxesCategoryID string               `json:"taxes_category_id,omitzero" jsonschema:"expense category of the taxes; the taxes account when absent"`
-	Description     string               `json:"description,omitzero"       jsonschema:"derived when empty"`
+	Description     string               `json:"description,omitzero"       jsonschema:"on all orders; empty: named per order"`
 	Orders          []brokerageNoteOrder `json:"orders"                     jsonschema:"the orders of the note, 1 to 50"`
 }
 

@@ -3,6 +3,7 @@ package toolapi
 import (
 	"context"
 	"strings"
+	"time"
 
 	"github.com/andrelopes-code/equori/internal/ledger/app"
 	"github.com/andrelopes-code/equori/internal/ledger/domain"
@@ -69,6 +70,10 @@ func planCorrect(
 		return p, tool.InvalidArgument("reason", "is required for correct")
 	}
 
+	if err := correctable(p.current); err != nil {
+		return p, err
+	}
+
 	if err := installmentFields(p.current, given); err != nil {
 		return p, err
 	}
@@ -78,6 +83,44 @@ func planCorrect(
 	p.next, err = correctedTransaction(ctx, svc, booksID, p.current, in)
 
 	return p, err
+}
+
+// correctable refuses at preview a correction the confirmation refuses (A227 IC1, A228 IO27),
+// and names the tool that makes the change instead.
+func correctable(t domain.Transaction) error {
+	switch {
+	case t.Trade != nil || t.Income != nil:
+		return &tool.Error{
+			Code: "investment_transaction",
+			Detail: "a trade or income is corrected by record_investment with this transaction_id; " +
+				"the order is replaced whole: repeat every field that stays",
+		}
+	case t.CorporateAction != nil:
+		return &tool.Error{
+			Code: "investment_transaction",
+			Detail: "a corporate action is voided with void_transaction and recorded again " +
+				"with record_corporate_action",
+		}
+	}
+
+	return unlockFirst(t)
+}
+
+// unlockFirst refuses at preview a change of a transaction with a reconciled posting, which the
+// confirmation refuses (checkMutable), and names the step that allows it.
+func unlockFirst(t domain.Transaction) error {
+	for _, posting := range t.Postings {
+		if posting.Status == domain.StatusReconciled {
+			return &tool.Error{
+				Code: "posting_reconciled",
+				Detail: "the transaction has a posting reconciled on account " +
+					posting.AccountID.String() + "; propose reconcile_account action unlock " +
+					"on that account from " + t.Date.Format(time.DateOnly) + " first",
+			}
+		}
+	}
+
+	return nil
 }
 
 func planMakeTransfer(

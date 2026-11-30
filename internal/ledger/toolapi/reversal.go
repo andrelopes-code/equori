@@ -82,7 +82,12 @@ func voidTarget(
 		return domain.Transaction{}, tool.InvalidArgument("reason", "is required")
 	}
 
-	return svc.Transaction(ctx, booksID, id)
+	t, err := svc.Transaction(ctx, booksID, id)
+	if err != nil {
+		return domain.Transaction{}, err
+	}
+
+	return t, unlockFirst(t)
 }
 
 // recorded reads the transaction a write recorded, and the one it corrects when given.

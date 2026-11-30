@@ -1,12 +1,14 @@
 package ledger_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/andrelopes-code/equori/internal/apitest"
+	"github.com/andrelopes-code/equori/internal/platform/auth"
 	"github.com/andrelopes-code/equori/internal/platform/tool"
 )
 
@@ -158,6 +160,51 @@ func TestChangeTransactionReimburse(t *testing.T) {
 	)
 }
 
+// The preview refuses a correction the confirmation would refuse, and names the tool that does
+// it, so the assistant never shows a proposal that cannot apply.
+func TestChangeTransactionCorrectRefusedAtPreview(t *testing.T) {
+	t.Parallel()
+	inv := newInvestFixture(t)
+	buy := inv.trade(t, "buy", "2026-10-05", 150, "10.05", 0)
+
+	f := newFixture(t, apitest.Today("2026-11-05"))
+	reconciled := f.h.Record(
+		"2026-10-15",
+		apitest.Posting(f.checking, -12000),
+		apitest.Posting(f.food, 12000),
+	)
+	if r := assertBalance(f.h, f.checking, "2026-10-31", -12000); r.Status != http.StatusCreated {
+		t.Fatalf("assertion status %d: %s", r.Status, r.Body)
+	}
+
+	cases := []struct {
+		name, id, code, tool string
+		h                    *apitest.Harness
+	}{
+		{"trade", buy.ID, "investment_transaction", "record_investment", inv.h},
+		{"reconciled", reconciled, "posting_reconciled", "reconcile_account", f.h},
+	}
+	for _, c := range cases {
+		args := map[string]any{
+			"transaction_id": c.id,
+			"action":         "correct",
+			"description":    "Renamed",
+			"reason":         "name",
+		}
+
+		e := previewToolError(t, c.h, "change_transaction", args)
+
+		if e.Code != c.code || !strings.Contains(e.Detail, c.tool) {
+			t.Errorf("%s: error = %+v", c.name, e)
+		}
+	}
+
+	void := map[string]any{"transaction_id": reconciled, "reason": "duplicate"}
+	if e := previewToolError(t, f.h, "void_transaction", void); e.Code != "posting_reconciled" {
+		t.Errorf("void: error = %+v", e)
+	}
+}
+
 func TestChangeTransactionOtherUser(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t, apitest.Today("2026-10-23"))
@@ -186,4 +233,26 @@ func TestChangeTransactionOtherUser(t *testing.T) {
 		"not_found",
 		"",
 	)
+}
+
+// previewToolError previews a write tool as the owner and returns its tool error.
+func previewToolError(t *testing.T, h *apitest.Harness, name string, args any) tool.Error {
+	t.Helper()
+
+	b, err := json.Marshal(args)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, res, err := h.App.Tools.Preview(auth.WithBooksID(t.Context(), h.OwnerID()), name, b)
+	if err != nil || !res.IsError {
+		t.Fatalf("preview %s: %v %s", name, err, res.Content)
+	}
+
+	var e tool.Error
+	if err := json.Unmarshal(res.Content, &e); err != nil {
+		t.Fatal(err)
+	}
+
+	return e
 }

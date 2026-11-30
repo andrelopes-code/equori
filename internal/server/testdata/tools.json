@@ -11795,7 +11795,7 @@
         },
         "description": {
           "type": "string",
-          "description": "derived when empty"
+          "description": "on all orders; empty: named per order"
         },
         "orders": {
           "type": "array",
