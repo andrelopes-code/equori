@@ -773,6 +773,33 @@ func (q *Queries) UpdateMembershipRole(ctx context.Context, arg UpdateMembership
 	return err
 }
 
+const updatePassword = `-- name: UpdatePassword :execrows
+UPDATE identity_member
+SET
+    password_hash = $1
+WHERE
+    id = $2
+    AND (
+        $3::text IS NULL
+        OR password_hash = $3
+    )
+`
+
+type UpdatePasswordParams struct {
+	PasswordHash string
+	ID           int64
+	Replaces     *string
+}
+
+// HA59: replaces is the hash the caller verified; NULL sets the password unconditionally (HA61).
+func (q *Queries) UpdatePassword(ctx context.Context, arg UpdatePasswordParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updatePassword, arg.PasswordHash, arg.ID, arg.Replaces)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const updateRegion = `-- name: UpdateRegion :exec
 UPDATE identity_books
 SET

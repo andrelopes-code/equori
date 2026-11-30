@@ -1775,6 +1775,37 @@ paths:
           $ref: "#/components/responses/Problem"
         "404":
           $ref: "#/components/responses/Problem"
+  /me/password:
+    post:
+      tags: [identity]
+      operationId: changePassword
+      x-book-role: read
+      summary: Change the password of the caller; the other sessions and the pending logins end (HA56 to HA59).
+      description: >-
+        403 password_invalid for a wrong current_password; 422 validation_failed on new_password
+        below 12 or above 256 characters or equal to current_password; 429 too_many_attempts after
+        five wrong passwords in 15 minutes. The second factor and the access tokens stay.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "204":
+          description: Changed.
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "503":
+          $ref: "#/components/responses/Problem"
   /me/second-factor:
     get:
       tags: [identity]
@@ -10515,6 +10546,15 @@ components:
         code:
           type: string
           pattern: "^[0-9]{6}$"
+    ChangePasswordInput:
+      type: object
+      additionalProperties: false
+      required: [current_password, new_password]
+      properties:
+        current_password:
+          type: string
+        new_password:
+          type: string
     PasswordInput:
       type: object
       additionalProperties: false

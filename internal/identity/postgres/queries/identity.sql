@@ -300,3 +300,15 @@ WHERE
 DELETE FROM identity_books
 WHERE
     id = $1;
+
+-- name: UpdatePassword :execrows
+-- HA59: replaces is the hash the caller verified; NULL sets the password unconditionally (HA61).
+UPDATE identity_member
+SET
+    password_hash = sqlc.arg (password_hash)
+WHERE
+    id = sqlc.arg (id)
+    AND (
+        sqlc.narg (replaces)::text IS NULL
+        OR password_hash = sqlc.narg (replaces)
+    );

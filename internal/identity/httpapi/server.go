@@ -119,6 +119,10 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+BaseURL+"/me/totp/confirm", httpserver.Handle(s.errs, ok, s.confirmTotp))
 	mux.HandleFunc("POST "+BaseURL+"/me/totp/disable", httpserver.Handle(s.errs, ok, s.disableTotp))
 	mux.HandleFunc(
+		"POST "+BaseURL+"/me/password",
+		httpserver.Handle(s.errs, ok, s.changePassword),
+	)
+	mux.HandleFunc(
 		"POST "+BaseURL+"/me/recovery-codes",
 		httpserver.Handle(s.errs, ok, s.regenerateRecoveryCodes),
 	)

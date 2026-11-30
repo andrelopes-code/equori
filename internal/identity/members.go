@@ -34,3 +34,12 @@ func (m *Module) CreateMember(
 func (m *Module) ResetSecondFactor(ctx context.Context, email string) (memberID int64, err error) {
 	return m.svc.ResetSecondFactor(ctx, email)
 }
+
+// SetPassword stores password for the member with email and ends its sessions and pending logins
+// (HA61); ErrUnknownEmail when no member has the email.
+func (m *Module) SetPassword(
+	ctx context.Context,
+	email, password string,
+) (memberID int64, err error) {
+	return m.svc.SetPassword(ctx, email, password)
+}

@@ -142,6 +142,10 @@ type SecondFactorRepository interface {
 	// ResetSecondFactor deletes every factor, challenge, pending login and session of the member in
 	// one transaction (HA49).
 	ResetSecondFactor(ctx context.Context, memberID int64) error
+	// ReplacePassword stores c.Hash under a lock of the member row and deletes the member's pending
+	// logins and sessions, except c.KeepSession when set (HA59, HA61); ErrPasswordInvalid when
+	// c.Replaces is set and the stored hash differs.
+	ReplacePassword(ctx context.Context, c PasswordChange) error
 	// ResealTOTP stores each non-nil result of reseal; it returns the count stored.
 	ResealTOTP(
 		ctx context.Context,

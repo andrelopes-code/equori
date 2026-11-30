@@ -18,6 +18,7 @@ var exposure = map[string]string{
 	"confirmTotp":                      "-session",
 	"disableTotp":                      "-session",
 	"regenerateRecoveryCodes":          "-session",
+	"changePassword":                   "-session",
 	"listPresets":                      "-llm",
 	"listProviders":                    "-llm",
 	"createProvider":                   "-llm",

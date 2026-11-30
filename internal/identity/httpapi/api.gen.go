@@ -194,6 +194,12 @@ type BooksSettingsInput struct {
 	TimeZone *string `json:"time_zone"`
 }
 
+// ChangePasswordInput defines model for ChangePasswordInput.
+type ChangePasswordInput struct {
+	CurrentPassword string `json:"current_password"`
+	NewPassword     string `json:"new_password"`
+}
+
 // CreateBooksInput defines model for CreateBooksInput.
 type CreateBooksInput struct {
 	BaseCurrency *string `json:"base_currency,omitempty"`
@@ -568,6 +574,9 @@ type CreatePasskeyJSONRequestBody = PasskeyInput
 
 // RemovePasskeyJSONRequestBody defines body for RemovePasskey for application/json ContentType.
 type RemovePasskeyJSONRequestBody = PasswordInput
+
+// ChangePasswordJSONRequestBody defines body for ChangePassword for application/json ContentType.
+type ChangePasswordJSONRequestBody = ChangePasswordInput
 
 // RegenerateRecoveryCodesJSONRequestBody defines body for RegenerateRecoveryCodes for application/json ContentType.
 type RegenerateRecoveryCodesJSONRequestBody = PasswordInput
