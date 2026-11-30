@@ -236,7 +236,8 @@
     transform-origin: 50% 0;
     transform: translateY(calc(-1 * var(--depth, 0) * var(--strip, 0px)))
       scale(calc(1 - var(--depth, 0) * 0.045));
-    filter: brightness(calc(1 - var(--depth, 0) * 0.12));
+    filter: brightness(calc(1 - var(--depth, 0) * 0.12))
+      blur(calc(min(var(--depth, 0), 1) * 1px)); /* literal: a card behind the chosen one is 1 px out of focus */
     animation: deck-in 900ms var(--spring, ease-out)
       calc((var(--n, 1) - 1 - var(--depth, 0)) * 90ms) backwards; /* literal: the entry of the deck, back card first */
     transition:
