@@ -55,6 +55,7 @@ var (
 	ErrNotPairable            = app.ErrNotPairable
 	ErrNotUnpairable          = app.ErrNotUnpairable
 	ErrReconciled             = domain.ErrReconciled
+	ErrLineAmount             = domain.ErrLineAmount
 	ErrNotRetypable           = domain.ErrNotRetypable
 	ErrMixedInstruments       = app.ErrMixedInstruments
 	ErrPriceMissing           = app.ErrPriceMissing

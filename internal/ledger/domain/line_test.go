@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"errors"
 	"slices"
 	"testing"
 	"time"
@@ -44,6 +45,27 @@ func TestToLine(t *testing.T) {
 
 	if _, _, err := tx.ToLine(uuid.New(), -712, day("2026-10-20")); err == nil {
 		t.Fatal("an account without a posting: want an error")
+	}
+}
+
+// A274 TC16: an investment order takes a line equal to its cash without change, its date kept, and
+// refuses any other amount.
+func TestToLineOfAnInvestmentOrder(t *testing.T) {
+	t.Parallel()
+
+	checking, security := uuid.New(), uuid.New()
+	tx := Transaction{Date: day("2026-10-20"), Trade: &Trade{}, Postings: []Posting{
+		{AccountID: checking, Amount: brl(t, -30000)},
+		{AccountID: security, Amount: brl(t, 30000)},
+	}}
+
+	if _, changed, err := tx.ToLine(checking, -30000, day("2026-10-22")); changed || err != nil {
+		t.Fatalf("equal cash on the settlement date: changed %v, err %v", changed, err)
+	}
+
+	if _, changed, err := tx.ToLine(checking, -30003, day("2026-10-22")); changed ||
+		!errors.Is(err, ErrLineAmount) {
+		t.Fatalf("cash off by cents: changed %v, err %v, want ErrLineAmount", changed, err)
 	}
 }
 

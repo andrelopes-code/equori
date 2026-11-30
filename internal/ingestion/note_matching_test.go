@@ -450,3 +450,59 @@ func TestTradeLinkedInTheBatchSendsNoLineToReview(t *testing.T) {
 		t.Fatalf("n2 = %+v, want created", r)
 	}
 }
+
+// S795, #78 (A274 TC16): a line a few cents off a trade alone waits for its costs; the match is
+// match_amount and the trade keeps its postings and its date.
+func TestTradeAloneOffByCents(t *testing.T) {
+	t.Parallel()
+	f := newNoteFixture(t)
+	trade := f.note("2026-10-20", 0, f.order("buy", "PETR4", 10, "30.00"))
+	f.debit("n1", "2026-10-22", "-300.03")
+	f.sync()
+
+	r := f.review("n1")
+	if r.State != "needs_review" || len(r.Candidates) != 1 {
+		t.Fatalf("record = %+v, want review with the trade", r)
+	}
+
+	f.h.ExpectProblem(
+		f.h.Do(http.MethodPost, "/api/v1/external-records/"+r.ID+"/resolve",
+			map[string]any{"action": "match", "transaction_id": r.Candidates[0]}),
+		http.StatusUnprocessableEntity,
+		"match_amount",
+		"transaction_id",
+	)
+	f.expectCash(trade, -30000)
+	f.expectTradeDate(trade[0], "2026-10-20")
+}
+
+// S796, #78 (A274 TC16): the bank changes the amount of a line that confirms a trade alone; the record
+// goes to review and the trade does not change.
+func TestBankChangesTheLineOfATradeAlone(t *testing.T) {
+	t.Parallel()
+	f := newNoteFixture(t)
+	trade := f.note("2026-10-20", 0, f.order("buy", "PETR4", 10, "30.00"))
+	f.debit("n1", "2026-10-22", "-300.00")
+	f.sync()
+
+	f.debit("n1", "2026-10-22", "-300.07")
+	f.p.SetItemUpdatedAt(nubankItem, "2026-11-12T09:00:00.000Z")
+	f.sync()
+
+	if r := f.review("n1"); r.ReviewReason != "changed" {
+		t.Fatalf("record = %+v, want review reason changed", r)
+	}
+
+	f.expectCash(trade, -30000)
+	f.expectTradeDate(trade[0], "2026-10-20")
+}
+
+// expectTradeDate checks that the trade id is still dated on its trade date.
+func (f noteFixture) expectTradeDate(id, date string) {
+	f.h.T().Helper()
+
+	n := f.count(`SELECT count(*) FROM ledger_transaction WHERE id = $1 AND date = $2`, id, date)
+	if n != 1 {
+		f.h.T().Fatalf("trade %s is not dated %s", id, date)
+	}
+}

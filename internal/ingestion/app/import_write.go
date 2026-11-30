@@ -236,7 +236,7 @@ func (s *Service) followLine(
 	}
 
 	switch {
-	case errors.Is(err, ErrReconciled):
+	case errors.Is(err, ErrReconciled), errors.Is(err, ErrLineAmount):
 		rec.ReviewReason = domain.ReviewChanged
 		return kept, false, nil
 	case errors.Is(err, ErrTransactionVoided), errors.Is(err, ErrNotFound):

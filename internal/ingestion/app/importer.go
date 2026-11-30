@@ -29,6 +29,8 @@ var (
 	ErrBalanceRejected = errors.New("the ledger rejected the balance")
 	// ErrReconciled: the posting is reconciled and keeps its state.
 	ErrReconciled = errors.New("the posting is reconciled")
+	// ErrLineAmount: the line differs from the cash of an investment order (A274 TC16).
+	ErrLineAmount = errors.New("the line differs from the cash of the investment order")
 	// ErrNotRetypable: the transaction of a line changed since its import and keeps it (A88).
 	ErrNotRetypable = errors.New("the transaction changed since its import")
 	// ErrNotPairable: the ledger refuses to make the transaction the transfer of the line (A218).

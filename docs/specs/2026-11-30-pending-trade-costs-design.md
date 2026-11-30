@@ -55,7 +55,13 @@ The broker publishes the note of a fixed-income ETF purchase (LFTB11, B5P211) a 
 | TC10 | Overview, Atenção: one item per group (TC5) of GET `/transactions?costs_pending=true`, kind `trade_costs`, weight `normal`, ranked after the review item and before the balance differences, oldest group first. Title "Taxas a confirmar · LFTB11, B5P211" (the codes of the group's holdings, in order); line: the trade date. The end holds the button "Informar" / "Enter", which opens the dialog of TC11. |
 | TC11 | Dialog "Custos da nota" / "Note costs": one line per order (code, side and quantity, gross end-aligned), the field "Taxas da nota" (fees) in the cash currency, and "IR retido" (taxes) only when the group holds a sale. Save sends TC5; on success the dialog closes and the item leaves the list. A problem shows under the field it names, else under the fields. |
 
-### 4.4 Assistant
+### 4.4 Bank line of an investment order
+
+| ID | Rule |
+|---|---|
+| TC16 | Amends A101 and A102 for a transaction with a trade, an investment income or a corporate action: a statement line equal to its cash confirms it unchanged, its date kept (the line's date is the settlement date); a line of another amount changes nothing. The resolution `match` is 422 `match_amount`; a bank change of a linked line takes review reason `changed` (as A273 NM6 for a note). The owner sets the costs (TC5), then matches. Issue #78. |
+
+### 4.5 Assistant
 
 | ID | Rule |
 |---|---|
@@ -92,7 +98,7 @@ The broker publishes the note of a fixed-income ETF purchase (LFTB11, B5P211) a 
 | S2 | The item and the dialog show on a phone: the overview is in the phone scope; the item holds one line at 390 px, the dialog uses the Dialog family. |
 | S3 | `investment_operations` (topic of `/transactions/new`) changes in the same commit as the screens (TC15). |
 | S4 | Yes: TC12 to TC14. |
-| X1 | S788 to S794 below. |
+| X1 | S788 to S796 below. |
 | X2 | Does not apply: R1, R2 and C2 to C3 add no regional or cross-currency behavior; C3 keeps the stored rate, which existing foreign cash tests cover. |
 
 ## 6. Scenarios
@@ -108,8 +114,9 @@ The investment fixture of the `internal/ledger` tests (`newInvestFixture`: broke
 | S792 | TC6 | The note of S790, PUT costs with taxes 1.00: 422, field `taxes`. |
 | S793 | TC8, B2 | PUT costs on a voided trade: 404. A reader: 403. |
 | S794 | TC7 | A note with a buy of 100 PETR4 at 10.00 and a sale of 40 PETR4 at 12.00, `costs_pending` true; PUT costs fees 0.88: 200, and every posting and the cost of each trade equal those of the same note recorded with fees 0.88. |
+| S795 | TC16 | A buy of 10 PETR4 at 30.00 alone and a line of −300.03 two days later: review with the trade; `match` is 422 `match_amount`; the trade keeps −300.00 and its date (`TestTradeAloneOffByCents`). |
+| S796 | TC16 | The line of −300.00 that confirmed that trade comes again at −300.07: review reason `changed`; the trade keeps −300.00 (`TestBankChangesTheLineOfATradeAlone`). |
 
 ## 7. Out of scope
 
-- A101 scales every posting of a single trade matched to a bank line a few cents off and moves its date to the line's date: issue #78.
 - An action on the transaction page of a trade to set its costs; the Atenção item is the entry point.

@@ -13,6 +13,9 @@ var (
 	ErrVersionConflict  = errors.New("version conflict")
 	ErrVoided           = errors.New("transaction is voided")
 	ErrReconciled       = errors.New("transaction has reconciled postings")
+	// ErrLineAmount: a statement line differs from the cash an investment order recorded; the
+	// order keeps its costs and its date (A274 TC16).
+	ErrLineAmount = errors.New("the line differs from the cash of the investment order")
 	// ErrCurrencyUnsupported: the operation does not take an account of this currency (P8 A66, A67).
 	ErrCurrencyUnsupported = errors.New("currency unsupported")
 )

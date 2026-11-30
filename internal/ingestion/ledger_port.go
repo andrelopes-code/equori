@@ -30,6 +30,8 @@ func (p ledgerPort) translate(err error) error {
 		return app.ErrAlreadyMatched
 	case errors.Is(err, ledger.ErrReconciled):
 		return app.ErrReconciled
+	case errors.Is(err, ledger.ErrLineAmount):
+		return app.ErrLineAmount
 	case errors.Is(err, ledger.ErrNotRetypable):
 		return app.ErrNotRetypable
 	case errors.Is(err, ledger.ErrVoided):

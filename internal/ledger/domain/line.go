@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"slices"
 	"time"
 
@@ -88,6 +89,10 @@ func (t Transaction) ToLine(
 	}
 
 	old := t.Postings[at].Amount
+	if t.Trade != nil || t.Income != nil || t.CorporateAction != nil {
+		return t, false, investmentLine(old, amount)
+	}
+
 	if old.Amount() == amount && t.Date.Equal(date) {
 		return t, false, nil
 	}
@@ -104,6 +109,22 @@ func (t Transaction) ToLine(
 	}
 
 	return next, true, nil
+}
+
+// investmentLine accepts a line equal to the cash old of an investment order and refuses any other:
+// scaling the order would change its costs, and the line's date is its settlement date (A274
+// TC16).
+func investmentLine(old money.Money, amount int64) error {
+	if old.Amount() == amount {
+		return nil
+	}
+
+	return fmt.Errorf(
+		"%w: the order moves %d minor units and the line %d",
+		ErrLineAmount,
+		old.Amount(),
+		amount,
+	)
 }
 
 // scaleLinePostings gives the posting at index at the new amount and scales the others to balance it.

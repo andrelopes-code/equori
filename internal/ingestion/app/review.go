@@ -218,8 +218,7 @@ func (s *Service) resolveMatch(
 
 	// A101: the institution's amount and date win on one posting; a note keeps its trades (A273).
 	if others == nil {
-		err := s.ledger.ConfirmLine(ctx, booksID, txID, rec.AccountID, rec.Amount, rec.Date)
-		if err != nil {
+		if err := s.confirmLine(ctx, booksID, rec, txID); err != nil {
 			return err
 		}
 	}
@@ -245,6 +244,26 @@ func (s *Service) resolveMatch(
 	rec.State, rec.TransactionID = domain.StateMatched, txID
 
 	return nil
+}
+
+// confirmLine corrects the transaction txID to the amount and date of rec (A101); an investment
+// order whose cash differs from the line is match_amount (A274 TC16).
+func (s *Service) confirmLine(
+	ctx context.Context,
+	booksID int64,
+	rec *domain.ExternalRecord,
+	txID uuid.UUID,
+) error {
+	err := s.ledger.ConfirmLine(ctx, booksID, txID, rec.AccountID, rec.Amount, rec.Date)
+	if errors.Is(err, ErrLineAmount) {
+		return &LedgerRefusal{
+			Code:    "match_amount",
+			Field:   "transaction_id",
+			Message: "the line differs from the cash of the investment order; correct its costs, then match",
+		}
+	}
+
+	return err
 }
 
 func (s *Service) resolveTransfer(
