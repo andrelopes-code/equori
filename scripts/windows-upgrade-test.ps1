@@ -24,6 +24,10 @@ function Install([string]$Zip) {
     $env:EQUORI_LANG = 'en'
     $env:EQUORI_ZIP = $Zip
     $env:EQUORI_SUMS = $sums
+    # The feeds of scripts/upgrade-test.sh point at a closed local port: a fetch of real rates
+    # would revise the stored ones between the two snapshots. equori.exe inherits them.
+    $env:EQUORI_FEED_BR_CDI_URL = 'http://127.0.0.1:9'
+    $env:EQUORI_FEED_BR_IPCA_URL = 'http://127.0.0.1:9'
     # Unset, Windows PowerShell 5.1 does not inherit the PowerShell 7 modules of pwsh.
     $modules = $env:PSModulePath
     $env:PSModulePath = $null
@@ -38,7 +42,7 @@ function Install([string]$Zip) {
     } finally {
         $env:PSModulePath = $modules
         # The variables of install.ps1 hold for the child alone: equori-cli warns on them.
-        foreach ($name in 'EQUORI_DIR', 'EQUORI_LANG', 'EQUORI_ZIP', 'EQUORI_SUMS') {
+        foreach ($name in 'EQUORI_DIR', 'EQUORI_LANG', 'EQUORI_ZIP', 'EQUORI_SUMS', 'EQUORI_FEED_BR_CDI_URL', 'EQUORI_FEED_BR_IPCA_URL') {
             Remove-Item "Env:$name" -ErrorAction SilentlyContinue
         }
     }
@@ -55,18 +59,50 @@ WHERE table_schema = 'public' AND column_name IN ('user_id', 'books_id')
   AND table_name NOT LIKE 'outbox\_%' AND table_name NOT IN ('identity_session', 'identity_membership')
 ORDER BY table_name \gexec
 '@
-$dsn = "host=$($data -replace '\\', '/')/run user=equori dbname=equori"
-function Snapshot { $snapshotSQL | & $Psql $dsn -At -v ON_ERROR_STOP=1 }
-function Retrying { & $Psql $dsn -At -c "SELECT count(*) FROM outbox_delivery WHERE status = 'retrying'" }
+$ratesSQL = @'
+INSERT INTO marketdata_feed (id, enabled) VALUES ('br_cdi', true), ('br_ipca', true)
+ON CONFLICT (id) DO UPDATE SET enabled = true;
+INSERT INTO marketdata_index_rate (index_id, date, rate, source)
+SELECT 'cdi', d::date, 0.0004, 'br_cdi'
+FROM generate_series(current_date - interval '12 years', current_date, interval '1 day') d
+WHERE extract(isodow FROM d) < 6
+ON CONFLICT DO NOTHING;
+INSERT INTO marketdata_index_rate (index_id, date, rate, source)
+SELECT 'ipca', d::date, 0.004, 'br_ipca'
+FROM generate_series(date_trunc('month', current_date - interval '12 years'), current_date,
+    interval '1 month') d
+ON CONFLICT DO NOTHING;
+'@
+# Quoted as equori quotes it (pgcluster.go): the folder of the test holds a space.
+$dsn = "host='$($data -replace '\\', '/')/run' user=equori dbname=equori"
+# A failed query would give two equal empty snapshots and pass the test.
+function Snapshot {
+    $rows = $snapshotSQL | & $Psql $dsn -At -v ON_ERROR_STOP=1
+    if ($LASTEXITCODE -ne 0) { throw 'snapshot query failed' }
+    return $rows
+}
+# The deliveries the dispatcher still owes, by its own rule (outbox/dispatcher.go, Counts): a
+# consumer with no row for an event, or a retrying row. The consumers of a type are the ones
+# that already hold a row for it. A handler can run for minutes while the tables stay still, so
+# two equal snapshots alone do not show that the facts settled.
+$pendingSQL = @'
+SELECT count(*)
+FROM outbox_event e
+JOIN (SELECT DISTINCT e2.type, d2.consumer
+      FROM outbox_delivery d2 JOIN outbox_event e2 ON e2.id = d2.event_id) s ON s.type = e.type
+LEFT JOIN outbox_delivery d ON d.event_id = e.id AND d.consumer = s.consumer
+WHERE d.event_id IS NULL OR d.status = 'retrying'
+'@
+function Pending { $pendingSQL | & $Psql $dsn -At -v ON_ERROR_STOP=1 }
 function Settled {
     $previous = Snapshot
-    for ($i = 0; $i -lt 60; $i++) {
+    for ($i = 0; $i -lt 180; $i++) {
         Start-Sleep -Seconds 10
         $current = Snapshot
-        if ((Compare-Object $previous $current).Count -eq 0 -and (Retrying) -eq '0') { return $current }
+        if ((Compare-Object $previous $current).Count -eq 0 -and (Pending) -eq '0') { return $current }
         $previous = $current
     }
-    throw 'facts still changing after 600 seconds'
+    throw 'facts still changing after 1800 seconds'
 }
 
 New-Item -ItemType Directory -Force $work | Out-Null
@@ -76,6 +112,10 @@ try {
     $token = ([uri]$url).Fragment -replace '^#token=', ''
     $body = @{ token = $token; email = 'upgrade@equori.test'; password = 'equori-upgrade-test'; language = 'pt'; region = 'BR'; update_check = $false } | ConvertTo-Json
     Invoke-WebRequest -UseBasicParsing -Method Post -ContentType 'application/json' -Body $body "$base/api/v1/setup" | Out-Null
+    # The rates of scripts/upgrade-test.sh: the seeder prices fixed income on the cdi and the ipca,
+    # and a new instance enables no feed.
+    $ratesSQL | & $Psql $dsn -q -v ON_ERROR_STOP=1
+    if ($LASTEXITCODE -ne 0) { throw 'storing the index rates failed' }
     $src = Join-Path $env:RUNNER_TEMP 'upgrade-src'
     git worktree add --detach $src $PreviousRef | Out-Null
     Push-Location $src
@@ -87,8 +127,12 @@ try {
 
     Install $New
     $after = Settled
-    $lost = Compare-Object $before $after | Where-Object { $_.SideIndicator -eq '<=' }
-    if ($lost) { $lost | ForEach-Object { $_.InputObject }; throw 'lost or changed after the upgrade' }
+    $diff = Compare-Object $before $after
+    if ($diff | Where-Object { $_.SideIndicator -eq '<=' }) {
+        # Both sides: a count that rose and one that fell read alike from the side before.
+        $diff | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }
+        throw 'lost or changed after the upgrade'
+    }
     "upgrade from $PreviousRef kept $($before.Count) facts"
 } finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
