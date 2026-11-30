@@ -47,6 +47,7 @@ func (s *Server) listTransactions(
 		AmountMin:     params.AmountMin,
 		AmountMax:     params.AmountMax,
 		Uncategorized: params.Uncategorized != nil && *params.Uncategorized,
+		CostsPending:  params.CostsPending != nil && *params.CostsPending,
 		ExcludeVoided: params.ExcludeVoided != nil && *params.ExcludeVoided,
 	}
 

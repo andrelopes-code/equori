@@ -342,6 +342,23 @@ WHERE
             )
         )
     )
+    -- A274 TC4: trades waiting for the costs of their brokerage note.
+    AND (
+        NOT @costs_pending::boolean
+        OR (
+            t.voided_at IS NULL
+            AND EXISTS (
+                SELECT
+                    1
+                FROM
+                    ledger_trade tr
+                WHERE
+                    tr.books_id = t.books_id
+                    AND tr.transaction_id = t.id
+                    AND tr.costs_pending
+            )
+        )
+    )
     -- Every blank-separated word of q must appear, ignoring case and accents, in the description,
     -- the payee name or a posting memo.
     AND (

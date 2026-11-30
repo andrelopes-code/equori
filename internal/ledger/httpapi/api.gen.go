@@ -2931,6 +2931,9 @@ type ListTransactionsParams struct {
 	// Uncategorized When true, only transactions whose category postings are all uncategorized (P5 amendment A17).
 	Uncategorized *bool `form:"uncategorized,omitempty" json:"uncategorized,omitempty"`
 
+	// CostsPending When true, only trades not voided whose costs wait for their brokerage note (A274 TC4).
+	CostsPending *bool `form:"costs_pending,omitempty" json:"costs_pending,omitempty"`
+
 	// ExcludeVoided When true, voided transactions are left out of the pages; the default keeps them as history.
 	ExcludeVoided *bool `form:"exclude_voided,omitempty" json:"exclude_voided,omitempty"`
 

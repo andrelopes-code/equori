@@ -3792,6 +3792,11 @@ paths:
           description: When true, only transactions whose category postings are all uncategorized (P5 amendment A17).
           schema:
             type: boolean
+        - name: costs_pending
+          in: query
+          description: When true, only trades not voided whose costs wait for their brokerage note (A274 TC4).
+          schema:
+            type: boolean
         - name: exclude_voided
           in: query
           description: When true, voided transactions are left out of the pages; the default keeps them as history.

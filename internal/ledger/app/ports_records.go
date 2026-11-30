@@ -208,6 +208,8 @@ type TransactionQuery struct {
 	AmountMin, AmountMax *int64
 	// Uncategorized keeps only transactions in category state uncategorized.
 	Uncategorized bool
+	// CostsPending keeps only live trades whose costs wait for their brokerage note (A274 TC4).
+	CostsPending bool
 	// ExcludeVoided leaves voided transactions out; the default keeps them as history.
 	ExcludeVoided bool
 	After         *TransactionCursor

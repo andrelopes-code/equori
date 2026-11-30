@@ -892,15 +892,32 @@ WHERE
             )
         )
     )
+    -- A274 TC4: trades waiting for the costs of their brokerage note.
+    AND (
+        NOT $11::boolean
+        OR (
+            t.voided_at IS NULL
+            AND EXISTS (
+                SELECT
+                    1
+                FROM
+                    ledger_trade tr
+                WHERE
+                    tr.books_id = t.books_id
+                    AND tr.transaction_id = t.id
+                    AND tr.costs_pending
+            )
+        )
+    )
     -- Every blank-separated word of q must appear, ignoring case and accents, in the description,
     -- the payee name or a posting memo.
     AND (
-        $11::text IS NULL
+        $12::text IS NULL
         OR NOT EXISTS (
             SELECT
                 1
             FROM
-                regexp_split_to_table(btrim($11::text), '\s+') AS word
+                regexp_split_to_table(btrim($12::text), '\s+') AS word
             WHERE
                 NOT (
                     strpos(unaccent (lower(t.description))::text, unaccent (lower(word))::text) > 0
@@ -927,14 +944,14 @@ WHERE
         )
     )
     AND (
-        $12::date IS NULL
-        OR (t.date, t.id) < ($12::date, $13::uuid)
+        $13::date IS NULL
+        OR (t.date, t.id) < ($13::date, $14::uuid)
     )
 ORDER BY
     t.date DESC,
     t.id DESC
 LIMIT
-    $14
+    $15
 `
 
 type ListTransactionsParams struct {
@@ -948,6 +965,7 @@ type ListTransactionsParams struct {
 	AmountMax     *int64
 	ExcludeVoided bool
 	Uncategorized bool
+	CostsPending  bool
 	Q             *string
 	AfterDate     *time.Time
 	AfterID       uuid.NullUUID
@@ -967,6 +985,7 @@ func (q *Queries) ListTransactions(ctx context.Context, arg ListTransactionsPara
 		arg.AmountMax,
 		arg.ExcludeVoided,
 		arg.Uncategorized,
+		arg.CostsPending,
 		arg.Q,
 		arg.AfterDate,
 		arg.AfterID,

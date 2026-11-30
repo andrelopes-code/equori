@@ -2,6 +2,7 @@ package ledger_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 )
 
@@ -39,6 +40,32 @@ func TestS788TradeWithCostsPending(t *testing.T) {
 	if out.Trade.NoteID != nil {
 		t.Fatalf("note_id = %q, want absent", *out.Trade.NoteID)
 	}
+}
+
+// A274 TC4 (S788): the list keeps the marked trade and drops it once voided.
+func TestS788ListsCostsPending(t *testing.T) {
+	t.Parallel()
+	f := newInvestFixture(t)
+	marked := f.costsPendingBuy(t)
+	f.h.MustDo(
+		http.MethodPost,
+		"/api/v1/trades",
+		f.petr4Body("buy", "2026-11-10", 50, "10.00"),
+		http.StatusCreated,
+		nil,
+	)
+
+	f.expectCostsPending(t, marked.ID)
+
+	f.h.MustDo(
+		http.MethodPost,
+		"/api/v1/transactions/"+marked.ID+"/void",
+		map[string]string{"reason": "duplicate"},
+		http.StatusOK,
+		nil,
+	)
+
+	f.expectCostsPending(t)
 }
 
 // A274 TC3: an opening has no costs to wait for.
@@ -114,4 +141,29 @@ func (f investFixture) costsPendingBuy(t *testing.T) costsTradeTx {
 	f.h.MustDo(http.MethodPost, "/api/v1/trades", body, http.StatusCreated, &out)
 
 	return out
+}
+
+// expectCostsPending checks that the trades waiting for their costs are exactly ids.
+func (f investFixture) expectCostsPending(t *testing.T, ids ...string) {
+	t.Helper()
+
+	var page struct {
+		Items []costsTradeTx `json:"items"`
+	}
+	f.h.MustDo(
+		http.MethodGet,
+		"/api/v1/transactions?costs_pending=true",
+		nil,
+		http.StatusOK,
+		&page,
+	)
+
+	got := make([]string, len(page.Items))
+	for i, tx := range page.Items {
+		got[i] = tx.ID
+	}
+
+	if !slices.Equal(got, ids) {
+		t.Fatalf("costs pending = %v, want %v", got, ids)
+	}
 }
