@@ -12,7 +12,7 @@ import (
 type recordInvestmentKind string
 
 func (recordInvestmentKind) Values() []string {
-	return []string{"buy", "sell", "write_off", "opening", "income"}
+	return []string{"buy", "sell", "write_off", "opening", "income", "costs"}
 }
 
 type recordInvestmentIn struct {
@@ -21,11 +21,12 @@ type recordInvestmentIn struct {
 	Instrument    string               `json:"instrument,omitzero"      jsonschema:"code of the Investment, such as PETR4"`
 	AccountID     string               `json:"account_id,omitzero"      jsonschema:"Investment line inside a Brokerage, from list_accounts; instead of brokerage_id and instrument"`
 	CashAccountID string               `json:"cash_account_id,omitzero" jsonschema:"cash account of the Brokerage or its institution; the single candidate if absent"`
-	Date          tool.Date            `json:"date"                     jsonschema:"trade or payment date"`
+	Date          tool.Date            `json:"date,omitzero"            jsonschema:"trade or payment date"`
 	Quantity      string               `json:"quantity,omitzero"        jsonschema:"buy, sell: positive quantity"`
 	UnitPrice     string               `json:"unit_price,omitzero"      jsonschema:"buy, sell: price of one unit in the cash currency"`
 	Fees          string               `json:"fees,omitzero"            jsonschema:"buy, sell: fees"`
 	Taxes         string               `json:"taxes,omitzero"           jsonschema:"buy, sell: taxes"`
+	CostsPending  bool                 `json:"costs_pending,omitzero"   jsonschema:"buy, sell: note not out yet"`
 	SettledOn     tool.Date            `json:"settlement_date,omitzero" jsonschema:"buy, sell: day the cash moves; derived if empty"`
 	Gross         string               `json:"gross,omitzero"           jsonschema:"income: positive gross amount paid"`
 	Withheld      string               `json:"withheld,omitzero"        jsonschema:"income: tax withheld; region rate when absent"`
@@ -33,11 +34,11 @@ type recordInvestmentIn struct {
 	CategoryID    string               `json:"category_id,omitzero"     jsonschema:"income: income category from list_accounts"`
 	ExchangeRate  string               `json:"exchange_rate,omitzero"   jsonschema:"base currency per cash unit; day rate if empty"`
 
-	Description        string `json:"description,omitzero"          jsonschema:"description of the transaction; derived if empty"`
+	Description        string `json:"description,omitzero"          jsonschema:"derived if empty"`
 	TaxesCategoryID    string `json:"taxes_category_id,omitzero"    jsonschema:"buy, sell: expense category of the taxes; the taxes account if absent"`
 	WithheldCategoryID string `json:"withheld_category_id,omitzero" jsonschema:"income: expense category of the tax withheld; the taxes account if absent"`
 
-	TransactionID string `json:"transaction_id,omitzero" jsonschema:"trade or income to correct, from get_transactions; the proposal replaces the whole order: repeat the fields that stay"`
+	TransactionID string `json:"transaction_id,omitzero" jsonschema:"trade or income to correct, from search_transactions; the order is replaced whole: repeat fields that stay"`
 	Reason        string `json:"reason,omitzero"         jsonschema:"with transaction_id: why it changes, kept in its history"`
 }
 
@@ -48,13 +49,14 @@ type recordInvestmentOut struct {
 func recordInvestment(svc *app.Service) tool.Tool {
 	return tool.NewWrite(tool.Spec{
 		Name: "record_investment",
-		Description: "Proposes an investment transaction in a Brokerage: buy or sell an Investment for its Cash, or record income paid on an Investment. " +
+		Description: "Proposes a buy or sale of an Investment of a Brokerage for its Cash, or income paid on an Investment. " +
 			"A first buy creates the Investment line; a sale or income needs one. " +
 			"A Brokerage with no Cash in the base currency is refused: create one with manage_accounts_and_payees. " +
-			"write_off removes units at zero proceeds, their cost a realized loss: an expired option, an unexercised right, a worthless security. " +
-			"opening records units held before the book at their cost on the date acquired, no cash: quantity, unit_price, fees. " +
+			"write_off removes units at zero proceeds, their cost a realized loss (expired option, unexercised right, worthless security). " +
+			"opening records units held before the book at cost on the date acquired, no cash: quantity, unit_price, fees. " +
+			"costs sets fees and taxes of the note of transaction_id. " +
 			"Use it for a trade or income. " +
-			"With transaction_id and reason it corrects that trade or income instead of recording one; change_transaction does not. " +
+			"With transaction_id and reason it corrects that trade or income; change_transaction does not. " +
 			"Do not use it to define a new security: manage_instrument does. " +
 			"The user confirms first.",
 		Effect: tool.Write,
@@ -79,12 +81,20 @@ func planInvestment(
 ) (tool.Preview, func() (recordInvestmentOut, error), error) {
 	pv := tool.Preview{Action: "record_investment." + string(in.Kind)}
 
+	if in.Kind == "costs" {
+		return planCosts(ctx, svc, booksID, in)
+	}
+
 	ids, err := parseInvestmentIDs(in)
 	if err != nil {
 		return pv, nil, err
 	}
 
 	if err = checkInvestmentFields(in); err != nil {
+		return pv, nil, err
+	}
+
+	if err = requireTradeFees(in); err != nil {
 		return pv, nil, err
 	}
 
@@ -212,6 +222,7 @@ func (s investmentStep) tradeOrder(ctx context.Context) (domain.TradeOrder, erro
 		Taxes:           taxes,
 		TaxesCategoryID: s.ids.taxesCategory,
 		Description:     in.Description,
+		CostsPending:    in.CostsPending,
 	}
 	if !in.SettledOn.IsZero() {
 		o.SettlementDate = &in.SettledOn.Time
@@ -255,13 +266,7 @@ func (s investmentStep) appendCashAndDate(pv *tool.Preview) {
 }
 
 func (s investmentStep) optional(field, text string) (*money.Money, error) {
-	if text == "" {
-		return nil, nil
-	}
-
-	m, err := tool.ParsePositive(field, text, s.target.cashUnit)
-
-	return &m, err
+	return optionalAmount(field, text, s.target.cashUnit)
 }
 
 // appendSettlement states the day the cash of o moves; a write-off moves none.

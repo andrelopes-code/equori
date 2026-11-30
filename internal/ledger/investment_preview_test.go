@@ -21,7 +21,7 @@ func TestRecordInvestmentPreviewMoney(t *testing.T) {
 		net   string
 	}{
 		{"buy with fees", map[string]any{"kind": "buy", "fees": "4.90"}, "-3004.90"},
-		{"buy without fees", map[string]any{"kind": "buy"}, "-3000.00"},
+		{"buy without fees", map[string]any{"kind": "buy", "costs_pending": true}, "-3000.00"},
 		{
 			"sell with fees and taxes",
 			map[string]any{"kind": "sell", "fees": "4.90", "taxes": "0.15"},
@@ -48,7 +48,9 @@ func TestRecordInvestmentPreviewCashAmbiguous(t *testing.T) {
 		"institution_id": f.institution, "parent_id": f.xp, "currency": "BRL",
 	})
 
-	args := f.petr4ToolArgs("2026-11-19", map[string]any{"kind": "buy"})
+	args := f.petr4ToolArgs("2026-11-19", map[string]any{
+		"kind": "buy", "costs_pending": true,
+	})
 	got := fieldsOf(previewTool(t, f.h, "record_investment", args))
 
 	if account, ok := got["account"]; ok {
@@ -77,7 +79,9 @@ func TestRecordInvestmentPreviewSettlement(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			args := f.petr4ToolArgs("2026-11-19", map[string]any{"kind": "buy"})
+			args := f.petr4ToolArgs("2026-11-19", map[string]any{
+				"kind": "buy", "costs_pending": true,
+			})
 			maps.Copy(args, tt.extra)
 			expectFields(t, previewTool(t, f.h, "record_investment", args), map[string]string{
 				"date": "2026-11-19", "settlement": tt.want,
@@ -92,7 +96,7 @@ func TestRecordInvestmentSettlementDate(t *testing.T) {
 	t.Parallel()
 	f := newInvestFixture(t)
 	args := f.petr4ToolArgs("2026-11-19", map[string]any{
-		"kind": "buy", "settlement_date": "2026-11-23",
+		"kind": "buy", "settlement_date": "2026-11-23", "costs_pending": true,
 	})
 
 	var out investmentOut
@@ -142,6 +146,7 @@ func TestRecordInvestmentPreviewCorrection(t *testing.T) {
 
 	p := previewTool(t, f.h, "record_investment", f.petr4ToolArgs("2026-11-19", map[string]any{
 		"kind": "buy", "quantity": "120", "transaction_id": tx.ID, "reason": "120 units",
+		"costs_pending": true,
 	}))
 
 	expectFields(t, p, map[string]string{

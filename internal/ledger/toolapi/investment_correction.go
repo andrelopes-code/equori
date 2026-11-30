@@ -162,3 +162,76 @@ func (c correction) income(
 		return svc.CorrectIncome(ctx, booksID, c.id, c.was.Version, o, c.reason)
 	}
 }
+
+// requireTradeFees refuses a buy or a sell without fees unless it carries costs_pending (A274
+// TC12); a correction follows the same rule.
+func requireTradeFees(in recordInvestmentIn) error {
+	if in.Kind != "buy" && in.Kind != "sell" {
+		return nil
+	}
+
+	return requireFees(in.Fees, in.CostsPending)
+}
+
+func requireFees(fees string, costsPending bool) error {
+	if fees != "" || costsPending {
+		return nil
+	}
+
+	return tool.InvalidArgument(
+		"fees",
+		"ask the user for the fees of the brokerage note; when the note is not out yet, set costs_pending true",
+	)
+}
+
+// planCosts proposes the fees and taxes of the brokerage note of in.TransactionID (A274 TC14).
+func planCosts(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	in recordInvestmentIn,
+) (tool.Preview, func() (recordInvestmentOut, error), error) {
+	pv := tool.Preview{Action: "record_investment.costs"}
+
+	if err := checkInvestmentFields(in); err != nil {
+		return pv, nil, err
+	}
+
+	id, err := optionalID(in.TransactionID, "transaction_id")
+	if err != nil {
+		return pv, nil, err
+	}
+
+	if in.TransactionID == "" {
+		return pv, nil, tool.InvalidArgument("transaction_id", "is required for costs")
+	}
+
+	t, err := svc.Transaction(ctx, booksID, id)
+	if err != nil {
+		return pv, nil, err
+	}
+
+	if t.Trade == nil {
+		return pv, nil, app.ErrNotFound
+	}
+
+	fees, err := parseCost("fees", in.Fees, t.Trade.Fees)
+	if err != nil {
+		return pv, nil, err
+	}
+
+	taxes, err := optionalAmount("taxes", in.Taxes, t.Trade.Fees)
+	if err != nil {
+		return pv, nil, err
+	}
+
+	pv.Target = t.Date.Format("2006-01-02")
+	pv.Changes = []tool.Change{{Field: "fees", After: tool.MoneyValue(fees)}}
+	appendMoneyChange(&pv, "taxes", taxes)
+
+	return pv, func() (recordInvestmentOut, error) {
+		_, err := svc.SetTradeCosts(ctx, booksID, id, fees, taxes)
+
+		return recordInvestmentOut{TransactionID: in.TransactionID}, err
+	}, nil
+}

@@ -186,27 +186,13 @@ func parseInvestmentIDs(in recordInvestmentIn) (investmentIDs, error) {
 
 func checkInvestmentFields(in recordInvestmentIn) error {
 	action := string(in.Kind)
-	given := map[string]bool{
-		"account_id":           in.AccountID != "",
-		"brokerage_id":         in.BrokerageID != "",
-		"instrument":           in.Instrument != "",
-		"cash_account_id":      in.CashAccountID != "",
-		"date":                 !in.Date.IsZero(),
-		"quantity":             in.Quantity != "",
-		"unit_price":           in.UnitPrice != "",
-		"fees":                 in.Fees != "",
-		"taxes":                in.Taxes != "",
-		"settlement_date":      !in.SettledOn.IsZero(),
-		"gross":                in.Gross != "",
-		"withheld":             in.Withheld != "",
-		"income_type":          in.IncomeType != "",
-		"category_id":          in.CategoryID != "",
-		"description":          in.Description != "",
-		"taxes_category_id":    in.TaxesCategoryID != "",
-		"withheld_category_id": in.WithheldCategoryID != "",
-	}
+	given := investmentGiven(in)
 	// transaction_id and reason serve every kind; loadCorrection checks them.
 	target := []string{"account_id", "brokerage_id", "instrument", "cash_account_id"}
+
+	if in.Kind == "costs" {
+		return checkFields(action, given, []string{"fees"}, "taxes")
+	}
 
 	if in.Kind == "income" {
 		return checkFields(action, given, []string{"date", "gross", "income_type", "category_id"},
@@ -224,7 +210,31 @@ func checkInvestmentFields(in recordInvestmentIn) error {
 	}
 
 	return checkFields(action, given, []string{"date", "quantity", "unit_price"},
-		append(target, "fees", "taxes", "settlement_date", "description", "taxes_category_id")...)
+		append(target, "fees", "taxes", "settlement_date", "description", "taxes_category_id",
+			"costs_pending")...)
+}
+
+func investmentGiven(in recordInvestmentIn) map[string]bool {
+	return map[string]bool{
+		"account_id":           in.AccountID != "",
+		"brokerage_id":         in.BrokerageID != "",
+		"instrument":           in.Instrument != "",
+		"cash_account_id":      in.CashAccountID != "",
+		"date":                 !in.Date.IsZero(),
+		"quantity":             in.Quantity != "",
+		"unit_price":           in.UnitPrice != "",
+		"fees":                 in.Fees != "",
+		"taxes":                in.Taxes != "",
+		"settlement_date":      !in.SettledOn.IsZero(),
+		"gross":                in.Gross != "",
+		"withheld":             in.Withheld != "",
+		"income_type":          in.IncomeType != "",
+		"category_id":          in.CategoryID != "",
+		"description":          in.Description != "",
+		"taxes_category_id":    in.TaxesCategoryID != "",
+		"costs_pending":        in.CostsPending,
+		"withheld_category_id": in.WithheldCategoryID != "",
+	}
 }
 
 func grossOf(quantity money.Money, price money.Rate, cash money.Currency) (money.Money, error) {

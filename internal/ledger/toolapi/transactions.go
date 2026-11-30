@@ -18,6 +18,7 @@ type searchTransactionsIn struct {
 	From          tool.Date `json:"from,omitzero"          jsonschema:"first date, inclusive"`
 	To            tool.Date `json:"to,omitzero"            jsonschema:"last date, inclusive"`
 	Uncategorized bool      `json:"uncategorized,omitzero" jsonschema:"keep only transactions still waiting for a category"`
+	CostsPending  bool      `json:"costs_pending,omitzero" jsonschema:"only trades awaiting note costs"`
 	tool.PageArgs
 }
 
@@ -48,8 +49,7 @@ type searchTransactionsOut struct {
 func searchTransactions(svc *app.Service) tool.Tool {
 	return tool.New(tool.Spec{
 		Name: "search_transactions",
-		Description: "Searches the book's transactions, newest first, with their payee, tags and postings; " +
-			"each posting names its account or category. " +
+		Description: "Searches the book's transactions, newest first, with payee, tags and postings by account or category. " +
 			"Use it to find transactions by text, account, category, tag, period or missing category, " +
 			"and to get the transaction_id other tools take. " +
 			"Do not use it for totals by category: get_category_totals adds them up. " +
@@ -133,6 +133,7 @@ func transactionQuery(booksID int64, in searchTransactionsIn) (app.TransactionQu
 		Tag:           in.Tag,
 		Q:             in.Query,
 		Uncategorized: in.Uncategorized,
+		CostsPending:  in.CostsPending,
 	}
 
 	var err error

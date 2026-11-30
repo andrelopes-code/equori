@@ -29,10 +29,11 @@ type recordBrokerageNoteIn struct {
 	Date            tool.Date            `json:"date"                       jsonschema:"trade date of the note"`
 	SettlementDate  tool.Date            `json:"settlement_date,omitzero"   jsonschema:"cash settlement day; derived when empty"`
 	ExchangeRate    string               `json:"exchange_rate,omitzero"     jsonschema:"one rate for the note: base currency per cash unit; day rate if empty"`
-	Fees            string               `json:"fees,omitzero"              jsonschema:"every cost of the whole note, positive; split by gross value"`
-	Taxes           string               `json:"taxes,omitzero"             jsonschema:"tax withheld on the whole note, positive; split among the sales"`
+	Fees            string               `json:"fees,omitzero"              jsonschema:"every cost of the note; split by gross"`
+	Taxes           string               `json:"taxes,omitzero"             jsonschema:"tax withheld on the note; split among sales"`
+	CostsPending    bool                 `json:"costs_pending,omitzero"     jsonschema:"note not out yet"`
 	TaxesCategoryID string               `json:"taxes_category_id,omitzero" jsonschema:"expense category of the taxes; the taxes account when absent"`
-	Description     string               `json:"description,omitzero"       jsonschema:"description of each transaction; derived when empty"`
+	Description     string               `json:"description,omitzero"       jsonschema:"derived when empty"`
 	Orders          []brokerageNoteOrder `json:"orders"                     jsonschema:"the orders of the note, 1 to 50"`
 }
 
@@ -43,11 +44,11 @@ type recordBrokerageNoteOut struct {
 func recordBrokerageNote(svc *app.Service) tool.Tool {
 	return tool.NewWrite(tool.Spec{
 		Name: "record_brokerage_note",
-		Description: "Proposes one brokerage note: the several orders of one day at one Brokerage, with the costs and the withheld tax of the whole note. " +
-			"Each order becomes a trade of its own; the costs are split by gross value. " +
-			"Use it when the user reports a note or more than one trade of the same day at the same Brokerage. " +
-			"Each security must exist: manage_instrument defines a new one. " +
-			"Do not use it for one trade whose own costs are known: record_investment does. " +
+		Description: "Proposes one brokerage note: the orders of one day at one Brokerage with the costs and withheld tax of the whole note. " +
+			"Each order becomes a trade; costs split by gross. " +
+			"Use it for a note or several trades of one day at one Brokerage. " +
+			"Each security must exist (manage_instrument defines one). " +
+			"Do not use it for one trade with known costs: record_investment does. " +
 			"The user confirms first.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordBrokerageNoteIn) (tool.Preview, error) {
@@ -80,6 +81,10 @@ func planBrokerageNote(
 	in recordBrokerageNoteIn,
 ) (tool.Preview, app.BrokerageNote, error) {
 	pv := tool.Preview{Action: "record_brokerage_note"}
+
+	if err := requireFees(in.Fees, in.CostsPending); err != nil {
+		return pv, app.BrokerageNote{}, err
+	}
 
 	n, target, err := brokerageNoteHeader(ctx, svc, booksID, in)
 	if err != nil {
@@ -135,7 +140,11 @@ func brokerageNoteHeader(
 	booksID int64,
 	in recordBrokerageNoteIn,
 ) (app.BrokerageNote, investmentTarget, error) {
-	n := app.BrokerageNote{Date: in.Date.Time, Description: in.Description}
+	n := app.BrokerageNote{
+		Date:         in.Date.Time,
+		Description:  in.Description,
+		CostsPending: in.CostsPending,
+	}
 
 	var target investmentTarget
 
@@ -342,7 +351,17 @@ func optionalAmount(field, text string, unit money.Money) (*money.Money, error) 
 		return nil, nil
 	}
 
-	m, err := tool.ParsePositive(field, text, unit)
+	m, err := parseCost(field, text, unit)
 
 	return &m, err
+}
+
+// parseCost parses fees or taxes: zero states a cost that is zero by fact (A274 TC12).
+func parseCost(field, text string, unit money.Money) (money.Money, error) {
+	m, err := tool.ParseAmount(field, text, unit)
+	if err == nil && m.IsNegative() {
+		return money.Money{}, tool.InvalidArgument(field, "must not be negative")
+	}
+
+	return m, err
 }

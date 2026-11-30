@@ -79,6 +79,7 @@ func TestRecordInvestmentInvalidArguments(t *testing.T) {
 		"account_id":      f.mxrf11,
 		"cash_account_id": f.cash,
 		"date":            "2026-10-05",
+		"costs_pending":   true,
 	}
 	with := func(extra map[string]any) map[string]any {
 		m := map[string]any{}
@@ -207,6 +208,7 @@ func TestRecordInvestmentOtherUser(t *testing.T) {
 				"date":            "2026-10-05",
 				"quantity":        "1",
 				"unit_price":      "1",
+				"costs_pending":   true,
 			},
 		),
 		"not_found",
@@ -227,6 +229,7 @@ func TestRecordInvestmentDescriptionAndTaxCategories(t *testing.T) {
 		"quantity":        "10",
 		"unit_price":      "10.00",
 		"description":     "Second lot",
+		"costs_pending":   true,
 	}
 
 	var out investmentOut
@@ -245,6 +248,7 @@ func TestRecordInvestmentDescriptionAndTaxCategories(t *testing.T) {
 		"unit_price":        "12.00",
 		"taxes":             "1.50",
 		"taxes_category_id": taxes,
+		"costs_pending":     true,
 	}
 	toolOutput(t, f.h, "record_investment", sell, &out)
 
@@ -308,7 +312,7 @@ func TestRecordInvestmentWithBrokerageAndInstrument(t *testing.T) {
 	)
 	args := map[string]any{
 		"kind": "buy", "brokerage_id": f.xp, "instrument": "KNRI11", "date": "2026-10-05",
-		"quantity": "10", "unit_price": "100",
+		"quantity": "10", "unit_price": "100", "costs_pending": true,
 	}
 
 	p := previewTool(t, f.h, "record_investment", args)
@@ -356,7 +360,7 @@ func TestRecordInvestmentErrorNamesNextStep(t *testing.T) {
 
 	r := f.h.Tool("record_investment", map[string]any{
 		"kind": "buy", "brokerage_id": empty, "instrument": "MXRF11", "date": "2026-10-05",
-		"quantity": "10", "unit_price": "10",
+		"quantity": "10", "unit_price": "10", "costs_pending": true,
 	})
 	f.h.ExpectToolError(r, "brokerage_cash_missing", "")
 

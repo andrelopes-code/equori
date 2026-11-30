@@ -11749,7 +11749,7 @@
   },
   {
     "name": "record_brokerage_note",
-    "description": "Proposes one brokerage note: the several orders of one day at one Brokerage, with the costs and the withheld tax of the whole note. Each order becomes a trade of its own; the costs are split by gross value. Use it when the user reports a note or more than one trade of the same day at the same Brokerage. Each security must exist: manage_instrument defines a new one. Do not use it for one trade whose own costs are known: record_investment does. The user confirms first.",
+    "description": "Proposes one brokerage note: the orders of one day at one Brokerage with the costs and withheld tax of the whole note. Each order becomes a trade; costs split by gross. Use it for a note or several trades of one day at one Brokerage. Each security must exist (manage_instrument defines one). Do not use it for one trade with known costs: record_investment does. The user confirms first.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -11779,11 +11779,15 @@
         },
         "fees": {
           "type": "string",
-          "description": "every cost of the whole note, positive; split by gross value"
+          "description": "every cost of the note; split by gross"
         },
         "taxes": {
           "type": "string",
-          "description": "tax withheld on the whole note, positive; split among the sales"
+          "description": "tax withheld on the note; split among sales"
+        },
+        "costs_pending": {
+          "type": "boolean",
+          "description": "note not out yet"
         },
         "taxes_category_id": {
           "type": "string",
@@ -11791,7 +11795,7 @@
         },
         "description": {
           "type": "string",
-          "description": "description of each transaction; derived when empty"
+          "description": "derived when empty"
         },
         "orders": {
           "type": "array",
@@ -12124,7 +12128,7 @@
   },
   {
     "name": "record_investment",
-    "description": "Proposes an investment transaction in a Brokerage: buy or sell an Investment for its Cash, or record income paid on an Investment. A first buy creates the Investment line; a sale or income needs one. A Brokerage with no Cash in the base currency is refused: create one with manage_accounts_and_payees. write_off removes units at zero proceeds, their cost a realized loss: an expired option, an unexercised right, a worthless security. opening records units held before the book at their cost on the date acquired, no cash: quantity, unit_price, fees. Use it for a trade or income. With transaction_id and reason it corrects that trade or income instead of recording one; change_transaction does not. Do not use it to define a new security: manage_instrument does. The user confirms first.",
+    "description": "Proposes a buy or sale of an Investment of a Brokerage for its Cash, or income paid on an Investment. A first buy creates the Investment line; a sale or income needs one. A Brokerage with no Cash in the base currency is refused: create one with manage_accounts_and_payees. write_off removes units at zero proceeds, their cost a realized loss (expired option, unexercised right, worthless security). opening records units held before the book at cost on the date acquired, no cash: quantity, unit_price, fees. costs sets fees and taxes of the note of transaction_id. Use it for a trade or income. With transaction_id and reason it corrects that trade or income; change_transaction does not. Do not use it to define a new security: manage_instrument does. The user confirms first.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -12138,7 +12142,8 @@
             "sell",
             "write_off",
             "opening",
-            "income"
+            "income",
+            "costs"
           ]
         },
         "brokerage_id": {
@@ -12178,6 +12183,10 @@
           "type": "string",
           "description": "buy, sell: taxes"
         },
+        "costs_pending": {
+          "type": "boolean",
+          "description": "buy, sell: note not out yet"
+        },
         "settlement_date": {
           "type": "string",
           "description": "buy, sell: day the cash moves; derived if empty",
@@ -12205,7 +12214,7 @@
         },
         "description": {
           "type": "string",
-          "description": "description of the transaction; derived if empty"
+          "description": "derived if empty"
         },
         "taxes_category_id": {
           "type": "string",
@@ -12217,7 +12226,7 @@
         },
         "transaction_id": {
           "type": "string",
-          "description": "trade or income to correct, from get_transactions; the proposal replaces the whole order: repeat the fields that stay"
+          "description": "trade or income to correct, from search_transactions; the order is replaced whole: repeat fields that stay"
         },
         "reason": {
           "type": "string",
@@ -12225,8 +12234,7 @@
         }
       },
       "required": [
-        "kind",
-        "date"
+        "kind"
       ],
       "additionalProperties": false
     },
@@ -13655,7 +13663,7 @@
   },
   {
     "name": "search_transactions",
-    "description": "Searches the book's transactions, newest first, with their payee, tags and postings; each posting names its account or category. Use it to find transactions by text, account, category, tag, period or missing category, and to get the transaction_id other tools take. Do not use it for totals by category: get_category_totals adds them up. Filters combine; narrow them instead of reading many pages.",
+    "description": "Searches the book's transactions, newest first, with payee, tags and postings by account or category. Use it to find transactions by text, account, category, tag, period or missing category, and to get the transaction_id other tools take. Do not use it for totals by category: get_category_totals adds them up. Filters combine; narrow them instead of reading many pages.",
     "effect": "read_only",
     "idempotent": false,
     "input_schema": {
@@ -13686,6 +13694,10 @@
         "uncategorized": {
           "type": "boolean",
           "description": "keep only transactions still waiting for a category"
+        },
+        "costs_pending": {
+          "type": "boolean",
+          "description": "only trades awaiting note costs"
         },
         "limit": {
           "type": "integer",
