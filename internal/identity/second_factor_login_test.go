@@ -19,7 +19,9 @@ import (
 	"github.com/andrelopes-code/equori/internal/identity/domain"
 )
 
-var loginNow = time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
+// loginNow lies in the future: the cookie jar of the harness drops a session cookie by the wall
+// clock, 30 days after the identity clock issued it (domain.SessionTTL).
+var loginNow = time.Date(2099, 10, 31, 12, 0, 0, 0, time.UTC)
 
 type pendingChallenge struct {
 	Methods []string `json:"methods"`
@@ -47,7 +49,7 @@ func TestLoginWithTOTP(t *testing.T) {
 	if len(set) != 1 || !strings.HasPrefix(set[0], "equori_login=") ||
 		!strings.Contains(set[0], "Path=/api/v1/session") ||
 		!strings.Contains(set[0], "HttpOnly") ||
-		!strings.Contains(set[0], "Expires=Sat, 31 Oct 2026 12:05:00 GMT") {
+		!strings.Contains(set[0], "Expires=Sat, 31 Oct 2099 12:05:00 GMT") {
 		t.Fatalf("Set-Cookie = %q", set)
 	}
 

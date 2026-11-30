@@ -101,7 +101,7 @@ func TestPasskeyRegistration(t *testing.T) {
 func TestPasskeyChallengeExpires(t *testing.T) {
 	t.Parallel()
 
-	start := time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
+	start := loginNow
 
 	var now atomic.Int64
 

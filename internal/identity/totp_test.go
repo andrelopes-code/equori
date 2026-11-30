@@ -18,7 +18,7 @@ const wrongPassword = "wrong password 1"
 func TestTOTPEnrolment(t *testing.T) {
 	t.Parallel()
 
-	now := time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
+	now := loginNow
 	h := apitest.New(
 		t,
 		apitest.SecretKeys(apitest.SecretKey, ""),
@@ -249,7 +249,7 @@ type totpSetup struct {
 func confirmedTOTP(t *testing.T) (*apitest.Harness, apitest.Option) {
 	t.Helper()
 
-	now := time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
+	now := loginNow
 	clock := apitest.IdentityClock(func() time.Time { return now })
 	h := apitest.New(t, apitest.SecretKeys(apitest.SecretKey, ""), clock)
 
