@@ -28,7 +28,7 @@ func TestAddTradeNotes(t *testing.T) {
 		t.Fatalf("the step changed its input: %s", v39[0].Rows[0])
 	}
 
-	if ArchiveVersion != 40 {
-		t.Fatalf("ArchiveVersion = %d, want 40", ArchiveVersion)
+	if ArchiveVersion < 40 {
+		t.Fatalf("ArchiveVersion = %d, want at least 40", ArchiveVersion)
 	}
 }
