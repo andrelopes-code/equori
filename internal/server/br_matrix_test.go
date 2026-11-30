@@ -428,6 +428,7 @@ func buyTool(t *testing.T, h *apitest.Harness, row apitest.BRProduct, brokerage,
 		"date":            row.AppliedOn,
 		"quantity":        row.Units,
 		"unit_price":      row.UnitPrice,
+		"fees":            "0",
 	}, &struct{}{})
 	matrixTool(t, h, "manage_instrument", map[string]any{
 		"action": "record_price",

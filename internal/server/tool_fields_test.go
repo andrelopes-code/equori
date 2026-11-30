@@ -291,6 +291,9 @@ var uncoveredFields = map[string][]string{
 	"resolveDispute": {
 		"resolved_on",
 	}, // read as date
+	"resolveExternalRecord": {
+		"transaction_ids",
+	}, // the tool settles with one transaction; the catalog sits at its size ceiling (A273)
 	"resolveExternalRecords": {
 		"items",
 	}, // a call per record
