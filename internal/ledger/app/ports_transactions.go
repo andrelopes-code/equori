@@ -13,6 +13,9 @@ import (
 type transactionStore interface {
 	// FirstBuy is the earliest unvoided purchase on the holding account; false when it has none.
 	FirstBuy(ctx context.Context, booksID int64, accountID uuid.UUID) (uuid.UUID, bool, error)
+	// NoteTradeIDs returns the trades not voided of one brokerage note, in recording order
+	// (A274 TC5).
+	NoteTradeIDs(ctx context.Context, booksID int64, note uuid.UUID) ([]uuid.UUID, error)
 	Transaction(ctx context.Context, booksID int64, id uuid.UUID) (domain.Transaction, error)
 	LockTransaction(ctx context.Context, booksID int64, id uuid.UUID) (domain.Transaction, error)
 	InsertTransaction(ctx context.Context, t domain.Transaction) (domain.Transaction, error)

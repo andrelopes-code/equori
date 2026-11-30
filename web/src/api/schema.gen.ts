@@ -2474,6 +2474,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trades/{id}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the fees and withheld tax of the brokerage note of a trade, split among its trades (A274 TC5 to TC8). */
+        put: operations["setTradeCosts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/investment-income": {
         parameters: {
             query?: never;
@@ -7349,6 +7366,12 @@ export interface components {
         };
         BrokerageNote: {
             transactions: components["schemas"]["Transaction"][];
+        };
+        TradeCostsInput: {
+            /** @description Every cost of the note, split by the gross of each trade (A228 IO18). */
+            fees: components["schemas"]["Money"];
+            /** @description Income tax withheld on the note, split by the gross of each sale (A228 IO19). */
+            taxes?: components["schemas"]["Money"];
         };
         TradeCorrectionInput: {
             expected_version: number;
@@ -14353,6 +14376,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Transaction"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    setTradeCosts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["ID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TradeCostsInput"];
+            };
+        };
+        responses: {
+            /** @description The corrected trades, buys first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrokerageNote"];
                 };
             };
             400: components["responses"]["Problem"];

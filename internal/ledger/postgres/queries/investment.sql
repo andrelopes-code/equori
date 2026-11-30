@@ -375,3 +375,18 @@ ORDER BY
     x.id
 LIMIT
     1;
+
+-- name: NoteTradeIDs :many
+-- A274 TC5: the trades not voided of one brokerage note, in recording order.
+SELECT
+    tr.transaction_id
+FROM
+    ledger_trade tr
+    JOIN ledger_transaction t ON t.books_id = tr.books_id
+    AND t.id = tr.transaction_id
+WHERE
+    tr.books_id = @books_id
+    AND tr.note_id = @note_id
+    AND t.voided_at IS NULL
+ORDER BY
+    tr.transaction_id;

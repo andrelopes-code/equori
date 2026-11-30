@@ -183,6 +183,10 @@ func (s *Server) Register(mux *http.ServeMux) {
 		httpserver.Handle(s.errs, http.StatusOK, s.correctTrade),
 	)
 	mux.HandleFunc(
+		"PUT "+BaseURL+"/trades/{id}/costs",
+		httpserver.Handle(s.errs, http.StatusOK, s.setTradeCosts),
+	)
+	mux.HandleFunc(
 		"GET "+BaseURL+"/investment-income/withholding",
 		httpserver.Handle(s.errs, http.StatusOK, s.getIncomeWithholding),
 	)

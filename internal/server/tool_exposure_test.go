@@ -113,6 +113,7 @@ var exposure = map[string]string{
 	"recordInvestmentIncome":           "record_investment",
 	"getIncomeWithholding":             "record_investment",
 	"correctTrade":                     "record_investment",
+	"setTradeCosts":                    "record_investment",
 	"correctInvestmentIncome":          "record_investment",
 	"listPositions":                    "get_portfolio",
 	"listRealizedResults":              "get_tax_year",

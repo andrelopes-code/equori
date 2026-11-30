@@ -2631,6 +2631,15 @@ type TradeCorrectionInput struct {
 	Trade           TradeInput `json:"trade"`
 }
 
+// TradeCostsInput defines model for TradeCostsInput.
+type TradeCostsInput struct {
+	// Fees Every cost of the note, split by the gross of each trade (A228 IO18).
+	Fees Money `json:"fees"`
+
+	// Taxes Income tax withheld on the note, split by the gross of each sale (A228 IO19).
+	Taxes *Money `json:"taxes,omitempty"`
+}
+
 // TradeInput defines model for TradeInput.
 type TradeInput struct {
 	// AccountId The account holding the security. Absent when brokerage_id and instrument name the target.
@@ -3077,6 +3086,9 @@ type RecordTradeJSONRequestBody = TradeInput
 
 // CorrectTradeJSONRequestBody defines body for CorrectTrade for application/json ContentType.
 type CorrectTradeJSONRequestBody = TradeCorrectionInput
+
+// SetTradeCostsJSONRequestBody defines body for SetTradeCosts for application/json ContentType.
+type SetTradeCostsJSONRequestBody = TradeCostsInput
 
 // CreateTransactionBatchJSONRequestBody defines body for CreateTransactionBatch for application/json ContentType.
 type CreateTransactionBatchJSONRequestBody = TransactionBatchInput

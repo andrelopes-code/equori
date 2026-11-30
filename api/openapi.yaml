@@ -4153,6 +4153,37 @@ paths:
           $ref: "#/components/responses/Problem"
         "422":
           $ref: "#/components/responses/Problem"
+  /trades/{id}/costs:
+    put:
+      tags: [ledger]
+      operationId: setTradeCosts
+      x-book-role: write
+      summary: Set the fees and withheld tax of the brokerage note of a trade, split among its trades (A274 TC5 to TC8).
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TradeCostsInput"
+      responses:
+        "200":
+          description: The corrected trades, buys first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrokerageNote"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
   /investment-income:
     post:
       tags: [ledger]
@@ -13062,6 +13093,19 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Transaction"
+    TradeCostsInput:
+      type: object
+      additionalProperties: false
+      required: [fees]
+      properties:
+        fees:
+          description: Every cost of the note, split by the gross of each trade (A228 IO18).
+          allOf:
+            - $ref: "#/components/schemas/Money"
+        taxes:
+          description: Income tax withheld on the note, split by the gross of each sale (A228 IO19).
+          allOf:
+            - $ref: "#/components/schemas/Money"
     TradeCorrectionInput:
       type: object
       additionalProperties: false

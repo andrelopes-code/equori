@@ -661,6 +661,47 @@ func (q *Queries) ListTrades(ctx context.Context, arg ListTradesParams) ([]Ledge
 	return items, nil
 }
 
+const noteTradeIDs = `-- name: NoteTradeIDs :many
+SELECT
+    tr.transaction_id
+FROM
+    ledger_trade tr
+    JOIN ledger_transaction t ON t.books_id = tr.books_id
+    AND t.id = tr.transaction_id
+WHERE
+    tr.books_id = $1
+    AND tr.note_id = $2
+    AND t.voided_at IS NULL
+ORDER BY
+    tr.transaction_id
+`
+
+type NoteTradeIDsParams struct {
+	BooksID int64
+	NoteID  uuid.NullUUID
+}
+
+// A274 TC5: the trades not voided of one brokerage note, in recording order.
+func (q *Queries) NoteTradeIDs(ctx context.Context, arg NoteTradeIDsParams) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, noteTradeIDs, arg.BooksID, arg.NoteID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []uuid.UUID
+	for rows.Next() {
+		var transaction_id uuid.UUID
+		if err := rows.Scan(&transaction_id); err != nil {
+			return nil, err
+		}
+		items = append(items, transaction_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const openLotPostings = `-- name: OpenLotPostings :many
 SELECT
     p.transaction_id,

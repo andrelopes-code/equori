@@ -173,3 +173,14 @@ func (r *Repository) FirstBuy(
 
 	return id, err == nil, err
 }
+
+func (r *Repository) NoteTradeIDs(
+	ctx context.Context,
+	booksID int64,
+	note uuid.UUID,
+) ([]uuid.UUID, error) {
+	return r.q.NoteTradeIDs(
+		ctx,
+		NoteTradeIDsParams{BooksID: booksID, NoteID: uuid.NullUUID{UUID: note, Valid: true}},
+	)
+}

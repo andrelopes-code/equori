@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"slices"
 	"testing"
+
+	"github.com/andrelopes-code/equori/internal/apitest"
 )
 
 type costsTradeOut struct {
@@ -128,6 +130,253 @@ func TestCorrectionClearsCostsPending(t *testing.T) {
 
 	if out.Trade.CostsPending {
 		t.Fatalf("costs_pending = true, want false")
+	}
+}
+
+// A274 TC5, TC7 (S790): the fees of the note split by gross over its trades, each a new version.
+func TestS790SetNoteCosts(t *testing.T) {
+	t.Parallel()
+	f := newInvestFixture(t)
+	note := f.costsPendingNote(t)
+
+	var out noteOut
+	f.h.MustDo(
+		http.MethodPut,
+		"/api/v1/trades/"+note.Transactions[0].ID+"/costs",
+		map[string]any{"fees": apitest.BRL(40)},
+		http.StatusOK,
+		&out,
+	)
+
+	if len(out.Transactions) != 2 {
+		t.Fatalf("transactions = %d, want 2", len(out.Transactions))
+	}
+
+	f.expectCash(t, out.Transactions[0], -100010, "2026-11-12")
+	f.expectCash(t, out.Transactions[1], -300030, "2026-11-12")
+
+	for _, tx := range note.Transactions {
+		var versions struct {
+			Items []struct {
+				Version int    `json:"version"`
+				Reason  string `json:"reason"`
+			} `json:"items"`
+		}
+		f.h.MustDo(
+			http.MethodGet,
+			"/api/v1/transactions/"+tx.ID+"/versions",
+			nil,
+			http.StatusOK,
+			&versions,
+		)
+
+		if len(versions.Items) != 1 || versions.Items[0].Version != 1 ||
+			versions.Items[0].Reason != "costs of the brokerage note" {
+			t.Fatalf("versions of %s = %+v, want version 1 replaced for the costs", tx.ID, versions)
+		}
+	}
+
+	f.expectVersions(t, note, 2)
+
+	f.expectCostsPending(t)
+}
+
+// A274 TC5 (S791): a trade recorded alone takes the whole costs; another trade is untouched.
+func TestS791SetCostsOfATradeAlone(t *testing.T) {
+	t.Parallel()
+	f := newInvestFixture(t)
+	marked := f.costsPendingBuy(t)
+
+	var other costsTradeTx
+	f.h.MustDo(
+		http.MethodPost,
+		"/api/v1/trades",
+		f.petr4Body("buy", "2026-11-10", 50, "10.00"),
+		http.StatusCreated,
+		&other,
+	)
+
+	var out noteOut
+	f.h.MustDo(
+		http.MethodPut,
+		"/api/v1/trades/"+marked.ID+"/costs",
+		map[string]any{"fees": apitest.BRL(25)},
+		http.StatusOK,
+		&out,
+	)
+
+	if len(out.Transactions) != 1 {
+		t.Fatalf("transactions = %d, want 1", len(out.Transactions))
+	}
+
+	f.expectCash(t, out.Transactions[0], -100025, "2026-11-12")
+
+	var got costsTradeTx
+	f.h.MustDo(http.MethodGet, "/api/v1/transactions/"+other.ID, nil, http.StatusOK, &got)
+
+	if got.Version != 1 {
+		t.Fatalf("version of the other trade = %d, want 1", got.Version)
+	}
+}
+
+// A274 TC6 (S792): taxes need a sale in the note; nothing changes.
+func TestS792SetCostsTaxesWithoutSale(t *testing.T) {
+	t.Parallel()
+	f := newInvestFixture(t)
+	note := f.costsPendingNote(t)
+
+	r := f.h.Do(
+		http.MethodPut,
+		"/api/v1/trades/"+note.Transactions[0].ID+"/costs",
+		map[string]any{"fees": apitest.BRL(40), "taxes": apitest.BRL(100)},
+	)
+
+	f.h.ExpectProblem(r, http.StatusUnprocessableEntity, "validation_failed", "taxes")
+	f.expectVersions(t, note, 1)
+}
+
+// A274 TC5 (S793): a voided trade is not found; a reader cannot set costs.
+func TestS793SetCostsRoles(t *testing.T) {
+	t.Parallel()
+	f := newInvestFixture(t)
+	note := f.costsPendingNote(t)
+	path := "/api/v1/trades/" + note.Transactions[0].ID + "/costs"
+	body := map[string]any{"fees": apitest.BRL(40)}
+
+	reader := f.h.JoinAs("reader@example.com", f.h.OwnerID(), "read")
+	f.h.ExpectProblem(
+		f.h.Call(reader, http.MethodPut, path, body),
+		http.StatusForbidden, "book_role_required", "",
+	)
+
+	f.h.MustDo(
+		http.MethodPost,
+		"/api/v1/transactions/"+note.Transactions[0].ID+"/void",
+		map[string]string{"reason": "duplicate"},
+		http.StatusOK,
+		nil,
+	)
+	f.h.ExpectProblem(
+		f.h.Do(http.MethodPut, path, body),
+		http.StatusNotFound, "not_found", "",
+	)
+}
+
+// A274 TC5: the split covers the trades of the note not voided.
+func TestSetCostsSkipsVoided(t *testing.T) {
+	t.Parallel()
+	f := newInvestFixture(t)
+	note := f.costsPendingNote(t)
+
+	f.h.MustDo(
+		http.MethodPost,
+		"/api/v1/transactions/"+note.Transactions[1].ID+"/void",
+		map[string]string{"reason": "duplicate"},
+		http.StatusOK,
+		nil,
+	)
+
+	var out noteOut
+	f.h.MustDo(
+		http.MethodPut,
+		"/api/v1/trades/"+note.Transactions[0].ID+"/costs",
+		map[string]any{"fees": apitest.BRL(40)},
+		http.StatusOK,
+		&out,
+	)
+
+	if len(out.Transactions) != 1 {
+		t.Fatalf("transactions = %d, want 1", len(out.Transactions))
+	}
+
+	f.expectCash(t, out.Transactions[0], -100040, "2026-11-12")
+}
+
+// A274 TC8: a later sale of the holding refuses the change; nothing changes.
+func TestSetCostsLaterSale(t *testing.T) {
+	t.Parallel()
+	f := newInvestFixture(t)
+	buy := f.costsPendingBuy(t)
+	f.petr4Day(t, "sell", "2026-11-12", 10, "11.00")
+
+	r := f.h.Do(
+		http.MethodPut,
+		"/api/v1/trades/"+buy.ID+"/costs",
+		map[string]any{"fees": apitest.BRL(25)},
+	)
+
+	f.h.ExpectProblem(r, http.StatusConflict, "later_sale_exists", "")
+
+	var got costsTradeTx
+	f.h.MustDo(http.MethodGet, "/api/v1/transactions/"+buy.ID, nil, http.StatusOK, &got)
+
+	if got.Version != 1 {
+		t.Fatalf("version = %d, want 1", got.Version)
+	}
+}
+
+// A274 TC5, TC7: a sale with taxes keeps its taxes category and takes the taxes of the note.
+func TestSetCostsSaleKeepsTaxesCategory(t *testing.T) {
+	t.Parallel()
+	f := newInvestFixture(t)
+	f.petr4Day(t, "buy", "2026-11-03", 100, "10.00")
+	taxes := f.h.Account("Brokerage taxes", "expense", "", nil)
+
+	body := f.noteBody("2026-11-10", 0, 5, f.noteOrder("sell", "PETR4", 50, "13.00"))
+	body["taxes_category_id"] = taxes
+
+	var note noteOut
+	f.h.MustDo(http.MethodPost, notesPath, body, http.StatusCreated, &note)
+
+	var out noteOut
+	f.h.MustDo(
+		http.MethodPut,
+		"/api/v1/trades/"+note.Transactions[0].ID+"/costs",
+		map[string]any{"fees": apitest.BRL(40), "taxes": apitest.BRL(10)},
+		http.StatusOK,
+		&out,
+	)
+
+	f.expectCash(t, out.Transactions[0], 64950, "2026-11-12")
+
+	for _, p := range out.Transactions[0].Postings {
+		if p.AccountID == taxes && p.Amount["amount"] == float64(10) {
+			return
+		}
+	}
+
+	t.Fatalf("postings = %+v, want 10 on the taxes category", out.Transactions[0].Postings)
+}
+
+// costsPendingNote records the note of PETR4 and VALE3 buys marked as waiting for its costs.
+func (f investFixture) costsPendingNote(t *testing.T) noteOut {
+	t.Helper()
+	f.h.MustDo(http.MethodPost, "/api/v1/instruments", security("VALE3", "stock"),
+		http.StatusCreated, nil)
+
+	body := f.noteBody("2026-11-10", 0, 0,
+		f.noteOrder("buy", "PETR4", 100, "10.00"),
+		f.noteOrder("buy", "VALE3", 100, "30.00"),
+	)
+	body["costs_pending"] = true
+
+	var out noteOut
+	f.h.MustDo(http.MethodPost, notesPath, body, http.StatusCreated, &out)
+
+	return out
+}
+
+// expectVersions checks that every trade of note is still at version want.
+func (f investFixture) expectVersions(t *testing.T, note noteOut, want int) {
+	t.Helper()
+
+	for _, tx := range note.Transactions {
+		var got costsTradeTx
+		f.h.MustDo(http.MethodGet, "/api/v1/transactions/"+tx.ID, nil, http.StatusOK, &got)
+
+		if got.Version != want {
+			t.Fatalf("version of %s = %d, want %d", tx.ID, got.Version, want)
+		}
 	}
 }
 
