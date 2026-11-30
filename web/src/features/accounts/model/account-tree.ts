@@ -59,3 +59,25 @@ export function flattenTree(
     ...flattenTree(node.children, depth + 1),
   ]);
 }
+
+// The account and every account under it: the accounts a balance of the account sums (A76).
+export function subtreeIds(
+  accounts: readonly Account[],
+  id: string,
+): Set<string> {
+  const out = new Set([id]);
+  let grew = true;
+
+  while (grew) {
+    grew = false;
+    for (const account of accounts) {
+      if (account.parent_id === undefined || out.has(account.id)) continue;
+      if (!out.has(account.parent_id)) continue;
+
+      out.add(account.id);
+      grew = true;
+    }
+  }
+
+  return out;
+}

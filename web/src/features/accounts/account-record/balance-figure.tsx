@@ -2,9 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useApi } from "@/api/api-context";
 import type { components } from "@/api/schema.gen";
-import { balanceQuery, pendingSettlementsQuery } from "@/features/accounts/api";
+import {
+  accountsQuery,
+  balanceQuery,
+  pendingSettlementsQuery,
+} from "@/features/accounts/api";
 import { PendingSettlementsPopover } from "@/features/accounts/account-record/pending-settlements-popover";
 import { pendingSettlements } from "@/features/accounts/account-record/pending-settlements";
+import { subtreeIds } from "@/features/accounts/model/account-tree";
 import { useT } from "@/i18n/i18n-provider";
 import { useToday } from "@/i18n/today";
 import { useMoneyFormat } from "@/privacy/use-money-format";
@@ -27,13 +32,14 @@ export function BalanceFigure({ account, scale }: BalanceFigureProps) {
   const booked = useQuery(balanceQuery(api, account.id, today, "booked"));
   const settled = useQuery(balanceQuery(api, account.id, today, "settled"));
   const pending = useQuery(pendingSettlementsQuery(api, account.id, today));
+  const accounts = useQuery(accountsQuery(api));
 
   const groups =
     settled.data === undefined || pending.data === undefined
       ? []
       : pendingSettlements(
           pending.data.items,
-          account.id,
+          subtreeIds(accounts.data ?? [], account.id),
           today,
           settled.data.balance.amount,
         );

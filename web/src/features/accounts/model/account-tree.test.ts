@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { components } from "@/api/schema.gen";
-import { buildAccountTree } from "@/features/accounts/model/account-tree";
+import {
+  buildAccountTree,
+  subtreeIds,
+} from "@/features/accounts/model/account-tree";
 
 type Account = components["schemas"]["Account"];
 
@@ -60,5 +63,22 @@ describe("buildAccountTree", () => {
     expect(buildAccountTree([account("a")]).map((g) => g.class)).toEqual([
       "asset",
     ]);
+  });
+});
+
+describe("subtreeIds", () => {
+  it("holds the account and every account under it", () => {
+    const accounts = [
+      account("a"),
+      account("b", { parent_id: "a" }),
+      account("c", { parent_id: "b" }),
+      account("d"),
+    ];
+
+    expect([...subtreeIds(accounts, "a")].sort()).toEqual(["a", "b", "c"]);
+  });
+
+  it("holds the account alone when the list does not hold it", () => {
+    expect([...subtreeIds([], "a")]).toEqual(["a"]);
   });
 });

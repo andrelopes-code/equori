@@ -35,7 +35,7 @@ The B3 settles a fixed-income ETF one business day after the trade ([B3, ETF de 
 | PS1 | `SettlementCycle(mic, subtype, date)` in `marketdata/region_defaults.go`: `BVMF` with subtype `fixed_income_etf` settles in 1 business day of `br_banking`, for any trade date; any other subtype of `BVMF` keeps IO7. Amends IO7. |
 | PS2 | `GET /transactions` takes `unsettled_on` (date). It keeps the transactions with a posting not voided whose posting date is on or before that date and whose `settled_on` is after it. With `account_id`, the posting is on the account or a descendant (A76). The sum of those postings on an account is its booked balance minus its settled balance at that date. |
 | PS3 | The figure "Saldo" of the account page is `GET /accounts/{id}/balance` with `basis=settled` at today. Its note is "Tudo o que foi registrado até hoje" when no posting of the account is pending, else "{amount} após liquidar" with the booked balance. |
-| PS4 | When a posting of the account is pending (PS2 at today with `account_id`), the figure draws an icon button "Liquidações pendentes" that opens a popover. The popover lists one group per settlement date, in date order: the date, the balance after that date (the settled balance plus the pending postings up to that date), then one row per transaction with its title (`transactionTitle`) and the amount of its posting on the account. |
+| PS4 | When a posting of the account or of a sub-account is pending (PS2 at today with `account_id`), the figure draws a button "A liquidar" that opens the popover "Liquidações pendentes". The popover lists one group per settlement date, in date order: the date, the balance after that date (the settled balance plus the pending postings up to that date), then one row per posting with the title of its transaction (`transactionTitle`) and its amount. The postings are those of the account and its sub-accounts, the accounts its balance sums (A76). |
 | PS5 | The popover reads one page of 200 transactions. When the page has a next cursor, the last line says that more settlements exist and the balances stop at the last listed date. |
 
 ## 5. Cross-cutting questions
@@ -47,7 +47,7 @@ The B3 settles a fixed-income ETF one business day after the trade ([B3, ETF de 
 | R3 | Does not apply: no value set is added. |
 | R4 | Does not apply: `SettlementCycle` exists; its row in `docs/contributing/regions.md` gains the subtype. |
 | R5 | `account.figure.afterSettlement`, `account.pending.title`, `account.pending.open`, `account.pending.balanceAfter`, `account.pending.more`, in pt-BR and en. |
-| R6 | The settlement dates go through `formatDate` and the amounts through `useMoneyFormat()`. |
+| R6 | The settlement dates go through `formatDayMonth` and the amounts through `useMoneyFormat()`. |
 | C1 | Does not apply: no amount is stored; the balances after each date are sums of minor units of the account's currency. |
 | C2 | Every sum holds the postings of one account, in its currency. |
 | C3 | The popover writes the account's currency; the base currency does not enter. |

@@ -15,12 +15,11 @@ export interface PendingGroup {
   rows: PendingRow[];
 }
 
-// The postings of the account that settle after today, one group per settlement date in date
-// order, each with the balance after it (A275 PS4). shortcut: postings of a sub-account stay out,
-// so a parent account lists only its own; read the account tree when a parent holds trades.
+// The postings of the account and its sub-accounts (accountIds) that settle after today, one group
+// per settlement date in date order, each with the balance after it (A275 PS4).
 export function pendingSettlements(
   transactions: Transaction[],
-  accountId: string,
+  accountIds: ReadonlySet<string>,
   today: string,
   settled: number,
 ): PendingGroup[] {
@@ -31,7 +30,7 @@ export function pendingSettlements(
 
     for (const posting of transaction.postings) {
       const date = posting.settled_on;
-      if (posting.account_id !== accountId) continue;
+      if (!accountIds.has(posting.account_id)) continue;
       if (date === undefined || date <= today) continue;
 
       const rows = byDate.get(date) ?? [];

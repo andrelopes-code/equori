@@ -6,6 +6,7 @@ import { pendingSettlements } from "@/features/accounts/account-record/pending-s
 type Transaction = components["schemas"]["Transaction"];
 
 const bank = "bank";
+const tree = new Set([bank, "bank-cdb"]);
 const today = "2026-11-30";
 
 // A275 PS4: the groups of the popover and the balance after each settlement date.
@@ -15,7 +16,7 @@ describe("pendingSettlements", () => {
     const etfB = trade("b", "2026-12-01", -12977);
     const stock = trade("c", "2026-12-02", -61673);
 
-    const got = pendingSettlements([stock, etfB, etfA], bank, today, 115540);
+    const got = pendingSettlements([stock, etfB, etfA], tree, today, 115540);
 
     expect(
       got.map((g) => ({
@@ -42,8 +43,17 @@ describe("pendingSettlements", () => {
     const other = trade("other", "2026-12-01", -300, "savings");
 
     expect(
-      pendingSettlements([settled, voided, other], bank, today, 1000),
+      pendingSettlements([settled, voided, other], tree, today, 1000),
     ).toEqual([]);
+  });
+
+  // The balance of a parent sums its sub-accounts (A76), so their postings count too.
+  it("counts the postings of a sub-account", () => {
+    const child = trade("child", "2026-12-01", -500, "bank-cdb");
+
+    const got = pendingSettlements([child], tree, today, 1000);
+
+    expect(got.map((g) => [g.date, g.balance])).toEqual([["2026-12-01", 500]]);
   });
 });
 
