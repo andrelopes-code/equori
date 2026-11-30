@@ -892,9 +892,33 @@ WHERE
             )
         )
     )
+    -- A275 PS2: a live posting booked by the date that settles after it.
+    AND (
+        $11::date IS NULL
+        OR EXISTS (
+            SELECT
+                1
+            FROM
+                ledger_posting p
+            WHERE
+                p.transaction_id = t.id
+                AND NOT p.voided
+                AND p.booked_on <= $11::date
+                AND p.settled_on > $11::date
+                AND (
+                    $2::uuid IS NULL
+                    OR p.account_id IN (
+                        SELECT
+                            id
+                        FROM
+                            tree
+                    )
+                )
+        )
+    )
     -- A274 TC4: trades waiting for the costs of their brokerage note.
     AND (
-        NOT $11::boolean
+        NOT $12::boolean
         OR (
             t.voided_at IS NULL
             AND EXISTS (
@@ -912,12 +936,12 @@ WHERE
     -- Every blank-separated word of q must appear, ignoring case and accents, in the description,
     -- the payee name or a posting memo.
     AND (
-        $12::text IS NULL
+        $13::text IS NULL
         OR NOT EXISTS (
             SELECT
                 1
             FROM
-                regexp_split_to_table(btrim($12::text), '\s+') AS word
+                regexp_split_to_table(btrim($13::text), '\s+') AS word
             WHERE
                 NOT (
                     strpos(unaccent (lower(t.description))::text, unaccent (lower(word))::text) > 0
@@ -944,14 +968,14 @@ WHERE
         )
     )
     AND (
-        $13::date IS NULL
-        OR (t.date, t.id) < ($13::date, $14::uuid)
+        $14::date IS NULL
+        OR (t.date, t.id) < ($14::date, $15::uuid)
     )
 ORDER BY
     t.date DESC,
     t.id DESC
 LIMIT
-    $15
+    $16
 `
 
 type ListTransactionsParams struct {
@@ -965,6 +989,7 @@ type ListTransactionsParams struct {
 	AmountMax     *int64
 	ExcludeVoided bool
 	Uncategorized bool
+	UnsettledOn   *time.Time
 	CostsPending  bool
 	Q             *string
 	AfterDate     *time.Time
@@ -985,6 +1010,7 @@ func (q *Queries) ListTransactions(ctx context.Context, arg ListTransactionsPara
 		arg.AmountMax,
 		arg.ExcludeVoided,
 		arg.Uncategorized,
+		arg.UnsettledOn,
 		arg.CostsPending,
 		arg.Q,
 		arg.AfterDate,

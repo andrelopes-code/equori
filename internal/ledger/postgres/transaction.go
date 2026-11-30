@@ -159,6 +159,7 @@ func (r *Repository) ListTransactions(
 		AmountMax:     q.AmountMax,
 		Uncategorized: q.Uncategorized,
 		CostsPending:  q.CostsPending,
+		UnsettledOn:   q.UnsettledOn,
 		ExcludeVoided: q.ExcludeVoided,
 		RowLimit:      int32(q.Limit),
 	}

@@ -210,6 +210,9 @@ type TransactionQuery struct {
 	Uncategorized bool
 	// CostsPending keeps only live trades whose costs wait for their brokerage note (A274 TC4).
 	CostsPending bool
+	// UnsettledOn keeps transactions with a live posting booked by the date that settles after it;
+	// with AccountID, a posting of the account tree (A275 PS2).
+	UnsettledOn *time.Time
 	// ExcludeVoided leaves voided transactions out; the default keeps them as history.
 	ExcludeVoided bool
 	After         *TransactionCursor

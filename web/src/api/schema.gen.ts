@@ -14046,6 +14046,8 @@ export interface operations {
                 uncategorized?: boolean;
                 /** @description When true, only trades not voided whose costs wait for their brokerage note (A274 TC4). */
                 costs_pending?: boolean;
+                /** @description Only transactions with a posting not voided, booked on or before this date, that settles after it; with account_id, a posting of the account or a descendant (A275 PS2). */
+                unsettled_on?: string;
                 /** @description When true, voided transactions are left out of the pages; the default keeps them as history. */
                 exclude_voided?: boolean;
                 /** @description Blank-separated words; each must appear, ignoring case and accents, in the description, payee name or a posting memo. */

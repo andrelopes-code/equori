@@ -2943,6 +2943,9 @@ type ListTransactionsParams struct {
 	// CostsPending When true, only trades not voided whose costs wait for their brokerage note (A274 TC4).
 	CostsPending *bool `form:"costs_pending,omitempty" json:"costs_pending,omitempty"`
 
+	// UnsettledOn Only transactions with a posting not voided, booked on or before this date, that settles after it; with account_id, a posting of the account or a descendant (A275 PS2).
+	UnsettledOn *openapi_types.Date `form:"unsettled_on,omitempty" json:"unsettled_on,omitempty"`
+
 	// ExcludeVoided When true, voided transactions are left out of the pages; the default keeps them as history.
 	ExcludeVoided *bool `form:"exclude_voided,omitempty" json:"exclude_voided,omitempty"`
 

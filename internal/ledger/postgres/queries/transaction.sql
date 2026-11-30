@@ -342,6 +342,30 @@ WHERE
             )
         )
     )
+    -- A275 PS2: a live posting booked by the date that settles after it.
+    AND (
+        sqlc.narg (unsettled_on)::date IS NULL
+        OR EXISTS (
+            SELECT
+                1
+            FROM
+                ledger_posting p
+            WHERE
+                p.transaction_id = t.id
+                AND NOT p.voided
+                AND p.booked_on <= sqlc.narg (unsettled_on)::date
+                AND p.settled_on > sqlc.narg (unsettled_on)::date
+                AND (
+                    sqlc.narg (account_id)::uuid IS NULL
+                    OR p.account_id IN (
+                        SELECT
+                            id
+                        FROM
+                            tree
+                    )
+                )
+        )
+    )
     -- A274 TC4: trades waiting for the costs of their brokerage note.
     AND (
         NOT @costs_pending::boolean

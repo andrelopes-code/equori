@@ -3797,6 +3797,12 @@ paths:
           description: When true, only trades not voided whose costs wait for their brokerage note (A274 TC4).
           schema:
             type: boolean
+        - name: unsettled_on
+          in: query
+          description: Only transactions with a posting not voided, booked on or before this date, that settles after it; with account_id, a posting of the account or a descendant (A275 PS2).
+          schema:
+            type: string
+            format: date
         - name: exclude_voided
           in: query
           description: When true, voided transactions are left out of the pages; the default keeps them as history.
