@@ -46,7 +46,7 @@ func TestUserSettings(t *testing.T) {
 	}
 }
 
-func TestResetArgs(t *testing.T) {
+func TestEmailArgs(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -65,10 +65,26 @@ func TestResetArgs(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			got, err := resetArgs(tt.args)
+			got, err := emailArgs("user reset-second-factor", tt.args)
 			if !errors.Is(err, tt.wantErr) || got != tt.want {
 				t.Fatalf("got %q, %v; want %q, %v", got, err, tt.want, tt.wantErr)
 			}
 		})
+	}
+}
+
+// TestUserUsageNamesSetPassword covers HA61: the usage names the command and its flag.
+func TestUserUsageNamesSetPassword(t *testing.T) {
+	t.Parallel()
+
+	if !strings.Contains(userUsage, "equori user set-password --email EMAIL") {
+		t.Fatalf("usage does not name set-password:\n%s", userUsage)
+	}
+
+	if err := userCommand([]string{"set-password", "--email", "a@b.c", "extra"}); !errors.Is(
+		err,
+		errUsage,
+	) {
+		t.Fatalf("set-password with a positional argument = %v, want errUsage", err)
 	}
 }
