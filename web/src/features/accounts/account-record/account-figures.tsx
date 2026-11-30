@@ -3,8 +3,8 @@ import { memo } from "react";
 
 import { useApi } from "@/api/api-context";
 import type { components } from "@/api/schema.gen";
+import { BalanceFigure } from "@/features/accounts/account-record/balance-figure";
 import {
-  balanceQuery,
   goalsQuery,
   projectionQuery,
   reconciliationQuery,
@@ -38,8 +38,6 @@ export const AccountFigures = memo(function AccountFigures({
   const api = useApi();
   const today = useToday();
   const leaf = account.class === "asset" || account.class === "liability";
-  const booked = useQuery(balanceQuery(api, account.id, today, "booked"));
-  const settled = useQuery(balanceQuery(api, account.id, today, "settled"));
   const to = shiftDate(today, projectionDays);
   const projection = useQuery({
     ...projectionQuery(api, account.id, to),
@@ -62,20 +60,7 @@ export const AccountFigures = memo(function AccountFigures({
 
   return (
     <FigureGrid label={t("account.figures")}>
-      <FigureCard
-        label={t("account.figure.balance")}
-        value={
-          booked.data === undefined ? undefined : figure(booked.data.balance)
-        }
-        note={
-          settled.data === undefined
-            ? t("account.figure.balanceNote")
-            : t("account.figure.settled", {
-                amount: money(settled.data.balance),
-              })
-        }
-        loading={booked.isPending}
-      />
+      <BalanceFigure account={account} scale={scale} />
       {account.closed_on === undefined && (
         <FigureCard
           label={t("account.figure.projection", { days: projectionDays })}

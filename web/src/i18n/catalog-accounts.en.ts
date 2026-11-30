@@ -339,7 +339,11 @@ export const accountsEn = {
   "account.figures": "Account figures",
   "account.figure.balance": "Balance",
   "account.figure.balanceNote": "Everything recorded up to today",
-  "account.figure.settled": "{amount} cleared",
+  "account.figure.afterSettlement": "{amount} after settlement",
+  "account.pending.open": "To settle",
+  "account.pending.title": "Pending settlements",
+  "account.pending.balanceAfter": "Balance {amount}",
+  "account.pending.more": "More settlements follow these",
   "account.figure.projection": "In {days} days",
   "account.figure.projectionNone": "No projection for this account",
   "account.figure.projectionNote":

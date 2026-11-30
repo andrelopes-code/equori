@@ -1,0 +1,31 @@
+@layer app {
+  .group {
+    display: grid;
+    gap: var(--slotted-space-2);
+    min-inline-size: 16rem; /* literal: a date and a balance beside a 20-character title */
+  }
+
+  .head,
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--slotted-space-4);
+    white-space: nowrap;
+  }
+
+  /* The rule of a small repeated item inside an overlay: the text colour at 22%. */
+  .head {
+    padding-block-end: var(--slotted-space-1);
+    border-block-end: var(--slotted-border-width-thin) solid
+      color-mix(in srgb, var(--slotted-text) 22%, transparent);
+  }
+
+  .row > :first-child {
+    min-inline-size: 0;
+  }
+
+  .row > :last-child {
+    flex: none;
+  }
+}

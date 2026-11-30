@@ -426,6 +426,30 @@ export function batchRecordsQuery(
   });
 }
 
+// The transactions of the account booked by date whose posting settles after it (A275 PS2), in one
+// page; next_cursor says that more exist (PS5).
+export function pendingSettlementsQuery(
+  api: Client<paths>,
+  id: string,
+  date: string,
+) {
+  return queryOptions({
+    queryKey: [
+      "transactions",
+      "list",
+      { account_id: id, unsettled_on: date },
+    ] as const,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/transactions", {
+          params: {
+            query: { account_id: id, unsettled_on: date, limit: pageLimit },
+          },
+        }),
+      ),
+  });
+}
+
 export function accountTransactionsQuery(
   api: Client<paths>,
   id: string,

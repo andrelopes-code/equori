@@ -36,7 +36,7 @@ The B3 settles a fixed-income ETF one business day after the trade ([B3, ETF de 
 | PS2 | `GET /transactions` takes `unsettled_on` (date). It keeps the transactions with a posting not voided whose posting date is on or before that date and whose `settled_on` is after it. With `account_id`, the posting is on the account or a descendant (A76). The sum of those postings on an account is its booked balance minus its settled balance at that date. |
 | PS3 | The figure "Saldo" of the account page is `GET /accounts/{id}/balance` with `basis=settled` at today. Its note is "Tudo o que foi registrado até hoje" when no posting of the account is pending, else "{amount} após liquidar" with the booked balance. |
 | PS4 | When a posting of the account is pending (PS2 at today with `account_id`), the figure draws an icon button "Liquidações pendentes" that opens a popover. The popover lists one group per settlement date, in date order: the date, the balance after that date (the settled balance plus the pending postings up to that date), then one row per transaction with its title (`transactionTitle`) and the amount of its posting on the account. |
-| PS5 | The popover reads one page of 50 transactions. When the page has a next cursor, the last line says that more settlements exist and the balances stop at the last listed date. |
+| PS5 | The popover reads one page of 200 transactions. When the page has a next cursor, the last line says that more settlements exist and the balances stop at the last listed date. |
 
 ## 5. Cross-cutting questions
 

@@ -474,7 +474,8 @@ describe("AccountPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("reads the balance, the settled balance and the projection in 30 days", async () => {
+  // A275 PS3, PS4: the figure is the settled balance; the note and the popover name what settles.
+  it("reads the settled balance, what settles next and the projection in 30 days", async () => {
     const tos: (string | null)[] = [];
     await renderApp(`/accounts/${checkingID}`, {
       fetch: api({
@@ -489,21 +490,40 @@ describe("AccountPage", () => {
             points: [],
           });
         },
+        "GET /api/v1/transactions": (req) =>
+          json(200, {
+            items:
+              new URL(req.url).searchParams.get("unsettled_on") === "2026-10-17"
+                ? [pendingSale]
+                : [],
+          }),
       }),
     });
     const figures = await screen.findByRole("region", {
       name: catalogEn["account.figures"],
     });
     expect(
-      await within(figures).findByText(moneyValue("R$5,240.55")),
+      await within(figures).findByText(moneyValue("R$5,000.00")),
     ).toBeInTheDocument();
     expect(
-      await within(figures).findByText(/R\$5,000\.00/),
+      await within(figures).findByText("R$5,240.55 after settlement"),
     ).toBeInTheDocument();
     expect(
       await within(figures).findByText(moneyValue("R$3,740.55")),
     ).toBeInTheDocument();
     expect(tos).toContain("2026-11-16");
+
+    await userEvent.click(
+      within(figures).getByRole("button", {
+        name: catalogEn["account.pending.open"],
+      }),
+    );
+    const list = await screen.findByRole("dialog", {
+      name: catalogEn["account.pending.title"],
+    });
+    expect(within(list).getByText("Sale of PETR4")).toBeInTheDocument();
+    expect(within(list).getByText("R$240.55")).toBeInTheDocument();
+    expect(within(list).getByText("Balance R$5,240.55")).toBeInTheDocument();
   });
 
   it("shows the progress of a goal that covers the account", async () => {
@@ -689,3 +709,19 @@ describe("AccountPage", () => {
     ).toBeNull();
   });
 });
+
+const pendingSale = {
+  id: "t-pending",
+  date: "2026-10-16",
+  description: "Sale of PETR4",
+  postings: [
+    {
+      id: "p-pending",
+      account_id: checkingID,
+      amount: money(24055),
+      weight: money(24055),
+      status: "pending",
+      settled_on: "2026-10-19",
+    },
+  ],
+};
