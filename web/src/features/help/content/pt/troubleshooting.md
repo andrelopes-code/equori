@@ -79,6 +79,15 @@ O app autenticador ou a chave de acesso não está à mão.
 2. Informe um **Código de recuperação**. Cada código vale uma vez.
 3. Em [Configurações](/settings), painel **Segurança**, escolha **Gerar novos códigos**. Os códigos atuais deixam de valer.
 
+## A senha foi esquecida {#password-forgotten}
+
+O equori não envia e-mail, então a tela de acesso não tem link para redefinir a senha.
+
+1. Peça ao operador da instância que execute `equori user set-password --email <email>` no servidor. O comando lê a nova senha e encerra todas as sessões da conta.
+2. Entre com a nova senha. O segundo fator, quando ativo, é pedido como antes.
+
+Quem sabe a senha troca em [Configurações](/settings), painel **Segurança**, com **Trocar senha**. As outras sessões são encerradas.
+
 ## O último backup diário tem mais de 48 horas {#backup-late}
 
 O painel **Backup** de [Configurações](/settings) mostra esta mensagem quando o último backup diário está atrasado.

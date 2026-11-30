@@ -79,6 +79,15 @@ The authenticator app or the passkey is not at hand.
 2. Enter a **Recovery code**. Each code works once.
 3. In [Settings](/settings), pane **Security**, choose **Generate new codes**. The current codes stop working.
 
+## The password is forgotten {#password-forgotten}
+
+equori sends no mail, so the sign-in screen has no link to reset the password.
+
+1. Ask the operator of the instance to run `equori user set-password --email <email>` on the server. The command reads the new password and ends every session of the account.
+2. Sign in with the new password. The second factor, when on, is asked as before.
+
+A member who knows the password changes it in [Settings](/settings), pane **Security**, with **Change password**. The other sessions end.
+
 ## The last daily backup is more than 48 hours old {#backup-late}
 
 The pane **Backup** of [Settings](/settings) shows this message when the last daily backup is late.

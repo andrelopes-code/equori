@@ -88,7 +88,13 @@ export const helpGuides: Readonly<Record<string, HelpGuide | undefined>> = {
   },
   installation: {
     area: "installation",
-    symptoms: ["second-factor", "backup-late", "copy-late", "not-opening"],
+    symptoms: [
+      "second-factor",
+      "password-forgotten",
+      "backup-late",
+      "copy-late",
+      "not-opening",
+    ],
   },
   "connect-bank": {
     area: "accounts",

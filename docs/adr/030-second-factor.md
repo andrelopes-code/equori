@@ -17,6 +17,7 @@ ADR 003 leaves multi-factor authentication out. Version 1.0 serves several membe
 - A correct password of a member with a factor opens a pending login of 5 minutes and five attempts, held in `identity_login_challenge` and the cookie `equori_login`.
 - The web draws the TOTP QR code with `uqr` (MIT, no dependencies), as SVG elements.
 - A member who lost every factor is reset by the host operator: `equori user reset-second-factor --email <email>`.
+- A change of the password keeps the second factor and the recovery codes (`docs/specs/2026-11-03-password-change-design.md`, HA59).
 - Access tokens keep working after a factor is enabled; MCP clients cannot answer a second factor (ADR 024).
 
 ## Consequences

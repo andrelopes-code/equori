@@ -98,3 +98,7 @@ Most self-hosted instances are opened over plain HTTP by their network address. 
 - `EQUORI_INSECURE_COOKIES=true` drops `Secure` in both cases.
 
 A session over plain HTTP crosses the network unencrypted, as it did with the variable set.
+
+## Amendment of 2026-11-30 (password change)
+
+A member changes the own password through `POST /api/v1/me/password` with `current_password` and `new_password` (`docs/specs/2026-11-03-password-change-design.md`, HA56 to HA62). The current password counts against the login throttle of the email. The new password has 12 to 256 characters and differs from the current one. The change stores the new hash only while the verified hash is stored, ends the other sessions and the pending logins of the member, and keeps the second factor and the access tokens. The host operator sets the password of a member with `equori user set-password --email <email>`, which ends every session and pending login of the member. Both paths log `password changed` with `member_id` and `via`. The instance sends no mail, so a forgotten password has no reset by mail.
