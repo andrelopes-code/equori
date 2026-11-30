@@ -94,7 +94,8 @@ ORDER BY
 
 -- name: LaterSaleExists :one
 -- P8 amendment A69, relaxed by A228 IO16: a non-voided sale or write-off (listed options W2: it
--- fixes the cost it removes) of one of the accounts dated after on_date, or on it when same_day.
+-- fixes the cost it removes) of one of the accounts dated after on_date, or on it when same_day,
+-- other than the trades of exclude (A274 TC7: the trades a note rebuilds).
 SELECT
     EXISTS (
         SELECT
@@ -115,7 +116,7 @@ SELECT
                     AND t.date = @on_date
                 )
             )
-            AND tr.transaction_id <> @exclude
+            AND tr.transaction_id <> ALL (@exclude::UUID[])
     );
 
 -- name: DeleteInvestmentIncome :exec

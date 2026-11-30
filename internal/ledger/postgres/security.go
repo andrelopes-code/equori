@@ -164,7 +164,7 @@ func (r *Repository) LaterSaleExists(
 	booksID int64,
 	accountIDs []uuid.UUID,
 	date time.Time,
-	exclude uuid.UUID,
+	exclude []uuid.UUID,
 	sameDay bool,
 ) (bool, error) {
 	return r.q.LaterSaleExists(

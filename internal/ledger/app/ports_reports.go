@@ -85,7 +85,7 @@ type reportStore interface {
 		booksID int64,
 		accountIDs []uuid.UUID,
 		date time.Time,
-		exclude uuid.UUID,
+		exclude []uuid.UUID,
 		sameDay bool,
 	) (bool, error)
 	TreeBalancesByInstrument(

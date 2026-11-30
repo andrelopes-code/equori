@@ -44,7 +44,7 @@ The broker publishes the note of a fixed-income ETF purchase (LFTB11, B5P211) a 
 |---|---|
 | TC5 | PUT `/trades/{id}/costs` (`setTradeCosts`, `x-book-role: write`) takes `TradeCostsInput`: `fees` (Money, required, zero or more) and `taxes` (Money, optional, zero or more). The group is every trade not voided with the `note_id` of trade `{id}`, or trade `{id}` alone when it has no note. |
 | TC6 | `fees` is split over the gross of every order of the group and `taxes` over the gross of its sales, by `domain.Apportion`, in the cash currency of the group (A228 IO18, IO19). Taxes above zero on a group without a sale is 422 `validation_failed`, field `taxes`. An amount in another currency is 422 `validation_failed` on its field. |
-| TC7 | Each trade of the group is corrected as its next version (A227), reason `costs of the brokerage note`. Side, quantity, unit price, date, settlement date, cash account, exchange rate, description and note are kept. A sale keeps the category of its current taxes posting; a sale without one takes the default taxes account. `costs_pending` becomes false. The whole group is one database transaction: all trades or none. |
+| TC7 | Each trade of the group is corrected as its next version (A227), reason `costs of the brokerage note`. Side, quantity, unit price, date, settlement date, cash account, exchange rate, description and note are kept. A sale keeps the category of its current taxes posting; a sale without one takes the default taxes account. `costs_pending` becomes false. The whole group is one database transaction: all trades or none. A sale of the group does not block the correction of a buy of the group, since it is rebuilt after it; a sale outside the group still does (TC8). |
 | TC8 | Response 200 `BrokerageNote` with the corrected transactions, buys first, then sales, each side in date of creation order. Trade `{id}` unknown, voided or not a trade: 404. A later sale of a holding of the group: 409 `later_sale_exists`, as a correction (A227 IC6). |
 
 ### 4.3 Screens
@@ -92,7 +92,7 @@ The broker publishes the note of a fixed-income ETF purchase (LFTB11, B5P211) a 
 | S2 | The item and the dialog show on a phone: the overview is in the phone scope; the item holds one line at 390 px, the dialog uses the Dialog family. |
 | S3 | `investment_operations` (topic of `/transactions/new`) changes in the same commit as the screens (TC15). |
 | S4 | Yes: TC12 to TC14. |
-| X1 | S788 to S793 below. |
+| X1 | S788 to S794 below. |
 | X2 | Does not apply: R1, R2 and C2 to C3 add no regional or cross-currency behavior; C3 keeps the stored rate, which existing foreign cash tests cover. |
 
 ## 6. Scenarios
@@ -107,6 +107,7 @@ The investment fixture of the `internal/ledger` tests (`newInvestFixture`: broke
 | S791 | TC5 | A trade recorded alone, `costs_pending` true, beside a second trade of the same day: PUT `/trades/{id}/costs` fees 0.25 changes that trade only. |
 | S792 | TC6 | The note of S790, PUT costs with taxes 1.00: 422, field `taxes`. |
 | S793 | TC8, B2 | PUT costs on a voided trade: 404. A reader: 403. |
+| S794 | TC7 | A note with a buy of 100 PETR4 at 10.00 and a sale of 40 PETR4 at 12.00, `costs_pending` true; PUT costs fees 0.88: 200, and every posting and the cost of each trade equal those of the same note recorded with fees 0.88. |
 
 ## 7. Out of scope
 

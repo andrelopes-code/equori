@@ -188,7 +188,7 @@ func (s *Service) insert(
 		t.BooksID,
 		valid.Date,
 		valid.Postings,
-		valid.ID,
+		[]uuid.UUID{valid.ID},
 		!onlyRemovesUnits(valid.Postings),
 	); err != nil {
 		return domain.Transaction{}, err

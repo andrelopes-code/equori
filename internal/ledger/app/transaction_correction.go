@@ -20,6 +20,21 @@ func (s *Service) correctIn(
 	next domain.Transaction,
 	reason string,
 ) (domain.Transaction, error) {
+	return s.correctBesides(ctx, r, booksID, id, expectedVersion, next, reason, []uuid.UUID{id})
+}
+
+// correctBesides is correctIn for a transaction rebuilt with the trades of rebuilt: a sale among
+// them does not block the change, since it is rebuilt after it (A274 TC7).
+func (s *Service) correctBesides(
+	ctx context.Context,
+	r Repository,
+	booksID int64,
+	id uuid.UUID,
+	expectedVersion int,
+	next domain.Transaction,
+	reason string,
+	rebuilt []uuid.UUID,
+) (domain.Transaction, error) {
 	prev, err := r.LockTransaction(ctx, booksID, id)
 	if err != nil {
 		return domain.Transaction{}, err
@@ -35,7 +50,15 @@ func (s *Service) correctIn(
 		return domain.Transaction{}, ErrInvestmentTransaction
 	}
 
-	if err := checkLaterSales(ctx, r, booksID, prev.Date, prev.Postings, id, true); err != nil {
+	if err := checkLaterSales(
+		ctx,
+		r,
+		booksID,
+		prev.Date,
+		prev.Postings,
+		rebuilt,
+		true,
+	); err != nil {
 		return domain.Transaction{}, err
 	}
 
@@ -53,7 +76,8 @@ func (s *Service) correctIn(
 		return domain.Transaction{}, err
 	}
 
-	if err := s.applyCorrection(ctx, r, prev, next, expectedVersion, accounts, reason); err != nil {
+	err = s.applyCorrection(ctx, r, prev, next, expectedVersion, accounts, reason, rebuilt)
+	if err != nil {
 		return domain.Transaction{}, err
 	}
 
@@ -68,6 +92,7 @@ func (s *Service) applyCorrection(
 	expectedVersion int,
 	accounts map[uuid.UUID]domain.Account,
 	reason string,
+	rebuilt []uuid.UUID,
 ) error {
 	var err error
 	if prev.HasInstallments() {
@@ -77,7 +102,7 @@ func (s *Service) applyCorrection(
 			err = r.ReplaceCategoryPostings(ctx, prev, corrected, reason)
 		}
 	} else {
-		_, err = s.correct(ctx, r, prev, next, expectedVersion, accounts, reason)
+		_, err = s.correct(ctx, r, prev, next, expectedVersion, accounts, reason, rebuilt)
 	}
 
 	return err
@@ -110,7 +135,8 @@ func (s *Service) publishCorrected(
 	})
 }
 
-// correct validates, bills and stores next as the version after prev.
+// correct validates, bills and stores next as the version after prev; a sale among rebuilt does
+// not block it.
 func (s *Service) correct(
 	ctx context.Context,
 	r Repository,
@@ -118,6 +144,7 @@ func (s *Service) correct(
 	expectedVersion int,
 	accounts map[uuid.UUID]domain.Account,
 	reason string,
+	rebuilt []uuid.UUID,
 ) (domain.Transaction, error) {
 	corrected, err := prev.Correct(next, expectedVersion, accounts)
 	if err != nil {
@@ -130,7 +157,7 @@ func (s *Service) correct(
 		prev.BooksID,
 		corrected.Date,
 		corrected.Postings,
-		prev.ID,
+		rebuilt,
 		true,
 	); err != nil {
 		return domain.Transaction{}, err
@@ -156,7 +183,9 @@ func (s *Service) voidIn(
 		return err
 	}
 
-	if err := checkLaterSales(ctx, r, booksID, prev.Date, prev.Postings, id, true); err != nil {
+	if err := checkLaterSales(
+		ctx, r, booksID, prev.Date, prev.Postings, []uuid.UUID{id}, true,
+	); err != nil {
 		return err
 	}
 

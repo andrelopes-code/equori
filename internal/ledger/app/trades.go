@@ -333,15 +333,15 @@ func (s *Service) tradeAccounts(
 }
 
 // checkLaterSales locks the security accounts of postings and rejects a change dated before a
-// non-voided sale of one of them other than exclude, or on its date when sameDay (P8 amendment
-// A69, A228 IO16).
+// non-voided sale of one of them other than the trades of exclude, or on its date when sameDay
+// (P8 amendment A69, A228 IO16).
 func checkLaterSales(
 	ctx context.Context,
 	r Repository,
 	booksID int64,
 	date time.Time,
 	postings []domain.Posting,
-	exclude uuid.UUID,
+	exclude []uuid.UUID,
 	sameDay bool,
 ) error {
 	ids := make([]uuid.UUID, 0, len(postings))

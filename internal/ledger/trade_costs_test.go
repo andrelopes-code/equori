@@ -1,6 +1,7 @@
 package ledger_test
 
 import (
+	"fmt"
 	"net/http"
 	"slices"
 	"testing"
@@ -364,6 +365,63 @@ func (f investFixture) costsPendingNote(t *testing.T) noteOut {
 	f.h.MustDo(http.MethodPost, notesPath, body, http.StatusCreated, &out)
 
 	return out
+}
+
+// A274 TC7 (S794): a note that buys and sells one security on its date gets, once its costs are set, the
+// trades it gets when recorded with those costs: the sale of the group is rebuilt after the buy.
+func TestSetCostsOfADayTrade(t *testing.T) {
+	t.Parallel()
+	pending := newInvestFixture(t)
+	orders := []map[string]any{
+		pending.noteOrder("buy", "PETR4", 100, "10.00"),
+		pending.noteOrder("sell", "PETR4", 40, "12.00"),
+	}
+
+	body := pending.noteBody("2026-11-10", 0, 0, orders...)
+	body["costs_pending"] = true
+
+	var recorded noteOut
+	pending.h.MustDo(http.MethodPost, notesPath, body, http.StatusCreated, &recorded)
+
+	var set noteOut
+	pending.h.MustDo(
+		http.MethodPut,
+		"/api/v1/trades/"+recorded.Transactions[0].ID+"/costs",
+		map[string]any{"fees": apitest.BRL(88)},
+		http.StatusOK,
+		&set,
+	)
+
+	direct := newInvestFixture(t)
+
+	var want noteOut
+	direct.h.MustDo(
+		http.MethodPost,
+		notesPath,
+		direct.noteBody("2026-11-10", 88, 0, orders...),
+		http.StatusCreated,
+		&want,
+	)
+
+	for i := range want.Transactions {
+		if got, w := tradeFigures(
+			set.Transactions[i],
+		), tradeFigures(
+			want.Transactions[i],
+		); got != w {
+			t.Fatalf("order %d = %s, want %s", i, got, w)
+		}
+	}
+}
+
+// tradeFigures lists the amounts and weights of the postings of tx and the cost of its trade.
+func tradeFigures(tx dayTradeTxFull) string {
+	figures := fmt.Sprint(tx.Trade.Cost, tx.Trade.DayTradeQuantity, tx.Trade.DayTradeCost)
+	for _, p := range tx.Postings {
+		figures += fmt.Sprint(" ", p.Amount, p.Weight)
+	}
+
+	return figures
 }
 
 // expectVersions checks that every trade of note is still at version want.

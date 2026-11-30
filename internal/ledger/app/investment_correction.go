@@ -29,7 +29,9 @@ func (s *Service) CorrectTrade(
 	var corrected domain.Transaction
 	err := s.repo.InTx(ctx, func(r Repository) error {
 		var err error
-		corrected, err = s.correctTradeIn(ctx, r, booksID, id, expectedVersion, o, reason)
+		corrected, err = s.correctTradeIn(
+			ctx, r, booksID, id, expectedVersion, o, reason, []uuid.UUID{id},
+		)
 
 		return err
 	})
@@ -38,7 +40,7 @@ func (s *Service) CorrectTrade(
 }
 
 // correctTradeIn stores the trade built from o as the next version of the trade id inside the
-// transaction of r.
+// transaction of r; a sale among rebuilt does not block it.
 func (s *Service) correctTradeIn(
 	ctx context.Context,
 	r Repository,
@@ -47,6 +49,7 @@ func (s *Service) correctTradeIn(
 	expectedVersion int,
 	o domain.TradeOrder,
 	reason string,
+	rebuilt []uuid.UUID,
 ) (domain.Transaction, error) {
 	prev, err := r.LockTransaction(ctx, booksID, id)
 	if err != nil {
@@ -74,7 +77,16 @@ func (s *Service) correctTradeIn(
 		return domain.Transaction{}, err
 	}
 
-	return s.correctIn(ctx, r, booksID, id, expectedVersion, keptBy(prev, next), reason)
+	return s.correctBesides(
+		ctx,
+		r,
+		booksID,
+		id,
+		expectedVersion,
+		keptBy(prev, next),
+		reason,
+		rebuilt,
+	)
 }
 
 // CorrectIncome stores the income built from o as the next version of the income id (A227).
@@ -164,10 +176,15 @@ func (s *Service) SetTradeCosts(
 			return err
 		}
 
+		rebuilt := make([]uuid.UUID, len(group))
+		for i, t := range group {
+			rebuilt[i] = t.ID
+		}
+
 		corrected = make([]domain.Transaction, len(group))
 		for i, prev := range group {
 			corrected[i], err = s.correctTradeIn(
-				ctx, r, booksID, prev.ID, prev.Version, orders[i], costsReason,
+				ctx, r, booksID, prev.ID, prev.Version, orders[i], costsReason, rebuilt,
 			)
 			if err != nil {
 				return err

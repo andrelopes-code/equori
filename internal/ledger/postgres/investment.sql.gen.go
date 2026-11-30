@@ -487,7 +487,7 @@ SELECT
                     AND t.date = $3
                 )
             )
-            AND tr.transaction_id <> $5
+            AND tr.transaction_id <> ALL ($5::UUID[])
     )
 `
 
@@ -496,11 +496,12 @@ type LaterSaleExistsParams struct {
 	AccountIds []uuid.UUID
 	OnDate     time.Time
 	SameDay    bool
-	Exclude    uuid.UUID
+	Exclude    []uuid.UUID
 }
 
 // P8 amendment A69, relaxed by A228 IO16: a non-voided sale or write-off (listed options W2: it
-// fixes the cost it removes) of one of the accounts dated after on_date, or on it when same_day.
+// fixes the cost it removes) of one of the accounts dated after on_date, or on it when same_day,
+// other than the trades of exclude (A274 TC7: the trades a note rebuilds).
 func (q *Queries) LaterSaleExists(ctx context.Context, arg LaterSaleExistsParams) (bool, error) {
 	row := q.db.QueryRow(ctx, laterSaleExists,
 		arg.BooksID,
