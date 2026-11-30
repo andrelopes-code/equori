@@ -16,7 +16,7 @@ The assistant also suggests changes your request implies, such as a category tha
 
 What the assistant does not do. Every other action a member takes on a screen has a tool. For each line below the assistant says so and names the screen; it does not look for a tool that comes close.
 
-- session: signing in and out, the second factor, passkeys and recovery codes, creating a book, switching to another book, leaving a book and accepting an invitation. They change who is signed in or which book the session reads. The account menu and Settings hold them.
+- session: signing in and out, changing the password, the second factor, passkeys and recovery codes, creating a book, switching to another book, leaving a book and accepting an invitation. They change who is signed in or which book the session reads. The account menu and Settings hold them.
 - secret: access tokens, the credentials of a bank integration and a new bank connection. A secret typed in a conversation would be stored with it. Settings and the Links screen hold them.
 - credential: inviting a person to the book and the password of the backup copy. Each answers or takes a token or a password. Settings holds them.
 - llm: the language model providers, their keys, the chain of models of each use, the daily limits and the list of conversations. The assistant does not change its own model, keys or limits. Settings holds them; a conversation is deleted in the panel.

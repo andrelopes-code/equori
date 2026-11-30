@@ -789,6 +789,16 @@ export function useConfirmTotp() {
   });
 }
 
+// POST /me/password: HA56 to HA59; the other sessions end.
+export function useChangePassword() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: async (body: components["schemas"]["ChangePasswordInput"]) => {
+      await unwrap(await api.POST("/me/password", { body }));
+    },
+  });
+}
+
 // POST /me/totp/disable
 export function useDisableTotp() {
   const api = useApi();

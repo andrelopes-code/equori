@@ -13,7 +13,8 @@ export const securityPtBR: Record<keyof typeof securityEn, string> = {
   "problem.second_factor_missing":
     "Ative o app autenticador ou adicione uma chave de acesso antes.",
   "settings.security.title": "Segurança",
-  "settings.summary.security": "Autenticador, chaves de acesso e códigos.",
+  "settings.summary.security":
+    "Senha, autenticador, chaves de acesso e códigos.",
   "security.on": "Ativado",
   "security.off": "Desativado",
   "security.done": "Concluir",
@@ -21,6 +22,24 @@ export const securityPtBR: Record<keyof typeof securityEn, string> = {
   "security.copied": "Copiado",
   "security.copyFailed": "Não copiou: selecione o texto",
   "security.confirm": "Confirmar",
+  "security.password.title": "Senha",
+  "security.password.description":
+    "Pedida em cada entrada, antes do segundo fator.",
+  "security.password.row": "Senha de entrada",
+  "security.password.change": "Trocar senha",
+  "security.password.dialogHint":
+    "Encerra as outras sessões; esta continua aberta.",
+  "security.password.current": "Senha atual",
+  "security.password.new": "Nova senha",
+  "security.password.newHelp": "De 12 a 256 caracteres.",
+  "security.password.repeat": "Repita a nova senha",
+  "security.password.tooShort": "Use ao menos 12 caracteres.",
+  "security.password.tooLong": "Use no máximo 256 caracteres.",
+  "security.password.same": "Escolha uma senha diferente da atual.",
+  "security.password.mismatch": "As duas senhas digitadas são diferentes.",
+  "security.password.save": "Trocar senha",
+  "security.password.changed": "Senha trocada",
+  "security.password.changedSessions": "As outras sessões foram encerradas.",
   "security.totp.title": "App autenticador",
   "security.totp.description":
     "Um código de seis dígitos de um app autenticador, pedido depois da senha.",

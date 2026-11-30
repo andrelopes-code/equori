@@ -10,7 +10,8 @@ export const securityEn = {
   "problem.second_factor_missing":
     "Turn on the authenticator app or add a passkey first.",
   "settings.security.title": "Security",
-  "settings.summary.security": "Authenticator, passkeys and recovery codes.",
+  "settings.summary.security":
+    "Password, authenticator, passkeys and recovery codes.",
   "security.on": "On",
   "security.off": "Off",
   "security.done": "Done",
@@ -18,6 +19,24 @@ export const securityEn = {
   "security.copied": "Copied",
   "security.copyFailed": "Not copied: select the text",
   "security.confirm": "Confirm",
+  "security.password.title": "Password",
+  "security.password.description":
+    "Asked at every sign-in, before the second factor.",
+  "security.password.row": "Sign-in password",
+  "security.password.change": "Change password",
+  "security.password.dialogHint":
+    "Ends the other sessions; this one stays open.",
+  "security.password.current": "Current password",
+  "security.password.new": "New password",
+  "security.password.newHelp": "12 to 256 characters.",
+  "security.password.repeat": "Repeat the new password",
+  "security.password.tooShort": "Use at least 12 characters.",
+  "security.password.tooLong": "Use at most 256 characters.",
+  "security.password.same": "Choose a password different from the current one.",
+  "security.password.mismatch": "The two entries differ.",
+  "security.password.save": "Change password",
+  "security.password.changed": "Password changed",
+  "security.password.changedSessions": "The other sessions ended.",
   "security.totp.title": "Authenticator app",
   "security.totp.description":
     "A six-digit code of an authenticator app, asked after the password.",

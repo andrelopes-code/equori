@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useApi } from "@/api/api-context";
 import { secondFactorQuery } from "@/features/setup/api";
 import { RecoveryCodesDialog } from "@/features/setup/security/recovery-codes-dialog";
+import { SecurityPasswordGroup } from "@/features/setup/security/security-password-group";
 import { SecurityPasskeysGroup } from "@/features/setup/security/security-passkeys-group";
 import { SecurityRecoveryGroup } from "@/features/setup/security/security-recovery-group";
 import { SecurityTotpGroup } from "@/features/setup/security/security-totp-group";
@@ -29,6 +30,7 @@ export function SettingsSecurity() {
       title={t("settings.security.title")}
       description={t("settings.summary.security")}
     >
+      <SecurityPasswordGroup />
       {isPending && <SkeletonText lines={3} />}
       {factor !== undefined && (
         <>
