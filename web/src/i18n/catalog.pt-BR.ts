@@ -2648,6 +2648,7 @@ export const catalogPtBR: Catalog = {
   "assistant.action.settle_statement.defer_postings":
     "Passar compras para a próxima fatura",
   "assistant.action.record_investment.correct": "Correção de investimento",
+  "assistant.action.record_investment.costs": "Custos da nota de corretagem",
   "assistant.action.set_appearance": "Alterar aparência",
   "assistant.action.settle_statement": "Acertar fatura",
   "assistant.action.transfer_custody": "Transferência de custódia",

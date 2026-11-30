@@ -2620,6 +2620,7 @@ export const catalogEn = {
   "assistant.action.settle_statement.defer_postings":
     "Move purchases to next statement",
   "assistant.action.record_investment.correct": "Investment correction",
+  "assistant.action.record_investment.costs": "Brokerage note costs",
   "assistant.action.set_appearance": "Change appearance",
   "assistant.action.settle_statement": "Settle statement",
   "assistant.action.transfer_custody": "Custody transfer",

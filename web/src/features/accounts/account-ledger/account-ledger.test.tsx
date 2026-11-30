@@ -85,7 +85,9 @@ describe("Account movements", () => {
     const queries: URLSearchParams[] = [];
     await renderApp(`/accounts/${checkingID}`, { fetch: api(queries) });
     await ledger();
-    const query = queries.find((q) => q.get("account_id") === checkingID);
+    const query = queries.find(
+      (q) => q.get("account_id") === checkingID && !q.has("unsettled_on"),
+    );
     expect(query?.get("from")).toBe("2026-07-20");
     expect(query?.get("to")).toBe("2026-10-17");
   });
