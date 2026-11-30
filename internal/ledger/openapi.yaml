@@ -3913,6 +3913,9 @@ schemas:
       description:
         type: string
         maxLength: 500
+      costs_pending:
+        type: boolean
+        description: The fees and taxes of the brokerage note are not known yet; Overview lists the trade until they are set (A274 TC2).
   BrokerageNoteOrder:
     type: object
     additionalProperties: false
@@ -3963,6 +3966,9 @@ schemas:
       description:
         type: string
         maxLength: 500
+      costs_pending:
+        type: boolean
+        description: The fees and taxes of the brokerage note are not known yet; Overview lists the trade until they are set (A274 TC2).
       orders:
         type: array
         minItems: 1
@@ -4142,8 +4148,16 @@ schemas:
         settlement_date,
         day_trade_quantity,
         day_trade_cost,
+        costs_pending,
       ]
     properties:
+      costs_pending:
+        type: boolean
+        description: The fees and taxes of the trade wait for its brokerage note (A274 TC1).
+      note_id:
+        type: string
+        format: uuid
+        description: The brokerage note of the trade; absent for a trade recorded alone (A273 NM1).
       day_trade_quantity:
         description: Units of a sale that close purchases of its date at the same brokerage (A228 IO12); zero on a purchase.
         allOf:

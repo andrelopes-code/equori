@@ -35,6 +35,8 @@ type BrokerageNote struct {
 	ExchangeRate                                *money.Rate // one rate for every order (FC9)
 	Description                                 string
 	Orders                                      []NoteOrder
+	// CostsPending marks every trade of the note as waiting for its costs (A274 TC2).
+	CostsPending bool
 }
 
 // RecordBrokerageNote records the orders of n as trades in one database transaction, buys first
@@ -159,6 +161,7 @@ func noteTrades(
 			Taxes:           &taxes[i],
 			ExchangeRate:    rate,
 			Description:     n.Description,
+			CostsPending:    n.CostsPending,
 		}
 	}
 

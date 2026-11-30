@@ -46,6 +46,7 @@ func (s *Server) noteFromInput(
 		Date:            dateOf(b.Date),
 		SettlementDate:  optDate(b.SettlementDate),
 		Description:     optString(b.Description),
+		CostsPending:    b.CostsPending != nil && *b.CostsPending,
 		Orders:          make([]app.NoteOrder, len(b.Orders)),
 	}
 

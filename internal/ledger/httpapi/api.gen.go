@@ -1510,8 +1510,11 @@ type BrokerageNoteInput struct {
 
 	// CashAccountId As in TradeInput; absent takes the single paying account of the brokerage.
 	CashAccountId *openapi_types.UUID `json:"cash_account_id,omitempty"`
-	Date          openapi_types.Date  `json:"date"`
-	Description   *string             `json:"description,omitempty"`
+
+	// CostsPending The fees and taxes of the brokerage note are not known yet; Overview lists the trade until they are set (A274 TC2).
+	CostsPending *bool              `json:"costs_pending,omitempty"`
+	Date         openapi_types.Date `json:"date"`
+	Description  *string            `json:"description,omitempty"`
 
 	// ExchangeRate Units of the base currency for one unit of the cash currency, when the cash is in the instrument's quote currency; absent takes the stored rate of the date (foreign cash FC2).
 	ExchangeRate *Rate `json:"exchange_rate,omitempty"`
@@ -2590,6 +2593,9 @@ type Trade struct {
 	// Cost Cost basis removed by a sale at average cost.
 	Cost *Money `json:"cost,omitempty"`
 
+	// CostsPending The fees and taxes of the trade wait for its brokerage note (A274 TC1).
+	CostsPending bool `json:"costs_pending"`
+
 	// DayTradeCost Cost of those units, in the base currency (A228 IO12); zero on a purchase.
 	DayTradeCost Money `json:"day_trade_cost"`
 
@@ -2600,7 +2606,10 @@ type Trade struct {
 	ExchangeRate *Rate `json:"exchange_rate,omitempty"`
 	Fees         Money `json:"fees"`
 	Gross        Money `json:"gross"`
-	Quantity     Money `json:"quantity"`
+
+	// NoteId The brokerage note of the trade; absent for a trade recorded alone (A273 NM1).
+	NoteId   *openapi_types.UUID `json:"note_id,omitempty"`
+	Quantity Money               `json:"quantity"`
 
 	// SettlementDate The day the cash settles; the transaction date when it settles that day (A228 IO9).
 	SettlementDate openapi_types.Date `json:"settlement_date"`
@@ -2632,8 +2641,11 @@ type TradeInput struct {
 
 	// CashAccountId A cash account of the brokerage or an open asset account of its institution, in the base currency. Absent when brokerage_id and instrument name the target.
 	CashAccountId *openapi_types.UUID `json:"cash_account_id,omitempty"`
-	Date          openapi_types.Date  `json:"date"`
-	Description   *string             `json:"description,omitempty"`
+
+	// CostsPending The fees and taxes of the brokerage note are not known yet; Overview lists the trade until they are set (A274 TC2).
+	CostsPending *bool              `json:"costs_pending,omitempty"`
+	Date         openapi_types.Date `json:"date"`
+	Description  *string            `json:"description,omitempty"`
 
 	// ExchangeRate Units of the base currency for one unit of the cash currency, when the cash is in the instrument's quote currency; absent takes the stored rate of the date (foreign cash FC2).
 	ExchangeRate *Rate  `json:"exchange_rate,omitempty"`

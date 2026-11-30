@@ -416,6 +416,45 @@ func TestDBRejectsDayTradeOutsideSale(t *testing.T) {
 	}
 }
 
+// A274 TC1: the database accepts the mark on a buy or a sell only.
+func TestCostsPendingOnlyOnBuyOrSell(t *testing.T) {
+	t.Parallel()
+	f := newSchemaFixture(t)
+	cash, other := f.checking, f.food
+
+	id, err := f.recordTx(
+		t,
+		f.booksID,
+		"2026-10-20",
+		postingRow{cash, 100},
+		postingRow{other, -100},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = f.pool.Exec(
+		t.Context(),
+		`INSERT INTO ledger_trade (transaction_id, books_id, account_id, cash_account_id, side, quantity, unit_price, gross, fees, taxes, currency)
+		VALUES ($1, $2, $3, $4, 'opening', 1, 1, 100, 0, 0, 'BRL')`,
+		id,
+		f.booksID,
+		other,
+		other,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = f.pool.Exec(
+		t.Context(),
+		`UPDATE ledger_trade SET costs_pending = true WHERE transaction_id = $1`,
+		id,
+	)
+
+	requireViolation(t, err, checkViolation, "ledger_trade_costs_pending_side")
+}
+
 // Spec §5.7: an identifier has a scheme, is set with it, and names one institution of a book.
 func TestInstitutionIdentifierChecks(t *testing.T) {
 	t.Parallel()

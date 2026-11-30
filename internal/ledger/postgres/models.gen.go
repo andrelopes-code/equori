@@ -214,6 +214,7 @@ type LedgerTrade struct {
 	DayTradeCost     int64
 	ExchangeRate     pgtype.Numeric
 	NoteID           uuid.NullUUID
+	CostsPending     bool
 }
 
 type LedgerTransaction struct {

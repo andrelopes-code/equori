@@ -7313,6 +7313,8 @@ export interface components {
              */
             taxes_category_id?: string;
             description?: string;
+            /** @description The fees and taxes of the brokerage note are not known yet; Overview lists the trade until they are set (A274 TC2). */
+            costs_pending?: boolean;
         };
         BrokerageNoteOrder: {
             side: components["schemas"]["TradeSide"];
@@ -7341,6 +7343,8 @@ export interface components {
             /** Format: uuid */
             taxes_category_id?: string;
             description?: string;
+            /** @description The fees and taxes of the brokerage note are not known yet; Overview lists the trade until they are set (A274 TC2). */
+            costs_pending?: boolean;
             orders: components["schemas"]["BrokerageNoteOrder"][];
         };
         BrokerageNote: {
@@ -7448,6 +7452,13 @@ export interface components {
             value: components["schemas"]["Money"];
         };
         Trade: {
+            /** @description The fees and taxes of the trade wait for its brokerage note (A274 TC1). */
+            costs_pending: boolean;
+            /**
+             * Format: uuid
+             * @description The brokerage note of the trade; absent for a trade recorded alone (A273 NM1).
+             */
+            note_id?: string;
             /** @description Units of a sale that close purchases of its date at the same brokerage (A228 IO12); zero on a purchase. */
             day_trade_quantity: components["schemas"]["Money"];
             /** @description Cost of those units, in the base currency (A228 IO12); zero on a purchase. */

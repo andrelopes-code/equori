@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/google/uuid"
+
 	"github.com/andrelopes-code/equori/internal/ledger/domain"
 	"github.com/andrelopes-code/equori/internal/platform/money"
 )
@@ -186,6 +188,8 @@ func setInvestment(out *Transaction, t domain.Transaction) {
 			Fees:          toMoneyAPI(tr.Fees),
 			Taxes:         toMoneyAPI(tr.Taxes),
 			ExchangeRate:  rateAPI(tr.ExchangeRate),
+			CostsPending:  tr.CostsPending,
+			NoteId:        optNoteID(tr.NoteID),
 
 			DayTradeQuantity: toMoneyAPI(tr.DayTradeQuantity),
 			DayTradeCost:     toMoneyAPI(tr.DayTradeCost),
@@ -197,6 +201,14 @@ func setInvestment(out *Transaction, t domain.Transaction) {
 			out.Trade.Cost = &cost
 		}
 	}
+}
+
+func optNoteID(id uuid.UUID) *uuid.UUID {
+	if id == uuid.Nil {
+		return nil
+	}
+
+	return &id
 }
 
 func rateAPI(r *money.Rate) *Rate {

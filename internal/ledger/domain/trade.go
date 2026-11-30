@@ -40,6 +40,9 @@ type TradeOrder struct {
 	Description  string
 	// NoteID is the brokerage note of the order, uuid.Nil for a trade recorded alone (A273 NM1).
 	NoteID uuid.UUID
+	// CostsPending marks a buy or a sell recorded before the costs of its brokerage note are known
+	// (A274 TC1).
+	CostsPending bool
 }
 
 // Trade is the D1 detail stored with a trade transaction (P8 amendment A68). Cost is
@@ -59,6 +62,9 @@ type Trade struct {
 	DayTradeQuantity, DayTradeCost money.Money
 	// NoteID is the brokerage note of the trade, uuid.Nil for a trade recorded alone (A273 NM1).
 	NoteID uuid.UUID
+	// CostsPending is true while the fees and taxes of the trade wait for its brokerage note
+	// (A274 TC1).
+	CostsPending bool
 }
 
 // Holding is the security account on the trade date: quantity is the sum of its
@@ -92,14 +98,7 @@ func BuildTrade(
 		return nil, Trade{}, err
 	}
 
-	fees, taxes := zero, zero
-	if o.Fees != nil {
-		fees = *o.Fees
-	}
-
-	if o.Taxes != nil {
-		taxes = *o.Taxes
-	}
+	fees, taxes := orderCosts(o, zero)
 
 	if err := checkTradeOrder(o, cash, fees, taxes); err != nil {
 		return nil, Trade{}, err
@@ -123,6 +122,7 @@ func BuildTrade(
 		Gross:         gross,
 		Fees:          fees,
 		Taxes:         taxes,
+		CostsPending:  o.CostsPending,
 	}
 
 	if o.ExchangeRate != nil {
@@ -139,6 +139,20 @@ func BuildTrade(
 	return sellTrade(o, h, day, accts, trade)
 }
 
+// orderCosts returns the fees and taxes of o, zero for a cost the order leaves out.
+func orderCosts(o TradeOrder, zero money.Money) (fees, taxes money.Money) {
+	fees, taxes = zero, zero
+	if o.Fees != nil {
+		fees = *o.Fees
+	}
+
+	if o.Taxes != nil {
+		taxes = *o.Taxes
+	}
+
+	return fees, taxes
+}
+
 func checkTradeOrder(o TradeOrder, cash money.Currency, fees, taxes money.Money) error {
 	switch {
 	case o.Side != SideBuy && o.Side != SideSell && o.Side != SideWriteOff &&
@@ -150,6 +164,8 @@ func checkTradeOrder(o TradeOrder, cash money.Currency, fees, taxes money.Money)
 		return invalid("exchange_rate", "is not taken by a write-off")
 	case o.Side == SideWriteOff && (!fees.IsZero() || !taxes.IsZero()):
 		return invalid("fees", "a write-off has no fees and no taxes")
+	case o.CostsPending && o.Side != SideBuy && o.Side != SideSell:
+		return invalid("costs_pending", "applies to a buy or a sell")
 	case o.Quantity.IsZero() || o.Quantity.IsNegative():
 		return invalid("quantity", "must be positive")
 	case fees.Currency() != cash || fees.IsNegative():

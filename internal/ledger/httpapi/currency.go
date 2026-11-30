@@ -169,6 +169,7 @@ func (s *Server) tradeOrderFromInput(
 		Quantity:        quantity,
 		UnitPrice:       price,
 		Description:     optString(b.Description),
+		CostsPending:    b.CostsPending != nil && *b.CostsPending,
 	}
 	if err := setTradeCharges(&o, b); err != nil {
 		return domain.TradeOrder{}, err
