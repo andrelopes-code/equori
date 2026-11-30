@@ -25,6 +25,7 @@ import { owedStatements } from "@/features/overview/model/open-statements";
 import { projectionQuery, schedulesQuery } from "@/features/planning";
 import { settingsQuery } from "@/features/setup";
 import { periodTransactionsQuery } from "@/features/transactions";
+import { shiftDate } from "@/i18n/format";
 import { useT } from "@/i18n/i18n-provider";
 import { useToday } from "@/i18n/today";
 
@@ -70,6 +71,8 @@ export function useOverview(month: string): {
   const start = `${month}-01`;
   const end = monthEnd(month);
   const realizedTo = current ? todayISO : end;
+  // The projection takes an end after today (P7 A56); the points after end are filtered below.
+  const projectTo = end > todayISO ? end : shiftDate(todayISO, 1);
 
   const series = useQueries({
     queries: scope.map((account) =>
@@ -78,7 +81,7 @@ export function useOverview(month: string): {
   });
   const projections = useQueries({
     queries: current
-      ? scope.map((account) => projectionQuery(api, account.id, end))
+      ? scope.map((account) => projectionQuery(api, account.id, projectTo))
       : [],
   });
   const cards = current

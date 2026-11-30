@@ -992,6 +992,32 @@ describe("overview page", () => {
       );
     });
 
+    it("forecasts the month on its last day, when the projection takes no end of today", async () => {
+      const today = "2026-10-31";
+      await renderApp("/", {
+        today,
+        fetch: api({
+          [`GET /api/v1/accounts/${checkingID}/projection`]: (req) => {
+            const to = new URL(req.url).searchParams.get("to") ?? "";
+            if (to <= today) {
+              return problem(422, "validation_failed");
+            }
+
+            return json(200, { opening: money(524055), points: [] });
+          },
+        }),
+      });
+
+      const balance = await screen.findByRole("article", {
+        name: "Month-end balance",
+      });
+
+      // The closed statement of 1,800.00, overdue since 25 October, leaves the forecast today.
+      await waitFor(() => {
+        expect(balance).toHaveTextContent("3,440.55");
+      });
+    });
+
     it("draws the balance of the month as a chart", async () => {
       await renderApp("/", { fetch: api(projection) });
       expect(await screen.findByText("Balance of the month")).toBeVisible();
