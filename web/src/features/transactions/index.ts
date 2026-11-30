@@ -1,6 +1,7 @@
 export {
   transactionKeys,
   tagsQuery,
+  pendingCostsQuery,
   periodTransactionsQuery,
   transactionMutated,
   uncategorizedCountQuery,
@@ -24,3 +25,6 @@ export type { QueuedCapture } from "@/features/transactions/capture-model/captur
 export { useCaptureQueueNotice } from "@/features/transactions/offline-queue/use-capture-queue-notice";
 export { BulkVoidDialog } from "@/features/transactions/selection/bulk-void-dialog";
 export { useBrokerages } from "@/features/transactions/brokerage-account/use-brokerages";
+export { NoteCostsDialog } from "@/features/transactions/note-costs/note-costs-dialog";
+export { noteCostsGroups } from "@/features/transactions/note-costs/note-costs-groups";
+export type { NoteCostsGroup } from "@/features/transactions/note-costs/note-costs-groups";

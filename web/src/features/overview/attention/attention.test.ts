@@ -295,4 +295,37 @@ describe("attentionCount", () => {
       ]);
     });
   });
+
+  // TC10
+  it("places the notes with costs to confirm after the review and before the differences", () => {
+    const group = { id: "n1", date: "2026-10-10" } as never;
+    const items = attentionItems({
+      ...empty,
+      uncategorized: 2,
+      differences: [{ account: account("a"), difference: money(500) }],
+      tradeCosts: [group],
+    });
+
+    expect(items.map((item) => item.kind)).toEqual([
+      "review",
+      "trade_costs",
+      "difference",
+    ]);
+    expect(items[1]).toEqual({ kind: "trade_costs", weight: "normal", group });
+  });
+
+  it("lists the groups of costs to confirm oldest first", () => {
+    const items = attentionItems({
+      ...empty,
+      tradeCosts: [
+        { id: "b", date: "2026-10-11" } as never,
+        { id: "a", date: "2026-10-12" } as never,
+        { id: "c", date: "2026-10-09" } as never,
+      ],
+    });
+
+    expect(
+      items.map((item) => (item.kind === "trade_costs" ? item.group.id : "")),
+    ).toEqual(["c", "b", "a"]);
+  });
 });

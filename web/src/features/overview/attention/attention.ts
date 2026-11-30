@@ -1,6 +1,7 @@
 import type { components } from "@/api/schema.gen";
 import { budgetState } from "@/features/planning";
 import type { Figures } from "@/features/planning";
+import type { NoteCostsGroup } from "@/features/transactions";
 
 type Account = components["schemas"]["Account"];
 type Statement = components["schemas"]["StatementSummary"];
@@ -72,6 +73,11 @@ export type AttentionItem =
       event: FixedIncomeEvent;
     }
   | {
+      kind: "trade_costs";
+      weight: "normal";
+      group: NoteCostsGroup;
+    }
+  | {
       kind: "fixed_income_week";
       weight: "low";
       count: number;
@@ -93,6 +99,8 @@ interface AttentionInput {
   statements: readonly { account: Account; unpaid: readonly Statement[] }[];
   budgets: readonly { id: string; name: string; progress: Figures }[];
   fixedIncome?: readonly FixedIncomeEvent[];
+  // The notes whose costs are not known yet (TC10).
+  tradeCosts?: readonly NoteCostsGroup[];
 }
 
 export type StatementItem = Extract<AttentionItem, { kind: "statement" }>;
@@ -103,6 +111,7 @@ export type FixedIncomeDueItem = Extract<
   AttentionItem,
   { kind: "fixed_income_due" }
 >;
+export type TradeCostsItem = Extract<AttentionItem, { kind: "trade_costs" }>;
 export type FixedIncomeWeekItem = Extract<
   AttentionItem,
   { kind: "fixed_income_week" }
@@ -120,6 +129,7 @@ export function attentionItems(input: AttentionInput): AttentionItem[] {
     ...budgets.filter((b) => b.weight === "normal"),
     ...due.filter((d) => d.weight === "normal"),
     ...reviewItems(input),
+    ...tradeCostsItems(input.tradeCosts ?? []),
     ...differenceItems(input),
     ...budgets.filter((b) => b.weight === "low"),
     ...fixedIncomeWeekItems(input),
@@ -216,6 +226,16 @@ function fixedIncomeWeekItems(input: AttentionInput): AttentionItem[] {
       },
     };
   });
+}
+
+function tradeCostsItems(groups: readonly NoteCostsGroup[]): AttentionItem[] {
+  return [...groups]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+    .map((group) => ({
+      kind: "trade_costs" as const,
+      weight: "normal" as const,
+      group,
+    }));
 }
 
 function budgetItems(budgets: AttentionInput["budgets"]): BudgetItem[] {

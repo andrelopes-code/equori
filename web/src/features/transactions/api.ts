@@ -496,6 +496,46 @@ export function useRecordTrade() {
   });
 }
 
+// The trades whose costs wait for their brokerage note (A274 TC4), as the transactions that hold them.
+export function pendingCostsQuery(api: Client<paths>) {
+  return queryOptions({
+    queryKey: [...transactionKeys.all, "costs-pending"] as const,
+    queryFn: async () =>
+      (
+        await unwrap(
+          await api.GET("/transactions", {
+            params: { query: { costs_pending: true, limit: countLimit } },
+          }),
+        )
+      ).items,
+  });
+}
+
+// Sets the fees and taxes of the brokerage note of a trade, split among its trades (A274 TC5).
+export function useSetTradeCosts() {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      body,
+    }: {
+      id: string;
+      body: components["schemas"]["TradeCostsInput"];
+    }) =>
+      unwrap(
+        await api.PUT("/trades/{id}/costs", { params: { path: { id } }, body }),
+      ),
+    onSuccess: (result) =>
+      transactionMutated(
+        queryClient,
+        result.transactions.flatMap((tx) =>
+          tx.postings.map((p) => p.account_id),
+        ),
+      ),
+  });
+}
+
 export function useRecordFixedIncomeApplication() {
   const api = useApi();
   const queryClient = useQueryClient();

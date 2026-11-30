@@ -10,6 +10,7 @@ import { QuietBudgetRow } from "@/features/overview/attention/quiet-budget-row";
 import { ReviewRow } from "@/features/overview/attention/review-row";
 import { StatementHero } from "@/features/overview/attention/statement-hero";
 import { StatementRow } from "@/features/overview/attention/statement-row";
+import { TradeCostsRow } from "@/features/overview/attention/trade-costs-row";
 
 // The items in the order they come ranked: the weight of each sets the element that draws it.
 export function AttentionList({
@@ -50,6 +51,8 @@ export function AttentionList({
                 item={item}
               />
             );
+          case "trade_costs":
+            return <TradeCostsRow key={item.group.id} item={item} />;
           case "fixed_income_week":
             return <FixedIncomeWeekRow key={item.kind} item={item} />;
         }

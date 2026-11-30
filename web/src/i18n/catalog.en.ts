@@ -1126,6 +1126,13 @@ export const catalogEn = {
   "note.taxes": "Withheld income tax",
   "note.orderFigures": "{gross} · {share}",
   "note.feeShare": "Cost share {amount}",
+  "noteCosts.title": "Note costs",
+  "noteCosts.orders": "Orders of the note",
+  "noteCosts.fees": "Note fees",
+  "noteCosts.taxes": "Withheld tax",
+  "noteCosts.buy": "Buy · {quantity}",
+  "noteCosts.sell": "Sell · {quantity}",
+  "noteCosts.save": "Save",
   "note.created": "Brokerage note recorded",
   "entry.kind.corporate_action": "Corporate action",
   "entry.kindHint.corporate_action":
@@ -3303,6 +3310,8 @@ export const catalogEn = {
   "overview.attention.fixedIncomeDue.unit_tax": "Unit tax of {instrument} due",
   "overview.attention.fixedIncomeWeek":
     "{count} fixed income payments this week · {amount}",
+  "overview.attention.tradeCosts": "Costs to confirm · {codes}",
+  "overview.attention.enterCosts": "Enter",
   "overview.attention.record": "Record",
   "overview.attention.difference": "Open reconciliation difference",
   "start.title": "Set up your accounts",

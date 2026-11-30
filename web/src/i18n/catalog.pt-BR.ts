@@ -1133,6 +1133,13 @@ export const catalogPtBR: Catalog = {
   "note.taxes": "IR retido na fonte",
   "note.orderFigures": "{gross} · {share}",
   "note.feeShare": "Parte dos custos {amount}",
+  "noteCosts.title": "Custos da nota",
+  "noteCosts.orders": "Ordens da nota",
+  "noteCosts.fees": "Taxas da nota",
+  "noteCosts.taxes": "IR retido",
+  "noteCosts.buy": "Compra · {quantity}",
+  "noteCosts.sell": "Venda · {quantity}",
+  "noteCosts.save": "Salvar",
   "note.created": "Nota de corretagem registrada",
   "entry.kind.corporate_action": "Evento corporativo",
   "entry.kindHint.corporate_action":
@@ -3337,6 +3344,8 @@ export const catalogPtBR: Catalog = {
     "Come-cotas de {instrument} a registrar",
   "overview.attention.fixedIncomeWeek":
     "{count} pagamentos de renda fixa nesta semana · {amount}",
+  "overview.attention.tradeCosts": "Taxas a confirmar · {codes}",
+  "overview.attention.enterCosts": "Informar",
   "overview.attention.record": "Registrar",
   "overview.attention.difference": "Diferença aberta na conferência de saldo",
   "start.title": "Prepare suas contas",

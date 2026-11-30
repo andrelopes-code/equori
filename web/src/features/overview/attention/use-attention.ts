@@ -24,6 +24,7 @@ import {
   inForce,
 } from "@/features/planning";
 import { fixedIncomeEventsQuery } from "@/features/portfolio";
+import { noteCostsGroups, pendingCostsQuery } from "@/features/transactions";
 import { useAppLocale } from "@/i18n/i18n-provider";
 import { useToday } from "@/i18n/today";
 
@@ -60,6 +61,7 @@ export function useAttention(): Attention {
       shiftDay(today, fixedIncomeWeekDays),
     ),
   );
+  const tradeCosts = useQuery(pendingCostsQuery(api));
   const all = accounts.data ?? [];
   // An account with sub-accounts holds no records: the API refuses its unconfirmed list.
   const parents = new Set(all.map((account) => account.parent_id));
@@ -93,6 +95,7 @@ export function useAttention(): Attention {
     connections,
     budgets,
     fixedIncome,
+    tradeCosts,
     ...unconfirmed,
     ...reconciliations,
     ...statements,
@@ -126,6 +129,7 @@ export function useAttention(): Attention {
               };
             }),
             fixedIncome: fixedIncome.data?.items ?? [],
+            tradeCosts: noteCostsGroups(tradeCosts.data ?? [], all),
             connections: connections.data?.items ?? [],
             differences: open.map((account, i) => ({
               account,
