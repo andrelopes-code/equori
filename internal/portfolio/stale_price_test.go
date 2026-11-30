@@ -41,6 +41,7 @@ func TestReturnListsOldPrices(t *testing.T) {
 	series := f.staleOf(t, returnPath+"&step=day", "2026-02-27")
 
 	wantReport := []stalePriceOut{{"MXRF11", "2026-02-10", "2026-01-06"}}
+
 	wantSeries := []stalePriceOut{{"MXRF11", "2026-02-26", "2026-01-06"}}
 	if !slices.Equal(report, wantReport) || !slices.Equal(series, wantSeries) {
 		t.Fatalf(

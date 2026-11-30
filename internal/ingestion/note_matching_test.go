@@ -54,6 +54,7 @@ func TestS780TwoNotesSameDay(t *testing.T) {
 
 	t.Run("equal totals", func(t *testing.T) {
 		t.Parallel()
+
 		f := newNoteFixture(t)
 		for range 2 {
 			f.note("2026-10-20", 0, f.order("buy", "PETR4", 5, "100.00"),
@@ -294,6 +295,7 @@ func (f noteFixture) review(externalID string) noteRecord {
 	f.h.T().Helper()
 
 	var r noteRecord
+
 	var reason *string
 	if err := f.h.Pool.QueryRow(f.h.T().Context(), `SELECT id::text, state, review_reason,
 		coalesce(candidates::text[], '{}') FROM ingestion_external_record WHERE external_id = $1`,

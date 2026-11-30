@@ -39,6 +39,7 @@ func TestGoalTrailingReturnApproximate(t *testing.T) {
 		"quantity":   map[string]any{"amount": 100, "currency": "MXRF11"},
 		"unit_price": "10.00",
 	}, http.StatusCreated, nil)
+
 	price := func(date string) {
 		f.h.MustDo(http.MethodPost, "/api/v1/prices", map[string]any{
 			"instrument": "MXRF11", "quote_instrument": "BRL", "date": date, "value": "10.00",

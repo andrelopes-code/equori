@@ -53,6 +53,7 @@ func TestSaleAbroadStaysOutOfTheMonthlyTax(t *testing.T) {
 // 2025-09-01, paid in reais from the cash of the fixture.
 func (f fixture) tradeAbroad(t *testing.T) {
 	t.Helper()
+
 	voo := security("VOO", "etf")
 	voo["quote_currency"], voo["exchange"] = "USD", "ARCX"
 	f.h.MustDo(http.MethodPost, "/api/v1/instruments", voo, http.StatusCreated, nil)
