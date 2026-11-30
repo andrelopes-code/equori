@@ -124,12 +124,17 @@ func sessionIndex(in feed.Instrument) (string, money.Currency) {
 	return "", ""
 }
 
-// SettlementCycle returns the business days after the trade date on which a trade of exchange
-// mic made on date settles, and the calendar that counts them (A228 IO7); ok is false for an
-// exchange without a cycle.
-func SettlementCycle(mic string, date time.Time) (int, string, bool) {
+// SettlementCycle returns the business days after the trade date on which a trade of an instrument
+// of subtype on exchange mic made on date settles, and the calendar that counts them (A228 IO7);
+// ok is false for an exchange without a cycle. The B3 settles a fixed-income ETF in one business
+// day (A275 PS1, B3 "ETF de Renda Fixa").
+func SettlementCycle(mic, subtype string, date time.Time) (int, string, bool) {
 	if mic != "BVMF" {
 		return 0, "", false
+	}
+
+	if subtype == "fixed_income_etf" {
+		return 1, CalendarBRBanking, true
 	}
 
 	if date.Before(bvmfT2) {

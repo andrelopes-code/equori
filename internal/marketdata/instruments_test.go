@@ -856,14 +856,14 @@ func TestSettlementDate(t *testing.T) {
 	md := marketdata.New(pgtest.New(t))
 
 	ctx := t.Context()
-	for code, exchange := range map[string]string{"PETR4": "BVMF", "AAPL": "XNAS"} {
-		if _, err := md.DefineInstrument(ctx, marketdata.Instrument{
-			Code:          money.Currency(code),
-			Type:          "stock",
-			Name:          code,
-			QuoteCurrency: "BRL",
-			Exchange:      exchange,
-		}); err != nil {
+	for _, in := range []marketdata.Instrument{
+		{Code: "PETR4", Type: "stock", Exchange: "BVMF"},
+		{Code: "AAPL", Type: "stock", Exchange: "XNAS"},
+		{Code: "LFTB11", Type: "etf", Subtype: "fixed_income_etf", Exchange: "BVMF"},
+	} {
+		in.Name = string(in.Code)
+		in.QuoteCurrency = "BRL"
+		if _, err := md.DefineInstrument(ctx, in); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -872,6 +872,8 @@ func TestSettlementDate(t *testing.T) {
 		{"B3 holiday inside the cycle", "PETR4", "2026-11-19", "2026-11-24"},
 		{"B3 over a weekend", "PETR4", "2026-11-13", "2026-11-17"},
 		{"exchange without a cycle", "AAPL", "2026-11-19", "2026-11-19"},
+		{"B3 fixed-income ETF", "LFTB11", "2026-11-30", "2026-12-01"},
+		{"B3 fixed-income ETF over a weekend", "LFTB11", "2026-11-27", "2026-11-30"},
 	}
 
 	for _, tc := range tests {

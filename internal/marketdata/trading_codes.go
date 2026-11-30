@@ -43,7 +43,7 @@ func (m *Module) SettlementDate(
 		return time.Time{}, err
 	}
 
-	days, calendar, ok := SettlementCycle(in.Exchange, date)
+	days, calendar, ok := SettlementCycle(in.Exchange, in.Subtype, date)
 	if !ok {
 		return date, nil
 	}
