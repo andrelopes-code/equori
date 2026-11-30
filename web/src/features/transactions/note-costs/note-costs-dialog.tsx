@@ -62,7 +62,7 @@ export function NoteCostsDialog({
           </DialogHeader>
 
           <DialogBody>
-            <List aria-label={t("noteCosts.orders")}>
+            <List className="mb-6" aria-label={t("noteCosts.orders")}>
               {group.orders.map((order) => (
                 <NoteCostsOrderLine key={order.transactionId} order={order} />
               ))}
