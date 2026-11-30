@@ -1021,6 +1021,12 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
   "statement.proposal.move": "Mover para a fatura seguinte",
   "statement.rounding":
     "Diferença de {amount} sem transação que a explique: provavelmente arredondamento do banco.",
+  "statement.defer.action": "Mover para a fatura seguinte",
+  "statement.defer.title": "Mover {name} para a fatura seguinte?",
+  "statement.defer.description":
+    "Use quando o banco cobrou esta compra na fatura seguinte. A data da compra não muda e o app não desfaz a mudança.",
+  "statement.defer.confirm": "Mover",
+  "statement.defer.done": "Compra movida para a fatura seguinte",
   "statement.lineActions": "Ações de {name}",
   "statement.openTransaction": "Abrir transação",
   "statement.title": "Fatura",

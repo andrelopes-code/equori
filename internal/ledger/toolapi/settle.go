@@ -47,9 +47,10 @@ type settleStatementOut struct {
 func settleStatement(svc *app.Service) tool.Tool {
 	return tool.NewWrite(tool.Spec{
 		Name: "settle_statement",
-		Description: "Proposes an action on a credit card statement: pay it from an account, finance its unpaid amount in installments, confirm the amount the institution charges, record or remove the institution's due date and total, or move postings the institution billed on the next statement. " +
+		Description: "Proposes an action on a credit card statement: pay or finance it, confirm or record the bank's total and due date, " +
+			"or move a purchase the bank billed on the next statement (defer_postings; date stays). " +
 			"Use it when the user pays a card bill or reports what the bank's statement says. " +
-			"Do not use it for one purchase: handle_card_purchase does. " +
+			"Do not use it for a refund or dispute: handle_card_purchase does. " +
 			"The user confirms first.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in settleStatementIn) (tool.Preview, error) {

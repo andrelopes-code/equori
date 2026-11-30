@@ -1023,6 +1023,12 @@ export const accountsEn = {
   "statement.proposal.move": "Move to the next statement",
   "statement.rounding":
     "A {amount} difference no transaction explains: likely a rounding by the bank.",
+  "statement.defer.action": "Move to the next statement",
+  "statement.defer.title": "Move {name} to the next statement?",
+  "statement.defer.description":
+    "Use it when the bank billed this purchase on the next statement. The purchase date stays and the app does not undo the move.",
+  "statement.defer.confirm": "Move",
+  "statement.defer.done": "Purchase moved to the next statement",
   "statement.lineActions": "Actions for {name}",
   "statement.openTransaction": "Open transaction",
   "statement.title": "Statement",

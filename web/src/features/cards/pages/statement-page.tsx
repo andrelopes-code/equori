@@ -132,6 +132,7 @@ export function StatementPage() {
         onDialog={setDialog}
       />
       <ChargeActionDialogs
+        statementId={statementId}
         action={action}
         scale={sc}
         openReference={openReference}

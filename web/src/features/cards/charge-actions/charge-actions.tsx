@@ -12,10 +12,11 @@ type Dispute = components["schemas"]["Dispute"];
 export type ChargeAction =
   | { kind: "refund"; line: StatementPosting }
   | { kind: "dispute"; line: StatementPosting; open: Dispute | undefined }
-  | { kind: "plan"; line: StatementPosting; planId: string };
+  | { kind: "plan"; line: StatementPosting; planId: string }
+  | { kind: "defer"; line: StatementPosting };
 
-// The commands of a purchase line: a refund, a dispute opened or resolved, and its plan when it
-// is an installment. An installment line holds one installment, not the purchase, so its plan's
+// The commands of a purchase line: a refund, a dispute opened or resolved, a move to the next
+// statement, and its plan when it is an installment. An installment line holds one installment, not the purchase, so its plan's
 // cancellation stands in for a refund (M07).
 export function ChargeActions({
   line,
@@ -57,6 +58,15 @@ export function ChargeActions({
       >
         {t(open === undefined ? "dispute.open" : "dispute.resolve")}
       </MenuItem>
+      {planId === undefined && (
+        <MenuItem
+          onSelect={() => {
+            onAction({ kind: "defer", line });
+          }}
+        >
+          {t("statement.defer.action")}
+        </MenuItem>
+      )}
     </>
   );
 }

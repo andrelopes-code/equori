@@ -105,7 +105,7 @@
   },
   {
     "name": "change_transaction",
-    "description": "Proposes a change to an existing transaction: correct its date, description, payee, tags, amount or accounts, and on an installment purchase only its description, payee or tags; turn its category side into a transfer to another own account; or make this incoming transaction the reimbursement of recorded expenses. Use it when the user asks to fix, edit or relink a transaction. Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does. The user confirms before the change applies.",
+    "description": "Proposes a change to an existing transaction: correct its date, description, payee, tags, amount or accounts, and on an installment purchase only its description, payee or tags; turn its category side into a transfer to another own account; or make this incoming transaction the reimbursement of recorded expenses. Use it when the user asks to fix, edit or relink a transaction. Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; nor to move a purchase to the next statement: settle_statement does. The user confirms before the change applies.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14325,7 +14325,7 @@
   },
   {
     "name": "settle_statement",
-    "description": "Proposes an action on a credit card statement: pay it from an account, finance its unpaid amount in installments, confirm the amount the institution charges, record or remove the institution's due date and total, or move postings the institution billed on the next statement. Use it when the user pays a card bill or reports what the bank's statement says. Do not use it for one purchase: handle_card_purchase does. The user confirms first.",
+    "description": "Proposes an action on a credit card statement: pay or finance it, confirm or record the bank's total and due date, or move a purchase the bank billed on the next statement (defer_postings; date stays). Use it when the user pays a card bill or reports what the bank's statement says. Do not use it for a refund or dispute: handle_card_purchase does. The user confirms first.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {

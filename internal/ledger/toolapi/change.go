@@ -57,7 +57,8 @@ func changeTransaction(svc *app.Service) tool.Tool {
 		Description: "Proposes a change to an existing transaction: correct its date, description, payee, tags, amount or accounts, and on an installment purchase only its description, payee or tags; " +
 			"turn its category side into a transfer to another own account; or make this incoming transaction the reimbursement of recorded expenses. " +
 			"Use it when the user asks to fix, edit or relink a transaction. " +
-			"Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does. " +
+			"Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; " +
+			"nor to move a purchase to the next statement: settle_statement does. " +
 			"The user confirms before the change applies.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in changeTransactionIn) (tool.Preview, error) {

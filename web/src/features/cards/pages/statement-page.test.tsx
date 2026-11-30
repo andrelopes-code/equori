@@ -829,6 +829,54 @@ describe("Statement line actions", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("moves a purchase to the next statement from its menu after the confirm", async () => {
+    const sent: Sent[] = [];
+    await renderApp(path, {
+      fetch: api(sent, {
+        "GET /api/v1/transactions/tx1/disputes": () => json(200, { items: [] }),
+        [`POST /api/v1/statements/${closedStatementID}/defer`]: async (req) => {
+          sent.push({ route: "defer", body: (await req.json()) as unknown });
+          return json(200, detail(closed));
+        },
+      }),
+    });
+    await lineMenu("Mercado");
+    await userEvent.click(
+      await screen.findByRole("menuitem", {
+        name: catalogEn["statement.defer.action"],
+      }),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(sent.filter((s) => s.route === "defer")).toEqual([]);
+
+    await userEvent.click(
+      within(dialog).getByRole("button", {
+        name: catalogEn["statement.defer.confirm"],
+      }),
+    );
+
+    await waitFor(() => {
+      expect(sent.filter((s) => s.route === "defer")).toEqual([
+        { route: "defer", body: { transaction_ids: ["tx1"] } },
+      ]);
+    });
+  });
+
+  it("offers no move to the next statement on an installment line", async () => {
+    await renderApp(path, { fetch: api() });
+
+    await lineMenu("Geladeira");
+
+    expect(
+      await screen.findByRole("menuitem", { name: catalogEn["plan.open"] }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", {
+        name: catalogEn["statement.defer.action"],
+      }),
+    ).not.toBeInTheDocument();
+  });
+
   it("tags a provisional line and moves the lines a difference names (A137)", async () => {
     const sent: Sent[] = [];
     const differs = {
