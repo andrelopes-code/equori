@@ -110,5 +110,5 @@ The investment fixture of the `internal/ledger` tests (`newInvestFixture`: broke
 
 ## 7. Out of scope
 
-- A101 scales every posting of a single trade matched to a bank line a few cents off and moves its date to the line's date; reported apart.
+- A101 scales every posting of a single trade matched to a bank line a few cents off and moves its date to the line's date: issue #78.
 - An action on the transaction page of a trade to set its costs; the Atenção item is the entry point.
