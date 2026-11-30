@@ -862,6 +862,7 @@ func TestSettlementDate(t *testing.T) {
 		{Code: "LFTB11", Type: "etf", Subtype: "fixed_income_etf", Exchange: "BVMF"},
 	} {
 		in.Name = string(in.Code)
+
 		in.QuoteCurrency = "BRL"
 		if _, err := md.DefineInstrument(ctx, in); err != nil {
 			t.Fatal(err)

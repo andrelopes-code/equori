@@ -126,6 +126,7 @@ func backfillOf(t *testing.T) string {
 	}
 
 	_, rest, ok := strings.Cut(string(b), "-- backfill:start")
+
 	body, _, closed := strings.Cut(rest, "-- backfill:end")
 	if !ok || !closed {
 		t.Fatal("migration has no backfill markers")
