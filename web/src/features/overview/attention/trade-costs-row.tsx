@@ -9,9 +9,13 @@ import { NoteCostsDialog } from "@/features/transactions";
 import { formatDate } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 
+interface TradeCostsRowProps {
+  item: TradeCostsItem;
+}
+
 // A note whose costs are not known yet (TC10): the trade date and the button that opens the dialog
 // where the costs are set.
-export function TradeCostsRow({ item }: { item: TradeCostsItem }) {
+export function TradeCostsRow({ item }: TradeCostsRowProps) {
   const t = useT();
   const [locale] = useAppLocale();
   const [open, setOpen] = useState(false);
