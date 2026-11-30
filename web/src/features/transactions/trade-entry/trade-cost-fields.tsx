@@ -1,6 +1,7 @@
 import { Field, FieldError, FieldLabel } from "@slotted/react/field";
 
 import { CategoryPicker } from "@/features/categories";
+import { CostsPendingBox } from "@/features/transactions/trade-entry/costs-pending-box";
 import type { TradeDraft } from "@/features/transactions/trade-entry/trade-draft";
 import { useT } from "@/i18n/i18n-provider";
 import { FieldTitle } from "@/ui/form-fields/field-title";
@@ -64,6 +65,15 @@ export function TradeCostFields({
           </Field>
         )}
       </FormRow>
+
+      {draft.side !== "opening" && (
+        <CostsPendingBox
+          checked={draft.costsPending}
+          onChange={(costsPending) => {
+            set({ costsPending });
+          }}
+        />
+      )}
 
       {sell && draft.taxes > 0 && (
         <Field invalid={errors.taxes_category_id !== undefined}>

@@ -50,6 +50,16 @@ describe("noteProblems", () => {
 });
 
 describe("noteBody", () => {
+  // A274 TC9
+  it("sends costs_pending only when the box is checked", () => {
+    const draft = { ...emptyNote("2026-10-17"), orders: [buy] };
+
+    expect(noteBody(draft, ids, cash)).not.toHaveProperty("costs_pending");
+    expect(noteBody({ ...draft, costsPending: true }, ids, cash)).toMatchObject(
+      { costs_pending: true },
+    );
+  });
+
   it("sends the orders in order and the fees only when positive", () => {
     const draft = {
       ...emptyNote("2026-10-17"),

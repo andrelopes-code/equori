@@ -69,6 +69,7 @@ export function noteBody(
       ? {}
       : { settlement_date: draft.settlementDate }),
     ...(cash.exchangeRate === null ? {} : { exchange_rate: cash.exchangeRate }),
+    ...(draft.costsPending ? { costs_pending: true } : {}),
     ...(draft.fees > 0
       ? { fees: { amount: draft.fees, currency: cash.currency } }
       : {}),

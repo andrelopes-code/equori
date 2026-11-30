@@ -35,6 +35,7 @@ describe("storedTrade", () => {
 
     // A draft of the old shape lacks priceBasis and total.
     expect(storedTrade(old as never, "2026-11-15")).toMatchObject({
+      costsPending: false,
       priceBasis: "unit",
       total: 0,
       date: "2026-10-17",

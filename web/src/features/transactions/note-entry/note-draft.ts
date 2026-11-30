@@ -18,6 +18,8 @@ export interface NoteDraft {
   fees: number;
   taxes: number;
   taxesCategoryId: string | null;
+  // The fees and taxes wait for the brokerage note (A274 TC9).
+  costsPending: boolean;
   // One rate for the whole note when the cash is in the quote currency (FC2); null takes the
   // rate of the day.
   exchangeRate: string | null;
@@ -37,6 +39,7 @@ export function emptyNote(
     fees: 0,
     taxes: 0,
     taxesCategoryId: null,
+    costsPending: false,
     exchangeRate: null,
     description: "",
     orders: [emptyOrder()],

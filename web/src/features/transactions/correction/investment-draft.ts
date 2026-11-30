@@ -31,6 +31,7 @@ export function tradeDraftOf(
     fees: trade.fees.amount,
     taxes: trade.taxes.amount,
     taxesCategoryId: chosen(taxesAccount(tx.postings, trade), accounts),
+    costsPending: trade.costs_pending,
     exchangeRate: trade.exchange_rate ?? null,
     description: tx.description,
   };

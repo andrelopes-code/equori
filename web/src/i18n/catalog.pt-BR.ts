@@ -1212,6 +1212,9 @@ export const catalogPtBR: Catalog = {
   "trade.settlementHelp": "Vazio: o prazo de liquidação da bolsa.",
   "trade.priceStored": "Cotação de {date}: {price}",
   "trade.noStoredPrice": "Sem cotação nesta data.",
+  "trade.costsPending": "Taxas a confirmar",
+  "trade.costsPendingHelp":
+    "A nota de corretagem ainda não saiu. A visão geral lembra até as taxas serem informadas.",
   "trade.fees": "Taxas",
   "trade.feesHelp":
     "O que a corretora e a bolsa cobram pela operação, como a corretagem.",

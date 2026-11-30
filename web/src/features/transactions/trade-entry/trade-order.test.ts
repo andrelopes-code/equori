@@ -29,6 +29,22 @@ describe("tradeOrder", () => {
     });
   });
 
+  // A274 TC9: the box sends the mark on a buy or a sell, never on an opening.
+  it("sends costs_pending only when the box is checked", () => {
+    const draft = { ...emptyTrade("2026-11-03"), quantity: 100 };
+
+    expect(tradeOrder(draft, parts)).not.toHaveProperty("costs_pending");
+    expect(tradeOrder({ ...draft, costsPending: true }, parts)).toMatchObject({
+      costs_pending: true,
+    });
+    expect(
+      tradeOrder({ ...draft, side: "sell", costsPending: true }, parts),
+    ).toMatchObject({ costs_pending: true });
+    expect(
+      tradeOrder({ ...draft, side: "opening", costsPending: true }, parts),
+    ).not.toHaveProperty("costs_pending");
+  });
+
   // Listed options design W1, O8: a write-off sends the holding, the date and the quantity.
   it("sends a write-off without cash, price or charges", () => {
     const draft = {

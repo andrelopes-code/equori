@@ -23,6 +23,8 @@ export interface TradeDraft {
   fees: number;
   taxes: number;
   taxesCategoryId: string | null;
+  // The fees and taxes wait for the brokerage note (A274 TC9).
+  costsPending: boolean;
   // The canonical decimal of base currency per unit of the cash currency, for cash in the quote
   // currency (FC2); null takes the rate of the day.
   exchangeRate?: string | null;
@@ -47,6 +49,7 @@ export function emptyTrade(
     fees: 0,
     taxes: 0,
     taxesCategoryId: null,
+    costsPending: false,
     exchangeRate: null,
     description: "",
   };

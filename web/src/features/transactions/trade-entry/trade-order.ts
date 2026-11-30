@@ -50,6 +50,9 @@ export function tradeOrder(
     ...(parts.exchangeRate === null
       ? {}
       : { exchange_rate: parts.exchangeRate }),
+    ...(draft.costsPending && draft.side !== "opening"
+      ? { costs_pending: true }
+      : {}),
     ...(draft.fees > 0 ? { fees: { amount: draft.fees, currency } } : {}),
     ...(taxes > 0 && !opening ? { taxes: { amount: taxes, currency } } : {}),
     ...(taxes > 0 && !opening && draft.taxesCategoryId !== null

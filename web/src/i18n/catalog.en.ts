@@ -1204,6 +1204,9 @@ export const catalogEn = {
   "trade.settlementHelp": "Empty: the settlement cycle of the exchange.",
   "trade.priceStored": "Price on {date}: {price}",
   "trade.noStoredPrice": "No price on this date.",
+  "trade.costsPending": "Costs to confirm",
+  "trade.costsPendingHelp":
+    "The brokerage note is not out yet. Overview reminds you until the costs are entered.",
   "trade.fees": "Fees",
   "trade.feesHelp":
     "What the broker and the exchange charge for the operation, such as brokerage fees.",

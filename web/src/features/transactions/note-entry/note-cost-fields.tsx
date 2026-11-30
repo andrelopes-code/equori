@@ -2,6 +2,7 @@ import { Field, FieldError, FieldLabel } from "@slotted/react/field";
 
 import { CategoryPicker } from "@/features/categories";
 import type { NoteDraft } from "@/features/transactions/note-entry/note-draft";
+import { CostsPendingBox } from "@/features/transactions/trade-entry/costs-pending-box";
 import { useT } from "@/i18n/i18n-provider";
 import { FieldTitle } from "@/ui/form-fields/field-title";
 import { FormRow } from "@/ui/form-layout/form-row";
@@ -66,6 +67,13 @@ export function NoteCostFields({
           </Field>
         )}
       </FormRow>
+
+      <CostsPendingBox
+        checked={draft.costsPending}
+        onChange={(costsPending) => {
+          onChange({ costsPending });
+        }}
+      />
 
       {sale && draft.taxes > 0 && (
         <Field invalid={errors.taxes_category_id !== undefined}>

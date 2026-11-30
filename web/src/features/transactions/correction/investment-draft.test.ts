@@ -26,7 +26,20 @@ describe("tradeDraftOf", () => {
       taxes: 0,
       taxesCategoryId: null,
       exchangeRate: null,
+      costsPending: false,
       description: "XP",
+    });
+  });
+
+  // A274 TC9: the correction form opens with the stored value.
+  it("opens the box checked for a trade whose costs are pending", () => {
+    const pending = trade({ costs_pending: true }, [
+      post("cash", -150750),
+      post("sec", 150),
+    ]);
+
+    expect(tradeDraftOf(pending, accounts)).toMatchObject({
+      costsPending: true,
     });
   });
 
@@ -220,6 +233,7 @@ function trade(
       gross: brl(150750),
       fees: brl(490),
       taxes: brl(0),
+      costs_pending: false,
       ...detail,
     },
   } as unknown as Transaction;
