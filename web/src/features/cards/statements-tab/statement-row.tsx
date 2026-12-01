@@ -35,17 +35,15 @@ export function StatementRow({
       render={routeTo(to)}
     >
       <span className={styles.title}>{title}</span>
-      <span className={styles.amount}>
-        {share !== undefined && (
-          <span className={styles.share} aria-hidden="true">
-            <span
-              className={styles.shareFill}
-              style={{ "--share": `${String(share)}%` } as CSSProperties}
-            />
-          </span>
-        )}
-        {amount}
-      </span>
+      {share !== undefined && (
+        <span className={styles.share} aria-hidden="true">
+          <span
+            className={styles.shareFill}
+            style={{ "--share": `${String(share)}%` } as CSSProperties}
+          />
+        </span>
+      )}
+      <span className={styles.amount}>{amount}</span>
       {line !== undefined && <span className={styles.meta}>{line.text}</span>}
     </Link>
   );

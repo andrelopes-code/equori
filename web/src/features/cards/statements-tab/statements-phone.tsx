@@ -114,7 +114,7 @@ export function StatementsPhone({
           <h3 className={styles.heading} id={headingId}>
             {t("card.statements.earlier")}
           </h3>
-          <ul className={styles.panel}>
+          <ul className={styles.panel} data-columns="share">
             {sections.past.map(({ statement, share }) => (
               <li key={statement.id}>
                 <StatementRow

@@ -184,23 +184,4 @@
       inline-size: 8rem; /* literal: the width of a five-digit amount at the lead's size */
     }
   }
-
-  /* The lead in attention takes the tone's wash across the panel's width. */
-  :is(
-    .panel > :nth-child(1 of [data-attention="danger"]),
-    .panel:not(:has(> [data-attention="danger"]))
-      > :nth-child(1 of [data-attention="warning"])
-  ) {
-    margin-inline: calc(-1 * var(--slotted-space-6));
-    padding-inline: var(--slotted-space-6);
-  }
-
-  .panel > :nth-child(1 of [data-attention="danger"]) {
-    background: var(--slotted-tone-danger-surface);
-  }
-
-  .panel:not(:has(> [data-attention="danger"]))
-    > :nth-child(1 of [data-attention="warning"]) {
-    background: var(--slotted-tone-warning-surface);
-  }
 }

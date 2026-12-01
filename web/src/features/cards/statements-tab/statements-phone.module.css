@@ -92,11 +92,8 @@
   }
 
   .amount {
-    display: inline-flex;
     grid-area: amount;
     justify-self: end;
-    align-items: center;
-    gap: var(--slotted-space-4);
     font-size: var(--slotted-font-size-xl);
     font-weight: var(--slotted-font-weight-semibold);
     font-variant-numeric: tabular-nums;
@@ -105,9 +102,33 @@
     white-space: nowrap;
   }
 
+  /* The history shares its columns across its rows: the months start on one line, the bars stand
+     in one column and the amounts end on one line, whatever their width. */
+  .panel[data-columns="share"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--slotted-space-4);
+  }
+
+  .panel[data-columns="share"] > li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .panel[data-columns="share"] .row {
+    grid-column: 1 / -1;
+    grid-template-areas:
+      "title share amount"
+      "meta meta meta";
+    grid-template-columns: subgrid;
+  }
+
   /* A paid statement's amount against the largest of the history shown, so months compare at a
      glance; the amount beside it is the value. */
   .share {
+    grid-area: share;
+    align-self: center;
     inline-size: 3rem; /* literal: the bar's full length, short enough for 320 px */
     block-size: var(--slotted-space-3);
     border-radius: var(--slotted-radius-full);
@@ -145,7 +166,7 @@
     color: var(--slotted-tone-danger-text);
   }
 
-  .row[data-tone="warning"] .meta {
+  .row[data-tone="warning"] :is(.amount, .meta) {
     color: var(--slotted-tone-warning-text);
   }
 
@@ -205,14 +226,6 @@
     text-decoration: none;
   }
 
-  .lead[data-tone="danger"] {
-    background: var(--slotted-tone-danger-surface);
-  }
-
-  .lead[data-tone="warning"] {
-    background: var(--slotted-tone-warning-surface);
-  }
-
   .leadLabel {
     grid-area: label;
     font-size: var(--slotted-font-size-lg);
@@ -244,7 +257,7 @@
     color: var(--slotted-tone-danger-text);
   }
 
-  .lead[data-tone="warning"] .meta {
+  .lead[data-tone="warning"] :is(.leadValue, .meta) {
     color: var(--slotted-tone-warning-text);
   }
 
