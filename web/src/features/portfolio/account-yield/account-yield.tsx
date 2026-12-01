@@ -1,6 +1,7 @@
 import { Inline } from "@slotted/react/inline";
 import { Stack } from "@slotted/react/stack";
 import { Text } from "@slotted/react/typography";
+import type { ReactNode } from "react";
 
 import { useAccountYield } from "@/features/portfolio/account-yield/use-account-yield";
 import { yieldLine } from "@/features/portfolio/model/yield-figures";
@@ -27,6 +28,9 @@ interface AccountYieldProps {
   // under the name (spec 2026-12-01-phone-accounts-design, PA6).
   compactSize?: "xs" | "md";
   compactAlign?: "start" | "end";
+  // What stands in the place of the yield when there is none to say, so a row's line is never
+  // empty (spec 2026-12-01-phone-accounts-design, PA10).
+  fallback?: ReactNode;
 }
 
 // The yield of an account over the 90 days of its balance trend (amendment A208 R8, R17, R21,
@@ -41,6 +45,7 @@ export function AccountYield({
   compact = false,
   compactSize = "xs",
   compactAlign = "end",
+  fallback = null,
 }: AccountYieldProps) {
   const t = useT();
   const amountTone = useAmountTone();
@@ -50,7 +55,7 @@ export function AccountYield({
 
   const line =
     report === undefined ? undefined : yieldLine(report, t, tag, windowStart);
-  if (line === undefined) return null;
+  if (line === undefined) return fallback;
 
   const approx =
     (report?.stale_prices?.length ?? 0) > 0

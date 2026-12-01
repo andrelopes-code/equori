@@ -1,5 +1,6 @@
 import type { components } from "@/api/schema.gen";
 import { useLoanFigures } from "@/features/accounts/kind-figures/use-loan-figures";
+import { kindTitle } from "@/features/accounts/model/account-kinds";
 import { MapMeter } from "@/features/accounts/sheet-map/map-meter";
 import styles from "@/features/accounts/sheet-map/sheet-map.module.css";
 import { numberFormatter } from "@/i18n/format";
@@ -19,7 +20,9 @@ export function LoanFacts({ account }: LoanFactsProps) {
 
   const fraction = figures?.fraction;
 
-  if (fraction === undefined) return null;
+  // Without a schedule the line says what the account is (PA10).
+  if (fraction === undefined)
+    return <span className={styles.detail}>{t(kindTitle.loan)}</span>;
 
   const percent = numberFormatter(locale, {
     style: "percent",

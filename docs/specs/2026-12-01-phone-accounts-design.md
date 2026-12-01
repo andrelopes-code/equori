@@ -17,6 +17,7 @@ Approved direction: concept D "Mapa do dinheiro", mock archived in `docs/superpo
 | PA7 | A row writes one status, the open difference against the institution, and takes the warning tone; the balance after the pending settlements replaces the line when there is one (A275 PS6). "Conferida em" and "Nunca conferida" stay on the account's page. |
 | PA8 | Text beside a mark and text beside text centre on the capitals (`text-box: trim-both cap alphabetic` with `(1lh - 1cap) / 2` of padding). Below 22rem of group width the mark steps down to 24 px, the columns close up and the name and the amount step down one size. |
 | PA9 | While the balances load, the groups wait in the map's own anatomy (waiting-states): two group heads over their scale and rows of a mark, a name, an amount, a second line and a graphic at the rows' heights; the desk's table placeholder stays for the wide page. |
+| PA10 | A row's second line is never empty: an account with no yield to say (no measured return), a loan with no schedule and a property with no valuation since the purchase write their institution, when the name does not say it, else their kind. |
 
 ## Cross-cutting questions
 

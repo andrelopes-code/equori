@@ -18,8 +18,8 @@ export interface BalanceFactsProps {
 }
 
 // An account of money: the one thing to say about it (a note, the yield of money set aside, else
-// its institution or kind), and its balance over 90 days in the group's colour (spec
-// 2026-12-01-phone-accounts-design, PA6).
+// its institution or kind, so the line is never empty), and its balance over 90 days in the
+// group's colour (spec 2026-12-01-phone-accounts-design, PA6, PA10).
 export function BalanceFacts({
   account,
   note,
@@ -44,6 +44,7 @@ export function BalanceFacts({
             compact
             compactSize="md"
             compactAlign="start"
+            fallback={institution ?? kind}
           />
         )}
         {note === undefined && !set && (institution ?? kind)}

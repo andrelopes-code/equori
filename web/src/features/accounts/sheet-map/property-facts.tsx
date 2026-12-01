@@ -1,6 +1,7 @@
 import type { components } from "@/api/schema.gen";
 import { AccountTrend } from "@/features/accounts/balance-sheet/account-trend";
 import { usePropertyFigures } from "@/features/accounts/kind-figures/use-property-figures";
+import { kindTitle } from "@/features/accounts/model/account-kinds";
 import styles from "@/features/accounts/sheet-map/sheet-map.module.css";
 import { numberFormatter } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
@@ -46,6 +47,8 @@ export function PropertyFacts({
     <>
       <span className={styles.detail}>
         {note}
+        {/* Without a valuation since the purchase the line says what the account is (PA10). */}
+        {note === undefined && percent === undefined && t(kindTitle.property)}
         {note === undefined && percent !== undefined && (
           <>
             {before}

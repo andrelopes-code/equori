@@ -166,6 +166,26 @@ describe("AccountsPage", () => {
     expect(row?.querySelectorAll('[data-ui="skeleton"]')).toHaveLength(5);
   });
 
+  // Spec 2026-12-01-phone-accounts-design, PA10: the second line is never empty.
+  it("names the institution of a reserve with no yield on a phone", async () => {
+    await renderApp("/accounts", {
+      width: 390,
+      fetch: api([], {
+        "GET /api/v1/reports/return": () =>
+          new Promise<Response>(() => undefined),
+      }),
+    });
+    const list = await screen.findByRole("list", {
+      name: catalogEn["home.group.reserves"],
+    });
+
+    const reserve = await within(list).findByRole("link", {
+      name: /Reserva de emergência/,
+    });
+
+    expect(reserve).toHaveTextContent(/^Reserva de emergência.*Nubank/);
+  });
+
   it("compares with the balances of 30 days earlier", async () => {
     const queries: URLSearchParams[] = [];
     await renderApp("/accounts", { fetch: api(queries) });
