@@ -9,8 +9,17 @@ export interface ChartRow {
   projection: number | null;
 }
 
+// One settlement date of the account and the sum of its pending postings (A275 PS7).
+export interface PendingSettlement {
+  date: string;
+  amount: number;
+}
+
 // One row per day: the recorded balance up to today, then the balance the expected entries
 // leave, carried from one entry to the next, so the axis keeps one step per day on both sides.
+// The projection starts from the booked balance, which already holds the pending settlements;
+// each one is added back until its settlement date, so the line drops on the day the bank
+// debits (A275 PS7).
 export function balanceChartRows(
   history: readonly { date: string; balance: Money }[],
   projection:
@@ -18,6 +27,7 @@ export function balanceChartRows(
     | undefined,
   today: string,
   to: string,
+  pending: readonly PendingSettlement[] = [],
 ): ChartRow[] {
   const rows: ChartRow[] = history.map((point) => ({
     date: point.date,
@@ -36,7 +46,11 @@ export function balanceChartRows(
       carried = points[next]?.balance.amount ?? carried;
       next += 1;
     }
-    rows.push({ date: day, balance: null, projection: carried });
+    const unsettled = pending
+      .filter((settlement) => settlement.date > day)
+      .reduce((sum, settlement) => sum - settlement.amount, 0);
+
+    rows.push({ date: day, balance: null, projection: carried + unsettled });
   }
   return rows;
 }

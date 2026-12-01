@@ -6,10 +6,17 @@ import { memo, useMemo } from "react";
 
 import { useApi } from "@/api/api-context";
 import type { components } from "@/api/schema.gen";
-import { projectionQuery, seriesQuery } from "@/features/accounts/api";
+import {
+  accountsQuery,
+  pendingSettlementsQuery,
+  projectionQuery,
+  seriesQuery,
+} from "@/features/accounts/api";
 import type { Range } from "@/features/accounts/model/account-search";
 import { projectionDays } from "@/features/accounts/account-record/account-figures";
+import { pendingSettlements } from "@/features/accounts/account-record/pending-settlements";
 import { balanceChartRows } from "@/features/accounts/balance-chart/balance-chart-rows";
+import { subtreeIds } from "@/features/accounts/model/account-tree";
 import { formatDayMonth, shiftDate } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useToday } from "@/i18n/today";
@@ -41,13 +48,29 @@ export const BalanceChart = memo(function BalanceChart({
   const api = useApi();
   const today = useToday();
   const from = shiftDate(today, -(range - 1));
-  const series = useQuery(seriesQuery(api, account.id, from, today));
+  // A275 PS7: the line is the balance at the institution, as the figure Balance above it.
+  const series = useQuery(seriesQuery(api, account.id, from, today, "settled"));
   const leaf = account.class === "asset" || account.class === "liability";
   const projection = useQuery({
     ...projectionQuery(api, account.id, shiftDate(today, projectionDays)),
     enabled: leaf && account.closed_on === undefined,
   });
+  const pending = useQuery(pendingSettlementsQuery(api, account.id, today));
+  const accounts = useQuery(accountsQuery(api));
 
+  const settlements = useMemo(
+    () =>
+      pendingSettlements(
+        pending.data?.items ?? [],
+        subtreeIds(accounts.data ?? [], account.id),
+        today,
+        0,
+      ).map((group) => ({
+        date: group.date,
+        amount: group.rows.reduce((sum, row) => sum + row.amount, 0),
+      })),
+    [pending.data, accounts.data, account.id, today],
+  );
   const data = useMemo(
     () =>
       balanceChartRows(
@@ -55,8 +78,9 @@ export const BalanceChart = memo(function BalanceChart({
         projection.data,
         today,
         shiftDate(today, projectionDays),
+        settlements,
       ).map((row) => ({ ...row, label: formatDayMonth(row.date, locale) })),
-    [series.data, projection.data, today, locale],
+    [series.data, projection.data, today, locale, settlements],
   );
 
   const money = (value: number) =>

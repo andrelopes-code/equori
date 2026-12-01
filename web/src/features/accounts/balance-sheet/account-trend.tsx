@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useApi } from "@/api/api-context";
 import styles from "@/features/accounts/balance-sheet/account-trend.module.css";
-import { seriesQuery } from "@/features/accounts/api";
+import { seriesQuery, type Basis } from "@/features/accounts/api";
 import { shiftDate } from "@/i18n/format";
 import { useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
@@ -18,17 +18,20 @@ export function AccountTrend({
   date,
   currency,
   scale,
+  basis,
 }: {
   accountId: string;
   name: string;
   date: string;
   currency: string;
   scale: number;
+  // A row that reads the balance at the institution draws its line on the same basis (A275 PS7).
+  basis?: Basis | undefined;
 }) {
   const t = useT();
   const fmt = useMoneyFormat();
   const series = useQuery(
-    seriesQuery(useApi(), accountId, shiftDate(date, -89), date),
+    seriesQuery(useApi(), accountId, shiftDate(date, -89), date, basis),
   );
   return (
     <div className={styles.trend}>

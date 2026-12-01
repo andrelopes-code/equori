@@ -13,7 +13,7 @@ The B3 settles a fixed-income ETF one business day after the trade ([B3, ETF de 
 | ID | Statement |
 |---|---|
 | G1 | The figure "Saldo" of the account page is the settled balance of today. |
-| G2 | On the account page and on each row of the Accounts list, when a posting of the account settles after today, the figure's note states the balance after the settlements, and a button beside the figure opens the list of pending settlements: each settlement date with the balance after it, and the transactions that settle on it. |
+| G2 | On the account page, its chart, each row of the Accounts list and the balances the assistant reads, when a posting of the account settles after today, the figure's note states the balance after the settlements, and a button beside the figure opens the list of pending settlements: each settlement date with the balance after it, and the transactions that settle on it. |
 | G3 | A trade of a fixed-income ETF on the B3 settles one business day after the trade date. |
 | NG1 | The basis control of the Accounts list and its totals: the totals stay on `booked`, which values positions and other currencies (VB2, VB4). |
 | NG2 | Settlement cycles of other subtypes or exchanges (A228 NG7). |
@@ -38,6 +38,8 @@ The B3 settles a fixed-income ETF one business day after the trade ([B3, ETF de 
 | PS4 | When a posting of the account or of a sub-account is pending (PS2 at today with `account_id`), the figure draws a button "A liquidar" that opens the popover "Liquidações pendentes". The popover lists one group per settlement date, in date order: the date, the balance after that date (the settled balance plus the pending postings up to that date), then one row per posting with the title of its transaction (`transactionTitle`) and its amount. The postings are those of the account and its sub-accounts, the accounts its balance sums (A76). |
 | PS5 | The popover reads one page of 200 transactions. When the page has a next cursor, the last line says that more settlements exist and the balances stop at the last listed date. |
 | PS6 | When the Accounts list shows today, the row of an account without sub-accounts that holds a pending posting (PS2 at today, one request without `account_id` for the whole list) reads the settled balance of the account in place of its amount and the note "{amount} após liquidar" under it. From 600 px the note is the trigger of the popover of PS4 (`Button inline`) on a line of its own under the trend and the amount, inside the 15rem of the balance column; no button is added to the row. On a phone the whole row is a link, so the note is text and the popover stays on the account page. A parent row keeps its amount, which values its positions (VB2). The totals of the groups and of the screen do not change (owner, 2026-12-01). |
+| PS7 | Where a figure states the balance at the institution, its line states it too. The chart of the account page reads `GET /reports/balances` with `basis=settled`; its projection keeps `GET /accounts/{id}/projection` (booked) and adds back each pending settlement of PS2 until its settlement date, so the line drops on the day the bank debits. The trend of a row of PS6 reads the settled series. |
+| PS8 | `get_balances` on the basis booked gives `settled`, the settled balance, to an account whose settled balance differs from its booked one, so the assistant states the balance in the account and the balance after the settlement. |
 
 ## 5. Cross-cutting questions
 
@@ -69,3 +71,18 @@ The B3 settles a fixed-income ETF one business day after the trade ([B3, ETF de 
 | S4 | `get_balances` with `basis` already gives the assistant both balances; no tool changes. |
 | X1 | No scenario of `docs/domain/06-scenarios.md`. PS2 has a test through `internal/apitest`. |
 | X2 | `TestSettlementCycle` covers an exchange without a cycle (`XNAS`). |
+
+## 6. Where each balance appears
+
+The balance at the institution answers "how much is in the account"; the booked balance answers "how much is left to spend", since a trade already committed the cash.
+
+| Surface | Balance | Rule |
+|---|---|---|
+| Account page: figure Balance, its chart and the list of PS4 | settled first, then after the settlements | PS3, PS4, PS7 |
+| Accounts list: row of an account without sub-accounts at today | settled first, then after the settlements | PS6, PS7 |
+| Accounts list: totals, parent rows, other dates | booked (values positions) | NG1 |
+| Account choice and payer balance of the transaction forms (expense, trade, note, fixed income, income) | booked: what can be spent | unchanged |
+| Overview: balance of the month, end of month, lowest forecast; agenda; "In 30 days" | booked plus schedules: what can be spent | unchanged |
+| Ledger of the account, column "Balance after" | booked: the balance after each booked transaction | unchanged |
+| Close account, debt calculator | booked | unchanged |
+| Assistant, `get_balances` | booked with `settled` when they differ | PS8 |

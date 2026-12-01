@@ -139,6 +139,7 @@ export function SheetAccountRow({
               date={date}
               currency={amount.currency}
               scale={scale(amount.currency)}
+              basis={settlement === undefined ? undefined : "settled"}
             />
           )}
           <Stack gap={0} align="end">

@@ -89,18 +89,31 @@ export function balanceQuery(
   });
 }
 
+// The balance day by day; without basis the server reads booked.
 export function seriesQuery(
   api: Client<paths>,
   id: string,
   from: string,
   to: string,
+  basis?: Basis,
 ) {
   return queryOptions({
-    queryKey: [...accountKeys.series(id), from, to] as const,
+    // The key of the booked series stays the one other screens seed and match.
+    queryKey:
+      basis === undefined
+        ? ([...accountKeys.series(id), from, to] as const)
+        : ([...accountKeys.series(id), from, to, basis] as const),
     queryFn: async () =>
       unwrap(
         await api.GET("/reports/balances", {
-          params: { query: { account_id: id, from, to } },
+          params: {
+            query: {
+              account_id: id,
+              from,
+              to,
+              ...(basis === undefined ? {} : { basis }),
+            },
+          },
         }),
       ),
   });

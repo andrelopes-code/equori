@@ -40,4 +40,23 @@ describe("balanceChartRows", () => {
       ),
     ).toEqual([{ date: "2026-10-21", balance: 5, projection: null }]);
   });
+
+  // A275 PS7: the history is the settled balance; the projection starts from it and takes each
+  // pending settlement on its settlement date, so the drop falls on the day the bank debits.
+  it("takes each pending settlement on its settlement date", () => {
+    const rows = balanceChartRows(
+      [{ date: "2026-12-01", balance: money(90995) }],
+      { opening: money(1952), points: [] },
+      "2026-12-01",
+      "2026-12-04",
+      [{ date: "2026-12-03", amount: -89043 }],
+    );
+
+    expect(rows).toEqual([
+      { date: "2026-12-01", balance: 90995, projection: 90995 },
+      { date: "2026-12-02", balance: null, projection: 90995 },
+      { date: "2026-12-03", balance: null, projection: 1952 },
+      { date: "2026-12-04", balance: null, projection: 1952 },
+    ]);
+  });
 });
