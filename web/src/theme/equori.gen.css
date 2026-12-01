@@ -2299,6 +2299,16 @@
       }
     }
 
+    [data-ui="filter-bar"][data-part="builder"] [data-part="rule-summary"] {
+      grid-column: 1 / -1;
+      padding-inline-end: var(--slotted-control-height-md);
+    }
+
+    [data-ui="filter-bar"][data-part="builder"] [data-part="rule"][data-expanded] > [data-part="rule-summary"] {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {
       --slotted-card-background: color-mix(in oklab, var(--slotted-text) 3%, transparent);
       --slotted-card-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);

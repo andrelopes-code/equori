@@ -152,6 +152,19 @@ test("the filter sheet draws its controls at the page's step on a touch screen",
   );
 });
 
+// Workaround for Slotted issue #252: in the narrow builder the rule summary's fill stopped at
+// its chevron and left the remove button's column bare.
+test("a filter rule's summary fills the rule's whole line", () => {
+  assert.match(
+    css,
+    /\[data-ui="filter-bar"\]\[data-part="builder"\] \[data-part="rule-summary"\] \{\s*grid-column: 1 \/ -1;\s*padding-inline-end: var\(--slotted-control-height-md\);/,
+  );
+  assert.match(
+    css,
+    /\[data-part="rule"\]\[data-expanded\] > \[data-part="rule-summary"\] \{\s*border-end-start-radius: 0;\s*border-end-end-radius: 0;/,
+  );
+});
+
 // Workaround for Slotted issue #249: the chart header keeps its actions on the title's line, so
 // on a phone a range control cannot take the card's width.
 test("on a phone a chart's segmented control takes a row of its own under the title", () => {

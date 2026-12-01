@@ -193,6 +193,23 @@ const filterSheetRule = `
 }
 `;
 
+// Workaround for Slotted issue #252: in the narrow builder the rule summary takes the first of two
+// columns, so its hover and pressed fill stopped at the chevron with a rounded end beside the
+// remove button. The summary spans the line and keeps the remove column (the bar's md height) as
+// padding; the remove button, positioned and later in the DOM, paints above it. An open rule's
+// summary is the head of its box, so its fill keeps the rounding only on the box's top corners.
+const filterRuleSummaryRule = `
+[data-ui="filter-bar"][data-part="builder"] [data-part="rule-summary"] {
+  grid-column: 1 / -1;
+  padding-inline-end: var(--slotted-control-height-md);
+}
+
+[data-ui="filter-bar"][data-part="builder"] [data-part="rule"][data-expanded] > [data-part="rule-summary"] {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+`;
+
 const chartActionsRowRule = `
 @container slotted-page (max-width: 599px) {
   [data-ui="chart"] > [data-part="header"]:has(> [data-part="actions"] > [data-ui="segmented-control"]) {
@@ -405,6 +422,7 @@ export default extendTheme(
       chartHeaderRule,
       chartActionsRowRule,
       filterSheetRule,
+      filterRuleSummaryRule,
       ...overlayItemRules,
     ],
   },
