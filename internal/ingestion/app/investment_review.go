@@ -36,14 +36,11 @@ func (s *Service) DismissMovement(
 	movementID uuid.UUID,
 ) (MovementView, error) {
 	return s.review(ctx, booksID, movementID, func(r reviewed) (resolution, error) {
-		m := r.movement()
-		if m.State != domain.MovementPending {
-			return resolution{}, ErrMovementResolved
+		if err := dismissable(r); err != nil {
+			return resolution{}, err
 		}
 
-		if r.proposal().Kind == domain.ProposalTaxOfSale {
-			return resolution{}, noProposal()
-		}
+		m := r.movement()
 
 		return resolution{changes: []MovementChange{
 			{ID: m.ID, State: domain.MovementDismissed, ApplicationID: m.ApplicationID},
@@ -60,6 +57,46 @@ func (s *Service) UndoMovement(
 	return s.review(ctx, booksID, movementID, func(r reviewed) (resolution, error) {
 		return s.undo(ctx, booksID, r)
 	})
+}
+
+// CheckConfirmMovement, CheckDismissMovement and CheckUndoMovement return the refusal of the
+// review that the movement and the confirmation give, and record nothing. The review writes to the
+// ledger, so it is not rehearsed; a refusal of the ledger is left to the call (ADR 041 R3).
+func (s *Service) CheckConfirmMovement(
+	ctx context.Context,
+	booksID int64,
+	movementID uuid.UUID,
+	c Confirmation,
+) error {
+	return s.checkReview(ctx, booksID, movementID, func(r reviewed) error {
+		return confirmable(r, c)
+	})
+}
+
+func (s *Service) CheckDismissMovement(ctx context.Context, booksID int64, id uuid.UUID) error {
+	return s.checkReview(ctx, booksID, id, dismissable)
+}
+
+func (s *Service) CheckUndoMovement(ctx context.Context, booksID int64, id uuid.UUID) error {
+	return s.checkReview(ctx, booksID, id, undoable)
+}
+
+func (s *Service) checkReview(
+	ctx context.Context,
+	booksID int64,
+	movementID uuid.UUID,
+	check func(reviewed) error,
+) error {
+	if err := s.available(); err != nil {
+		return err
+	}
+
+	r, err := s.reload(ctx, booksID, movementID)
+	if err != nil {
+		return err
+	}
+
+	return check(r)
 }
 
 func (s *Service) review(
@@ -134,33 +171,15 @@ func (s *Service) confirm(
 	r reviewed,
 	c Confirmation,
 ) (resolution, error) {
-	kind := r.proposal().Kind
-	if kind == domain.ProposalNone || kind == domain.ProposalTaxOfSale {
-		return resolution{}, noProposal()
+	if err := confirmable(r, c); err != nil {
+		return resolution{}, err
 	}
 
-	if r.movement().State != domain.MovementPending {
-		return resolution{}, ErrMovementResolved
-	}
-
-	if c.Withheld != nil && kind != domain.ProposalIncome {
-		return resolution{}, &domain.FieldError{
-			Field: "withheld", Message: "is used by an income only",
-		}
-	}
-
-	switch kind {
-	case domain.ProposalApplication:
+	if r.proposal().Kind == domain.ProposalApplication {
 		return s.confirmApplication(ctx, booksID, r, c.BrokerageID, c.CashAccountID)
-	case domain.ProposalContribution, domain.ProposalSale, domain.ProposalIncome:
-		if r.inv.Instrument == nil || r.inv.AccountID == nil || r.inv.BrokerageID == nil {
-			return resolution{}, ErrInvestmentNotApplied
-		}
-
-		return s.confirmFollowing(ctx, booksID, r, c)
 	}
 
-	return resolution{}, noProposal()
+	return s.confirmFollowing(ctx, booksID, r, c)
 }
 
 func (s *Service) confirmApplication(
@@ -265,12 +284,6 @@ func (s *Service) recordIncome(
 	r reviewed,
 	c Confirmation,
 ) (uuid.UUID, error) {
-	if c.CategoryID == uuid.Nil {
-		return uuid.Nil, &domain.FieldError{
-			Field: "category_id", Message: "is required to confirm an income",
-		}
-	}
-
 	m := r.movement()
 	gross := absolute(m.Amount)
 
@@ -343,17 +356,13 @@ func newApplication(
 }
 
 func (s *Service) undo(ctx context.Context, booksID int64, r reviewed) (resolution, error) {
-	m, p := r.movement(), r.proposal()
+	if err := undoable(r); err != nil {
+		return resolution{}, err
+	}
 
-	switch {
-	case p.Kind == domain.ProposalTaxOfSale:
-		return resolution{}, noProposal()
-	case m.State == domain.MovementPending:
-		return resolution{}, ErrMovementResolved
-	case m.State == domain.MovementDismissed:
+	m, p := r.movement(), r.proposal()
+	if m.State == domain.MovementDismissed {
 		return resolution{changes: []MovementChange{reopened(m, m.ApplicationID)}}, nil
-	case p.Kind == domain.ProposalApplication && otherConfirmed(r):
-		return resolution{}, ErrLaterMovementConfirmed
 	}
 
 	if m.TransactionID != nil {

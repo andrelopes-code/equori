@@ -60,15 +60,20 @@ func reviewInvestmentMovement(svc *app.Service) tool.Tool {
 			"The user confirms first.",
 		Effect: tool.Destructive,
 	}, func(ctx context.Context, booksID int64, in reviewInvestmentMovementIn) (tool.Preview, error) {
-		pv, _, err := planMovementReview(ctx, svc, booksID, in)
-		return pv, err
+		pv, review, err := planMovementReview(ctx, svc, booksID, in)
+		if err != nil {
+			return pv, err
+		}
+
+		// The review writes to the ledger, so it is not rehearsed (ADR 041 R3).
+		return pv, review.check()
 	}, func(ctx context.Context, booksID int64, in reviewInvestmentMovementIn) (movementView, error) {
-		_, run, err := planMovementReview(ctx, svc, booksID, in)
+		_, review, err := planMovementReview(ctx, svc, booksID, in)
 		if err != nil {
 			return movementView{}, err
 		}
 
-		v, err := run()
+		v, err := review.run()
 		if err != nil {
 			return movementView{}, err
 		}
@@ -82,17 +87,17 @@ func planMovementReview(
 	svc *app.Service,
 	booksID int64,
 	in reviewInvestmentMovementIn,
-) (tool.Preview, func() (app.MovementView, error), error) {
+) (tool.Preview, movementReview, error) {
 	pv := tool.Preview{Action: "review_investment_movement." + string(in.Action)}
 
 	ids, err := movementReviewIDs(in)
 	if err != nil {
-		return pv, nil, err
+		return pv, movementReview{}, err
 	}
 
 	inv, v, err := svc.Movement(ctx, booksID, ids[0])
 	if err != nil {
-		return pv, nil, err
+		return pv, movementReview{}, err
 	}
 
 	pv.Target = inv.Source.Name
@@ -104,7 +109,7 @@ func planMovementReview(
 
 	withheld, err := movementWithheld(in, v)
 	if err != nil {
-		return pv, nil, err
+		return pv, movementReview{}, err
 	}
 
 	if withheld != nil {
@@ -114,21 +119,48 @@ func planMovementReview(
 		)
 	}
 
-	return pv, func() (app.MovementView, error) {
-		switch in.Action {
-		case "dismiss":
-			return svc.DismissMovement(ctx, booksID, ids[0])
-		case "undo":
-			return svc.UndoMovement(ctx, booksID, ids[0])
-		}
+	return pv, reviewOf(ctx, svc, booksID, in.Action, ids, withheld), nil
+}
 
-		return svc.ConfirmMovement(ctx, booksID, ids[0], app.Confirmation{
-			BrokerageID:   ids[1],
-			CashAccountID: ids[2],
-			CategoryID:    ids[3],
-			Withheld:      withheld,
-		})
-	}, nil
+// movementReview runs the review of one movement, or checks the refusals it gives before any
+// write.
+type movementReview struct {
+	run   func() (app.MovementView, error)
+	check func() error
+}
+
+func reviewOf(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	action reviewAction,
+	ids [4]uuid.UUID,
+	withheld *money.Money,
+) movementReview {
+	switch action {
+	case "dismiss":
+		return movementReview{
+			run:   func() (app.MovementView, error) { return svc.DismissMovement(ctx, booksID, ids[0]) },
+			check: func() error { return svc.CheckDismissMovement(ctx, booksID, ids[0]) },
+		}
+	case "undo":
+		return movementReview{
+			run:   func() (app.MovementView, error) { return svc.UndoMovement(ctx, booksID, ids[0]) },
+			check: func() error { return svc.CheckUndoMovement(ctx, booksID, ids[0]) },
+		}
+	}
+
+	c := app.Confirmation{
+		BrokerageID:   ids[1],
+		CashAccountID: ids[2],
+		CategoryID:    ids[3],
+		Withheld:      withheld,
+	}
+
+	return movementReview{
+		run:   func() (app.MovementView, error) { return svc.ConfirmMovement(ctx, booksID, ids[0], c) },
+		check: func() error { return svc.CheckConfirmMovement(ctx, booksID, ids[0], c) },
+	}
 }
 
 // movementWithheld returns the tax in names, 0 for an income without one, nil for any other
