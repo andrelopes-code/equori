@@ -174,6 +174,25 @@ const chartHeaderRule = `
 }
 `;
 
+// Workaround for Slotted issue #249: the chart header keeps its actions on the title's line, so
+// on a phone a range control cannot take the card's width. Below 600 px of page a segmented
+// control in the actions takes a row of its own under the title, without the margin that centres
+// it on the title's line.
+const chartActionsRowRule = `
+@container slotted-page (max-width: 599px) {
+  [data-ui="chart"] > [data-part="header"]:has(> [data-part="actions"] > [data-ui="segmented-control"]) {
+    flex-wrap: wrap;
+    row-gap: var(--slotted-space-4);
+  }
+
+  [data-ui="chart"] > [data-part="header"]:has(> [data-part="actions"] > [data-ui="segmented-control"]) > [data-part="actions"] {
+    order: 1;
+    flex-basis: 100%;
+    margin-block: 0;
+  }
+}
+`;
+
 // A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
 const sheetSlideRule = `
 [data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag] {
@@ -369,6 +388,7 @@ export default extendTheme(
       listHeightRule,
       stickyHeaderRule,
       chartHeaderRule,
+      chartActionsRowRule,
       ...overlayItemRules,
     ],
   },

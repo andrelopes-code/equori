@@ -143,6 +143,19 @@ test("a chart header aligns its small controls on a touch screen", () => {
   );
 });
 
+// Workaround for Slotted issue #249: the chart header keeps its actions on the title's line, so
+// on a phone a range control cannot take the card's width.
+test("on a phone a chart's segmented control takes a row of its own under the title", () => {
+  assert.match(
+    css,
+    /@container slotted-page \(max-width: 599px\) \{\s*\[data-ui="chart"\] > \[data-part="header"\]:has\(> \[data-part="actions"\] > \[data-ui="segmented-control"\]\) \{\s*flex-wrap: wrap;/,
+  );
+  assert.match(
+    css,
+    /:has\(> \[data-part="actions"\] > \[data-ui="segmented-control"\]\) > \[data-part="actions"\] \{\s*order: 1;\s*flex-basis: 100%;\s*margin-block: 0;/,
+  );
+});
+
 test("a raised toast and the palette are materials over the page", () => {
   assert.match(
     css,

@@ -125,6 +125,7 @@ export const BalanceChart = memo(function BalanceChart({
       actions={
         <SegmentedControl
           size="sm"
+          fullWidth={compact}
           aria-label={t("account.chart.range")}
           value={String(range)}
           onValueChange={(value) => {
