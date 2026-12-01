@@ -269,6 +269,7 @@ func tradeViewOf(t domain.Transaction) tradeView {
 	}
 
 	tr := t.Trade
+
 	v := tradeView{
 		Kind:           string(tr.Side),
 		AccountID:      tr.AccountID.String(),
@@ -295,6 +296,7 @@ func incomeViewOf(t domain.Transaction) incomeView {
 	}
 
 	in := t.Income
+
 	v := incomeView{
 		IncomeType:    string(in.Type),
 		AccountID:     in.AccountID.String(),
