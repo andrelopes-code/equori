@@ -36,8 +36,10 @@ export function AttentionRow({ title, line, end, to }: AttentionRowProps) {
     </>
   );
 
+  // Every end is a figure or a button that belongs beside its title, at any width; the title
+  // clips at one line, so each row has one height.
   return (
-    <ListItem>
+    <ListItem endPlacement="beside" truncate>
       {to !== undefined && served(to) ? (
         <ListItemLink render={routeTo(to)}>{body}</ListItemLink>
       ) : (

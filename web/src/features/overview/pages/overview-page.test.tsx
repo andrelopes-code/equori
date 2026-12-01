@@ -482,6 +482,23 @@ describe("overview page", () => {
     ]);
   });
 
+  // The Enter button of a note's costs fell under its title on a phone: every end of the
+  // attention list is a figure or a button that stays on its row's line.
+  it("keeps each attention row on one line on a phone", async () => {
+    await renderApp("/", { fetch: api(), width: 390 });
+    const attention = await screen.findByRole("article", { name: "Attention" });
+    await waitFor(() => {
+      expect(
+        attention.querySelectorAll('[data-ui="list-item"]').length,
+      ).toBeGreaterThan(0);
+    });
+
+    for (const row of attention.querySelectorAll('[data-ui="list-item"]')) {
+      expect(row).toHaveAttribute("data-end-placement", "beside");
+      expect(row).toHaveAttribute("data-truncate");
+    }
+  });
+
   it("offers only Hide for a widget on a phone", async () => {
     await renderApp("/", { fetch: api(), width: 390 });
     await userEvent.click(
