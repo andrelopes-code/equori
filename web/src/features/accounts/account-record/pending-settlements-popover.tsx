@@ -30,6 +30,9 @@ interface PendingSettlementsPopoverProps {
 
 // The settlements of the account after today, one group per date with the balance after it
 // (A275 PS4).
+// Review on Slotted issue #258: below 480 px with a coarse pointer this popover is a bottom sheet.
+// When the release unifies the sheet, compare it at 390 px with a bottom drawer: entrance, exit by
+// the scrim and by a pull (#257, #261), a pull from the body (#239) and the footer.
 export function PendingSettlementsPopover({
   groups,
   currency,

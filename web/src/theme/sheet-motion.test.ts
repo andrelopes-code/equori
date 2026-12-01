@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/theme/equori.gen.css", "utf8");
 
+// Workaround for Slotted issue #262: this test exists only for the sheet slide rule of
+// equori.theme.ts and is deleted with it.
 describe("sheet motion", () => {
   it("gives every bottom sheet the drawer's slide durations", () => {
     const selectors = selectorsDeclaring("--slotted-drawer-slide-duration");

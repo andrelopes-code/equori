@@ -125,3 +125,5 @@ Tailwind v4 utilities (ADR 032) serve a spacing tweak on one element (`<Text cla
 ## Slotted workarounds
 
 A defect whose cause lies in Slotted is reported as an issue in `andrelopes-code/slotted`, and the workaround in `web/` (code, CSS, theme rule or test) carries a comment that cites it: `Workaround for Slotted issue #N: <why the app does this>`. `src/testing/slotted-issues.test.ts` checks the form. When an installed Slotted version fixes the issue, the workaround, its comment and any test that exists only for it are removed in one commit whose body names the issue.
+
+A place that is not a workaround but depends on a behaviour an open issue changes carries `Review on Slotted issue #N: <what to check>`, in the same check. When the version that fixes the issue is installed, each such place is checked as its comment says and the comment is removed in the same commit.

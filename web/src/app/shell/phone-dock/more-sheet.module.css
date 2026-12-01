@@ -1,5 +1,7 @@
 @layer app {
   /* Android's modal sheet: no rule under its header. The corners are the theme's drawer radius. */
+  /* Review on Slotted issue #258: the rule colour is a drawer token; when a bottom sheet takes
+     tokens of its own (#262), check that this rule still reaches the sheet's header. */
   .sheet {
     --slotted-drawer-rule-color: transparent;
   }

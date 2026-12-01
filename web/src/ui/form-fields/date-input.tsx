@@ -21,6 +21,9 @@ interface DateInputProps {
 
 // FM-16: a date in a form is a date-picker. With shortcuts, the days most entries happened on sit
 // in the panel's shortcuts; the family adds Today before them.
+// Review on Slotted issue #258: below 480 px with a coarse pointer the picker's panel is a bottom
+// sheet. When the release unifies the sheet, compare it at 390 px with a bottom drawer: entrance,
+// exit by the scrim and by a pull (#257, #261), a pull from the body and the footer.
 export function DateInput({
   name,
   value,

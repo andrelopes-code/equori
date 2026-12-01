@@ -228,6 +228,9 @@ const chartActionsRowRule = `
 // A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
 // Workaround for Slotted issue #262: the sheet of a popover, menu, select or picker reads the
 // drawer's slide tokens and no sheet token exists, so the rule names every sheet presentation.
+// Review on Slotted issue #262: the reduced-motion preference (theme/motion.ts) sets only
+// --slotted-duration-*, so these two durations stay at 480 and 260 ms under it; the sheet tokens
+// that replace them should follow that preference.
 const sheetSlideRule = `
 [data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag],
 [data-presentation="sheet"] {

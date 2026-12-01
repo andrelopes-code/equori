@@ -19,13 +19,15 @@ function sources(): { file: string; text: string }[] {
   });
 }
 
-// A workaround cites the issue that tracks it in andrelopes-code/slotted
-// (docs/contributing/web.md, "Slotted workarounds").
-test("a workaround names its Slotted issue by number", () => {
+// A workaround, and a place to review when a release fixes an issue, cite the issue that tracks it
+// in andrelopes-code/slotted (docs/contributing/web.md, "Slotted workarounds").
+test("a workaround or a review point names its Slotted issue by number", () => {
   const malformed = sources().flatMap(({ file, text }) =>
-    [...text.matchAll(/Workaround for Slotted issue(?! #\d+\b)/g)].map(
-      () => file,
-    ),
+    [
+      ...text.matchAll(
+        /(?:Workaround for|Review on) Slotted issue(?! #\d+\b)/g,
+      ),
+    ].map(() => file),
   );
   assert.deepEqual(malformed, []);
 });
