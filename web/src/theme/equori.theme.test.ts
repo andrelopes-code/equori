@@ -526,3 +526,12 @@ test("a page container keeps a 16 px inset below 600 px", () => {
     "var(--slotted-space-6)",
   );
 });
+
+// Workaround for Slotted issue #263: a plain disclosure paints no chrome and still insets its
+// panel content by the control padding, so a card inside stood narrower than the cards beside it.
+test("a plain disclosure's panel content takes the column's width", () => {
+  assert.match(
+    css,
+    /\[data-ui="collapsible"\]\[data-variant="plain"\]:not\(\[data-toggle-placement="start"\]\) > \[data-part="panel"\] > \[data-part="content"\] \{\s*padding-inline: 0;/,
+  );
+});

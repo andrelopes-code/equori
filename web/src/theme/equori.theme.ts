@@ -239,6 +239,15 @@ const sheetSlideRule = `
 }
 `;
 
+// Workaround for Slotted issue #263: a plain disclosure paints no chrome and still insets its
+// panel content by the control padding, so a card inside stood narrower than the cards beside it.
+// The trigger keeps its padding for its hover fill; a start toggle keeps the label's indent.
+const plainCollapsibleRule = `
+[data-ui="collapsible"][data-variant="plain"]:not([data-toggle-placement="start"]) > [data-part="panel"] > [data-part="content"] {
+  padding-inline: 0;
+}
+`;
+
 export default extendTheme(
   defaultTheme,
   {
@@ -429,6 +438,7 @@ export default extendTheme(
       chartActionsRowRule,
       filterSheetRule,
       filterRuleSummaryRule,
+      plainCollapsibleRule,
       ...overlayItemRules,
     ],
   },

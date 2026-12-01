@@ -2310,6 +2310,10 @@
       border-end-end-radius: 0;
     }
 
+    [data-ui="collapsible"][data-variant="plain"]:not([data-toggle-placement="start"]) > [data-part="panel"] > [data-part="content"] {
+      padding-inline: 0;
+    }
+
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {
       --slotted-card-background: color-mix(in oklab, var(--slotted-text) 3%, transparent);
       --slotted-card-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);
