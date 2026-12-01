@@ -168,7 +168,12 @@ export function StatementsTab({
         </Table>
       )}
       <div>
-        <Button variant="outline" tone="secondary" onClick={onEarlier}>
+        <Button
+          variant="outline"
+          tone="secondary"
+          fullWidth={compact}
+          onClick={onEarlier}
+        >
           {t("card.earlier")}
         </Button>
       </div>

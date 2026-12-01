@@ -272,6 +272,14 @@ describe("CardPage", () => {
     });
   });
 
+  it("spreads the earlier-year button across the line on a phone", async () => {
+    await renderApp(`/cards/${cardID}`, { width: 390, fetch: api([]) });
+
+    expect(
+      await screen.findByRole("button", { name: catalogEn["card.earlier"] }),
+    ).toHaveAttribute("data-full-width");
+  });
+
   it("draws the account's cards as a stack", async () => {
     await renderApp(`/cards/${cardID}?tab=cards`, { fetch: api() });
     const stack = await findStack();

@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 
 import { PeriodChoices } from "@/ui/navigation/period-choices";
+import styles from "@/ui/navigation/period-control.module.css";
 import {
   holdsToday,
   periodLabel,
@@ -97,8 +98,9 @@ export function PeriodControl({
   }
 
   return (
-    <Inline gap={4} wrap="nowrap">
+    <Inline className={styles.control} gap={4} wrap="nowrap">
       <ButtonGroup
+        className={styles.steps}
         aria-label={t("transactions.filter.period")}
         variant="outline"
         tone="secondary"

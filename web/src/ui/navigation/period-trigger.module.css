@@ -3,6 +3,13 @@
     --slotted-button-widest-start: 6px; /* literal: the mark's width */
   }
 
+  /* On a phone the trigger takes what the steps leave of the line (period-control.module.css). */
+  @container slotted-page (max-width: 599px) {
+    .trigger {
+      flex: 1;
+    }
+  }
+
   .mark {
     flex: none;
     inline-size: 6px; /* literal: a whole-pixel circle; no token holds a dot size */

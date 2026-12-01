@@ -1,0 +1,13 @@
+@layer app {
+  /* A phone has no width to spare beside the control: the steps and the period take the line,
+     and Today keeps its own width at the end. */
+  @container slotted-page (max-width: 599px) {
+    .control {
+      flex: 1 1 100%;
+    }
+
+    .steps {
+      flex: 1;
+    }
+  }
+}

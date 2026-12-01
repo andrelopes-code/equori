@@ -419,6 +419,20 @@ describe("AccountPage", () => {
     ).toBeNull();
   });
 
+  it("spreads the ledger's load-more button across the line on a phone", async () => {
+    await renderApp(`/accounts/${checkingID}`, {
+      width: 390,
+      fetch: api({
+        "GET /api/v1/transactions": () =>
+          json(200, { items: [], next_cursor: "next" }),
+      }),
+    });
+
+    expect(
+      await screen.findByRole("button", { name: catalogEn["ledger.more"] }),
+    ).toHaveAttribute("data-full-width");
+  });
+
   it("names the account with its kind and when it was last reconciled", async () => {
     await renderApp(`/accounts/${checkingID}`, { fetch: api() });
     expect(

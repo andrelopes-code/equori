@@ -392,6 +392,7 @@ export function AccountLedger({
           <Button
             variant="outline"
             tone="secondary"
+            fullWidth={compact}
             loading={pages.isFetchingNextPage}
             onClick={() => void pages.fetchNextPage()}
           >
