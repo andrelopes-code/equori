@@ -66,8 +66,12 @@ func recordFixedIncome(svc *app.Service) tool.Tool {
 			"The user confirms first.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordFixedIncomeIn) (tool.Preview, error) {
-		pv, _, err := planFixedIncome(ctx, svc, booksID, in)
-		return pv, err
+		pv, a, err := planFixedIncome(ctx, svc, booksID, in)
+		if err != nil {
+			return pv, err
+		}
+
+		return pv, svc.CheckFixedIncome(ctx, booksID, a)
 	}, func(ctx context.Context, booksID int64, in recordFixedIncomeIn) (recordFixedIncomeOut, error) {
 		_, a, err := planFixedIncome(ctx, svc, booksID, in)
 		if err != nil {

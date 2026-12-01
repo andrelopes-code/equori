@@ -56,7 +56,8 @@ func Tools(svc *app.Service, files ConversationFile) []tool.Tool {
 
 // rehearsed builds a write tool whose preview runs its call on a copy of the ledger that is rolled
 // back (ADR 041). record_fixed_income is left out: its call defines a contract in Market data,
-// outside the ledger's transaction. import_investment_file previews by its own dry run.
+// outside the ledger's transaction, and its preview runs CheckFixedIncome. import_investment_file
+// previews by its own dry run.
 func rehearsed(svc *app.Service, build func(*app.Service) tool.Tool) tool.Tool {
 	return tool.Rehearsed(build(svc), func(ctx context.Context, fn func(tool.Tool) error) error {
 		return svc.DryRun(ctx, func(dry *app.Service) error { return fn(build(dry)) })

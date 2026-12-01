@@ -18,6 +18,8 @@ const (
 	tradePriceScale = 12
 )
 
+var errContractUndefined = errors.New("a dry run defines no contract")
+
 // FixedIncomeApplication is a new application or a contribution (A236 FC11).
 type FixedIncomeApplication struct {
 	ApplicationID, BrokerageID, CashAccountID uuid.UUID
@@ -40,6 +42,13 @@ type FixedIncomeResult struct {
 	Replayed      bool // true: the application existed and nothing was written
 }
 
+// undefinedContracts checks and prices contracts and defines none.
+type undefinedContracts struct{ Contracts }
+
+func (undefinedContracts) Define(context.Context, int64, Contract) error {
+	return errContractUndefined
+}
+
 // ApplyFixedIncome defines the contract of a new application and buys it with cash of the
 // brokerage, or buys more of a contract the book holds (A236 FC11 to FC14).
 func (s *Service) ApplyFixedIncome(
@@ -56,6 +65,27 @@ func (s *Service) ApplyFixedIncome(
 	}
 
 	return s.applyNewContract(ctx, booksID, a)
+}
+
+// CheckFixedIncome returns the refusal ApplyFixedIncome gives a and records nothing. The dry run
+// stops where a new contract would be defined in Market data, outside the ledger's transaction, so
+// the purchase of a new contract is checked by its confirmation only (ADR 041 R3).
+func (s *Service) CheckFixedIncome(
+	ctx context.Context,
+	booksID int64,
+	a FixedIncomeApplication,
+) error {
+	err := s.DryRun(ctx, func(dry *Service) error {
+		dry.contracts = undefinedContracts{s.contracts}
+		_, err := dry.ApplyFixedIncome(ctx, booksID, a)
+
+		return err
+	})
+	if errors.Is(err, errContractUndefined) {
+		return nil
+	}
+
+	return err
 }
 
 func (s *Service) contribute(
@@ -339,27 +369,6 @@ func tradeUnitPrice(amount money.Money, units int64, scale int) (money.Rate, err
 	}
 
 	return money.NewRate(mantissa, tradePriceScale)
-}
-
-// divHalfEven divides positive integers, rounding half to even; false when the result exceeds
-// int64.
-func divHalfEven(num, den *big.Int) (int64, bool) {
-	q, r := new(big.Int).QuoRem(num, den, new(big.Int))
-
-	switch r.Lsh(r, 1).Cmp(den) {
-	case 1:
-		q.Add(q, big.NewInt(1))
-	case 0:
-		if q.Bit(0) == 1 {
-			q.Add(q, big.NewInt(1))
-		}
-	}
-
-	return q.Int64(), q.IsInt64()
-}
-
-func pow10(n int) *big.Int {
-	return new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(n)), nil)
 }
 
 // FixedIncomeUnitPrice is the price a contribution to the contract of a book reads on a date.

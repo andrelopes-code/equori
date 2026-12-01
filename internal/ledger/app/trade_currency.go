@@ -130,3 +130,24 @@ func (s *Service) CashRate(
 
 	return s.cashRate(ctx, cash, settings.BaseCurrency, date, given)
 }
+
+// divHalfEven divides positive integers, rounding half to even; false when the result exceeds
+// int64.
+func divHalfEven(num, den *big.Int) (int64, bool) {
+	q, r := new(big.Int).QuoRem(num, den, new(big.Int))
+
+	switch r.Lsh(r, 1).Cmp(den) {
+	case 1:
+		q.Add(q, big.NewInt(1))
+	case 0:
+		if q.Bit(0) == 1 {
+			q.Add(q, big.NewInt(1))
+		}
+	}
+
+	return q.Int64(), q.IsInt64()
+}
+
+func pow10(n int) *big.Int {
+	return new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(n)), nil)
+}
