@@ -1,5 +1,5 @@
 import type { Sides } from "@/features/accounts/balance-sheet/balance-sheet";
-import { formatDate } from "@/i18n/format";
+import { formatDayMonthNumeric } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { FigureCard } from "@/ui/display/figure-card";
 import { FigureGrid } from "@/ui/display/figure-grid";
@@ -40,7 +40,7 @@ export function BalanceSheetFigures({
       ? t("balanceSheet.noComparison")
       : t("balanceSheet.compared", {
           amount: money(amount),
-          date: formatDate(beforeDate, locale),
+          date: formatDayMonthNumeric(beforeDate, locale),
         });
   return (
     <FigureGrid label={t("balanceSheet.figures")}>

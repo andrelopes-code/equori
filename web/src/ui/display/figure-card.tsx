@@ -10,24 +10,15 @@ import {
   StatCardTrend,
   StatCardValue,
 } from "@slotted/react/stat-card";
+import { use } from "react";
 import type { ReactNode } from "react";
 
+import { FigureRow } from "@/ui/display/figure-row";
+import { FigureRowsContext } from "@/ui/display/figure-rows-context";
 import { MoneyValue } from "@/ui/money/money-value";
 import type { MoneyAmount } from "@/ui/money/money-value";
 
-// One figure of a page: a label, a value, the line that says what it counts, and optionally the
-// change from the month before, a trend, and a door to the records.
-export function FigureCard({
-  label,
-  value,
-  note,
-  action,
-  delta,
-  trend,
-  goodWhen = "up",
-  attention,
-  loading = false,
-}: {
+export interface FigureCardProps {
   label: string;
   // Text as written, or an amount drawn with its symbol apart; undefined draws the family's empty state.
   value: string | MoneyAmount | undefined;
@@ -43,7 +34,28 @@ export function FigureCard({
   // channel (OV-04).
   attention?: "warning" | "danger" | undefined;
   loading?: boolean;
-}) {
+}
+
+// One figure of a page: a label, a value, the line that says what it counts, and optionally the
+// change from the month before, a trend, and a door to the records. Inside the phone panel of a
+// FigureGrid it is a row (spec 2026-12-01-phone-figures-design, PF1).
+export function FigureCard(props: FigureCardProps) {
+  const asRow = use(FigureRowsContext);
+
+  if (asRow) return <FigureRow {...props} />;
+
+  const {
+    label,
+    value,
+    note,
+    action,
+    delta,
+    trend,
+    goodWhen = "up",
+    attention,
+    loading = false,
+  } = props;
+
   return (
     <StatCard
       size="sm"
