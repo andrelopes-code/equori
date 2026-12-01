@@ -23,6 +23,9 @@ interface PendingSettlementsPopoverProps {
   scale: number;
   // The page held more transactions than it lists (A275 PS5).
   more: boolean;
+  // A row of the Accounts list opens the popover from its note, a word of its text (A275 PS6);
+  // without it the trigger is the button "A liquidar".
+  note?: string;
 }
 
 // The settlements of the account after today, one group per date with the balance after it
@@ -32,17 +35,24 @@ export function PendingSettlementsPopover({
   currency,
   scale,
   more,
+  note,
 }: PendingSettlementsPopoverProps) {
   const t = useT();
 
   return (
     <Popover align="end" presentation="auto">
       <PopoverTrigger
-        render={(props) => (
-          <Button {...props} size="sm" tone="secondary" variant="ghost">
-            {t("account.pending.open")}
-          </Button>
-        )}
+        render={(props) =>
+          note === undefined ? (
+            <Button {...props} size="sm" tone="secondary" variant="ghost">
+              {t("account.pending.open")}
+            </Button>
+          ) : (
+            <Button {...props} inline tone="secondary" variant="ghost">
+              {note}
+            </Button>
+          )
+        }
       />
       <PopoverLayer>
         <PopoverContent>

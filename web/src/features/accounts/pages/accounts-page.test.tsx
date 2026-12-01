@@ -177,21 +177,20 @@ describe("AccountsPage", () => {
     });
   });
 
-  // A275 PS6: a row with a pending settlement reads the balance at the institution, the balance
-  // after the settlements and the button that lists them.
+  // A275 PS6: a row with a pending settlement reads the balance at the institution and, under it,
+  // the balance after the settlements as the one trigger of their list: no button widens the row.
   it("reads the settled balance of a row with pending settlements", async () => {
     await renderApp("/accounts", { fetch: api([], pendingRoutes) });
 
-    const note = await screen.findByText("R$5,240.55 after settlement");
+    const note = await screen.findByRole("button", {
+      name: "R$5,240.55 after settlement",
+    });
     const row = note.closest("tr") as HTMLElement;
 
     expect(row.textContent).toContain("5,000.00");
+    expect(within(row).getAllByRole("button")).toHaveLength(1);
 
-    await userEvent.click(
-      within(row).getByRole("button", {
-        name: catalogEn["account.pending.open"],
-      }),
-    );
+    await userEvent.click(note);
     const list = await screen.findByRole("dialog", {
       name: catalogEn["account.pending.title"],
     });
@@ -200,8 +199,8 @@ describe("AccountsPage", () => {
     expect(within(list).getByText("Balance R$5,240.55")).toBeInTheDocument();
   });
 
-  // A275 PS6: on a phone the whole row is a link, so it keeps the note and leaves the button to
-  // the account page.
+  // A275 PS6: on a phone the whole row is a link, so its note is text and the list stays on the
+  // account page.
   it("reads the settled balance of a row with pending settlements on a phone", async () => {
     await renderApp("/accounts", { fetch: api([], pendingRoutes), width: 390 });
 
@@ -209,11 +208,7 @@ describe("AccountsPage", () => {
     const row = note.closest("li") as HTMLElement;
 
     expect(row.textContent).toContain("5,000.00");
-    expect(
-      within(row).queryByRole("button", {
-        name: catalogEn["account.pending.open"],
-      }),
-    ).toBeNull();
+    expect(within(row).queryByRole("button")).toBeNull();
   });
 
   it("reads the settled balances when the basis says so", async () => {

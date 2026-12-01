@@ -97,7 +97,11 @@ export function SheetAccountListItem({
               />
             </Text>
             {settlement !== undefined && (
-              <RowSettlementNote after={settlement.after} scale={scale} />
+              <RowSettlementNote
+                settlement={settlement}
+                scale={scale}
+                interactive={false}
+              />
             )}
             {parent ? (
               <Text size="xs" tone="muted">

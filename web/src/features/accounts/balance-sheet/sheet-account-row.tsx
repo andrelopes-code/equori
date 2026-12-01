@@ -12,7 +12,6 @@ import { Text } from "@slotted/react/typography";
 import { AccountAvatar } from "@/features/accounts/account-mark/account-avatar";
 import { AccountLink } from "@/features/accounts/account-mark/account-link";
 import { AccountRowStatus } from "@/features/accounts/account-mark/account-row-status";
-import { PendingSettlementsPopover } from "@/features/accounts/account-record/pending-settlements-popover";
 import { AccountTrend } from "@/features/accounts/balance-sheet/account-trend";
 import { RowSettlementNote } from "@/features/accounts/balance-sheet/row-settlement-note";
 import type { SheetLine } from "@/features/accounts/balance-sheet/sheet-lines";
@@ -142,14 +141,6 @@ export function SheetAccountRow({
               scale={scale(amount.currency)}
             />
           )}
-          {settlement !== undefined && (
-            <PendingSettlementsPopover
-              groups={settlement.groups}
-              currency={amount.currency}
-              scale={scale(amount.currency)}
-              more={settlement.more}
-            />
-          )}
           <Stack gap={0} align="end">
             <Text size="sm" weight={parent ? "semibold" : "regular"}>
               <MoneyFigure
@@ -158,9 +149,6 @@ export function SheetAccountRow({
                 scale={scale(amount.currency)}
               />
             </Text>
-            {settlement !== undefined && (
-              <RowSettlementNote after={settlement.after} scale={scale} />
-            )}
             {parent && (
               <Text size="xs" tone="muted">
                 {t("balanceSheet.sumOfSubAccounts")}
@@ -171,6 +159,15 @@ export function SheetAccountRow({
             )}
           </Stack>
         </Inline>
+        {/* A275 PS6: the note is wider than the amount, so it takes a line of its own under the
+            trend and the amount; beside the trend it would overflow the 15rem of the column. */}
+        {settlement !== undefined && (
+          <RowSettlementNote
+            settlement={settlement}
+            scale={scale}
+            interactive
+          />
+        )}
       </TableCell>
 
       {yieldColumn && (
