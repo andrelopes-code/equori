@@ -70,6 +70,9 @@ export function FilterList({
       size="full"
       // The search takes no focus on opening: the keyboard opens only when the reader touches it.
       initialFocus="container"
+      // A bottom sheet without a footer of its own ends in the drawer's close button, which here
+      // closes only the list: it names the way back.
+      messages={{ close: t("transactions.filters.back") }}
       onOpenChange={handleOpenChange}
     >
       <DrawerPanel>

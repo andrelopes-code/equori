@@ -68,6 +68,10 @@ describe("PhoneFilters", () => {
       name: "Search accounts or categories",
     });
     expect(document.activeElement).not.toBe(search);
+    // The drawer's own footer button closes only the list, so it names the way back.
+    expect(
+      screen.getAllByRole("button", { name: "Back to filters" }),
+    ).toHaveLength(2);
 
     await user.click(screen.getByRole("radio", { name: "Itau" }));
 
