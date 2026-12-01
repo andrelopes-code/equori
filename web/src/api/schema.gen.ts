@@ -6945,6 +6945,13 @@ export interface components {
             installment?: components["schemas"]["Installment"];
             /** @description The institution may still bill the posting on another statement: no line stated its bill, the statement is not reconciled and the posting is dated within 10 days before the closing date (A136). */
             provisional: boolean;
+            /**
+             * Format: uuid
+             * @description The payee of the transaction, absent when it has none.
+             */
+            payee_id?: string;
+            /** @description The accounts on the other side of the transaction, in posting order: the categories a client reads the line by. */
+            counter_account_ids: string[];
         };
         StatementDetail: components["schemas"]["StatementSummary"] & {
             postings: components["schemas"]["StatementPosting"][];

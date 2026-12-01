@@ -17,6 +17,7 @@ function line(role: Line["card_role"]): Line {
     card_role: role,
     amount: { amount: role === "charge" ? -1000 : 1000, currency: "BRL" },
     provisional: false,
+    counter_account_ids: [],
   };
 }
 

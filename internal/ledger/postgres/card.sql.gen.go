@@ -931,12 +931,27 @@ SELECT
     p.transaction_id,
     t.date,
     t.description,
+    t.payee_id,
     p.card_role,
     p.amount,
     p.installment_plan_id,
     p.installment_number,
     p.installment_count,
-    p.statement_basis
+    p.statement_basis,
+    -- The accounts on the other side of the transaction, in posting order: its categories.
+    array(
+        SELECT
+            o.account_id
+        FROM
+            ledger_posting o
+        WHERE
+            o.books_id = p.books_id
+            AND o.transaction_id = p.transaction_id
+            AND o.account_id <> p.account_id
+            AND NOT o.voided
+        ORDER BY
+            o.position
+    )::UUID[] AS counter_account_ids
 FROM
     ledger_posting p
     JOIN ledger_transaction t ON t.id = p.transaction_id
@@ -959,12 +974,14 @@ type ListStatementPostingsRow struct {
 	TransactionID     uuid.UUID
 	Date              time.Time
 	Description       string
+	PayeeID           uuid.NullUUID
 	CardRole          *string
 	Amount            int64
 	InstallmentPlanID uuid.NullUUID
 	InstallmentNumber *int16
 	InstallmentCount  *int16
 	StatementBasis    string
+	CounterAccountIds []uuid.UUID
 }
 
 func (q *Queries) ListStatementPostings(ctx context.Context, arg ListStatementPostingsParams) ([]ListStatementPostingsRow, error) {
@@ -980,12 +997,14 @@ func (q *Queries) ListStatementPostings(ctx context.Context, arg ListStatementPo
 			&i.TransactionID,
 			&i.Date,
 			&i.Description,
+			&i.PayeeID,
 			&i.CardRole,
 			&i.Amount,
 			&i.InstallmentPlanID,
 			&i.InstallmentNumber,
 			&i.InstallmentCount,
 			&i.StatementBasis,
+			&i.CounterAccountIds,
 		); err != nil {
 			return nil, err
 		}

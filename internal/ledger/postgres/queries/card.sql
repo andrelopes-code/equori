@@ -202,12 +202,27 @@ SELECT
     p.transaction_id,
     t.date,
     t.description,
+    t.payee_id,
     p.card_role,
     p.amount,
     p.installment_plan_id,
     p.installment_number,
     p.installment_count,
-    p.statement_basis
+    p.statement_basis,
+    -- The accounts on the other side of the transaction, in posting order: its categories.
+    array(
+        SELECT
+            o.account_id
+        FROM
+            ledger_posting o
+        WHERE
+            o.books_id = p.books_id
+            AND o.transaction_id = p.transaction_id
+            AND o.account_id <> p.account_id
+            AND NOT o.voided
+        ORDER BY
+            o.position
+    )::UUID[] AS counter_account_ids
 FROM
     ledger_posting p
     JOIN ledger_transaction t ON t.id = p.transaction_id

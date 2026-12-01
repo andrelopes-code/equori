@@ -47,6 +47,9 @@ type StatementPosting struct {
 	Installment   *domain.InstallmentRef
 	Basis         string // the source that chose the statement (A136)
 	Provisional   bool   // derived by Statement from Basis (A136)
+	PayeeID       *uuid.UUID
+	// The accounts on the other side of the transaction: what the line is read by elsewhere.
+	CounterAccountIDs []uuid.UUID
 }
 
 // PlanInstallment is one installment of a plan with the statement it is billed on.

@@ -11,6 +11,7 @@ function line(role: StatementLine["card_role"], amount: number): StatementLine {
     card_role: role,
     amount: { amount, currency: "BRL" },
     provisional: false,
+    counter_account_ids: [],
   };
 }
 

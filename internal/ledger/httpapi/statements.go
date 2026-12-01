@@ -270,8 +270,10 @@ func fillStatementPostings(
 			CardRole: StatementPostingCardRole(
 				p.CardRole,
 			),
-			Amount:      Money{Amount: p.Amount, Currency: string(a.Instrument)},
-			Provisional: p.Provisional,
+			Amount:            Money{Amount: p.Amount, Currency: string(a.Instrument)},
+			Provisional:       p.Provisional,
+			PayeeId:           p.PayeeID,
+			CounterAccountIds: p.CounterAccountIDs,
 		}
 		if p.Installment != nil {
 			sp.Installment = &Installment{

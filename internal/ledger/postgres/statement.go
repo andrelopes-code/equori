@@ -229,6 +229,10 @@ func (r *Repository) StatementPostings(
 		out[i] = app.StatementPosting{
 			TransactionID: row.TransactionID, Date: row.Date, Description: row.Description,
 			CardRole: deref(row.CardRole), Amount: row.Amount, Basis: row.StatementBasis,
+			CounterAccountIDs: row.CounterAccountIds,
+		}
+		if row.PayeeID.Valid {
+			out[i].PayeeID = &row.PayeeID.UUID
 		}
 		if row.InstallmentPlanID.Valid && row.InstallmentNumber != nil &&
 			row.InstallmentCount != nil {

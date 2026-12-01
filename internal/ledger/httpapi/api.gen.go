@@ -2512,11 +2512,17 @@ type StatementPlacement struct {
 
 // StatementPosting defines model for StatementPosting.
 type StatementPosting struct {
-	Amount      Money                    `json:"amount"`
-	CardRole    StatementPostingCardRole `json:"card_role"`
-	Date        openapi_types.Date       `json:"date"`
-	Description string                   `json:"description"`
-	Installment *Installment             `json:"installment,omitempty"`
+	Amount   Money                    `json:"amount"`
+	CardRole StatementPostingCardRole `json:"card_role"`
+
+	// CounterAccountIds The accounts on the other side of the transaction, in posting order: the categories a client reads the line by.
+	CounterAccountIds []openapi_types.UUID `json:"counter_account_ids"`
+	Date              openapi_types.Date   `json:"date"`
+	Description       string               `json:"description"`
+	Installment       *Installment         `json:"installment,omitempty"`
+
+	// PayeeId The payee of the transaction, absent when it has none.
+	PayeeId *openapi_types.UUID `json:"payee_id,omitempty"`
 
 	// Provisional The institution may still bill the posting on another statement: no line stated its bill, the statement is not reconciled and the posting is dated within 10 days before the closing date (A136).
 	Provisional   bool               `json:"provisional"`

@@ -12,6 +12,7 @@ const base: Line = {
   card_role: "charge",
   amount: { amount: -100000, currency: "BRL" },
   provisional: false,
+  counter_account_ids: [],
 };
 
 const t = (key: string, vars?: Record<string, string | number>) =>
