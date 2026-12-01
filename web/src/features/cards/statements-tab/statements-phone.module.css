@@ -1,0 +1,294 @@
+@layer app {
+  /* The statements of a card in the compact size class: what asks for action first, the coming
+     statements folded into one row, then the history. */
+  .list {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--slotted-space-6);
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slotted-space-3);
+  }
+
+  .heading {
+    margin: 0;
+    /* The heading starts on the line of the rows' text, inside the panel's border. */
+    padding-inline: calc(
+      var(--slotted-space-6) + var(--slotted-border-width-thin)
+    );
+    font-size: var(--slotted-font-size-md);
+    font-weight: var(--slotted-font-weight-medium);
+    line-height: var(--slotted-line-height-md);
+    color: var(--slotted-text-muted);
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    margin: 0;
+    padding: 0;
+    border: var(--slotted-border-width-thin) solid
+      var(--equori-panel-border-color, var(--slotted-border-subtle));
+    border-radius: var(--slotted-radius-lg);
+    background: var(--equori-panel-surface, var(--slotted-surface-raised));
+    box-shadow: var(--equori-panel-shadow, none);
+    list-style: none;
+  }
+
+  .panel > li + li {
+    border-block-start: var(--slotted-border-width-thin) solid
+      var(--slotted-border-subtle);
+  }
+
+  /* A row opens its statement: the month and the amount on the first line, one line of meaning
+     under them only when there is something to say. */
+  .row {
+    display: grid;
+    grid-template-areas:
+      "title amount"
+      "meta meta";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    column-gap: var(--slotted-space-5);
+    row-gap: var(--slotted-space-1);
+    box-sizing: border-box;
+    /* The row is the family's link, which sizes itself to its text; it spans the panel so the
+       amounts of every row end on one line. */
+    inline-size: 100%;
+    block-size: 4rem; /* literal: two lines and 8 px or more above and below them (M9) */
+    padding-inline: var(--slotted-space-6);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .row:not(:has(> .meta)) {
+    block-size: 3.25rem; /* literal: one line in a 44 px or taller target (mobile.md M5) */
+  }
+
+  .row:focus-visible {
+    outline: var(--slotted-focus-ring-width) solid
+      var(--slotted-focus-ring-color);
+    outline-offset: calc(-1 * var(--slotted-focus-ring-width));
+  }
+
+  .title,
+  .meta {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .title {
+    grid-area: title;
+    font-size: var(--slotted-font-size-xl);
+    line-height: var(--slotted-line-height-xl);
+    color: var(--slotted-text);
+  }
+
+  .amount {
+    display: inline-flex;
+    grid-area: amount;
+    justify-self: end;
+    align-items: center;
+    gap: var(--slotted-space-4);
+    font-size: var(--slotted-font-size-xl);
+    font-weight: var(--slotted-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--slotted-line-height-xl);
+    color: var(--slotted-text);
+    white-space: nowrap;
+  }
+
+  /* A paid statement's amount against the largest of the history shown, so months compare at a
+     glance; the amount beside it is the value. */
+  .share {
+    inline-size: 3rem; /* literal: the bar's full length, short enough for 320 px */
+    block-size: var(--slotted-space-3);
+    border-radius: var(--slotted-radius-full);
+    background: var(--slotted-border-subtle);
+    overflow: clip;
+  }
+
+  /* On the narrowest phones the bar gives its length to the month's name. */
+  @container (width < 22rem) {
+    .share {
+      inline-size: 1.5rem; /* literal: still long enough to tell a short month from a long one */
+    }
+  }
+
+  .shareFill {
+    display: block;
+    block-size: 100%;
+    inline-size: var(--share, 0%);
+    border-radius: inherit;
+    background: color-mix(
+      in oklab,
+      var(--slotted-tone-accent-text) 55%,
+      transparent
+    );
+  }
+
+  .meta {
+    grid-area: meta;
+    font-size: var(--slotted-font-size-md);
+    line-height: var(--slotted-line-height-md);
+    color: var(--slotted-text-muted);
+  }
+
+  .row[data-tone="danger"] :is(.amount, .meta) {
+    color: var(--slotted-tone-danger-text);
+  }
+
+  .row[data-tone="warning"] .meta {
+    color: var(--slotted-tone-warning-text);
+  }
+
+  /* The coming statements folded into one row; it opens in place. */
+  .fold {
+    display: grid;
+    grid-template-areas:
+      "title amount"
+      "meta icon";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: center;
+    column-gap: var(--slotted-space-5);
+    row-gap: var(--slotted-space-1);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 4rem; /* literal: the height of a two-line row */
+    margin: 0;
+    padding-inline: var(--slotted-space-6);
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+  }
+
+  /* The chevron sits under the amount, so the amounts of every row end on one line. */
+  .fold .icon {
+    display: inline-flex;
+    grid-area: icon;
+    justify-self: end;
+    color: var(--slotted-text-muted);
+  }
+
+  .fold[aria-expanded="true"] .icon {
+    rotate: 180deg;
+  }
+
+  .more {
+    align-self: flex-start;
+  }
+
+  /* Concept B: the statement that asks for action, or the open one, leads the list. */
+  .lead {
+    display: grid;
+    grid-template-areas:
+      "label label"
+      "value value"
+      "meta meta"
+      "cycle cycle";
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--slotted-space-2);
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--slotted-space-6);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lead[data-tone="danger"] {
+    background: var(--slotted-tone-danger-surface);
+  }
+
+  .lead[data-tone="warning"] {
+    background: var(--slotted-tone-warning-surface);
+  }
+
+  .leadLabel {
+    grid-area: label;
+    font-size: var(--slotted-font-size-lg);
+    line-height: var(--slotted-line-height-lg);
+    color: var(--slotted-text-muted);
+  }
+
+  .leadValue {
+    grid-area: value;
+    font-size: var(--slotted-font-size-4xl);
+    font-weight: var(--slotted-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--slotted-line-height-2xl);
+    color: var(--slotted-text);
+    white-space: nowrap;
+  }
+
+  .unit {
+    font-size: var(--slotted-font-size-xl);
+    font-weight: var(--slotted-font-weight-medium);
+    color: var(--slotted-text-muted);
+  }
+
+  .lead .meta {
+    white-space: nowrap;
+  }
+
+  .lead[data-tone="danger"] :is(.leadValue, .meta) {
+    color: var(--slotted-tone-danger-text);
+  }
+
+  .lead[data-tone="warning"] .meta {
+    color: var(--slotted-tone-warning-text);
+  }
+
+  /* How far the cycle has run, from the last closing to the next. */
+  .cycle {
+    grid-area: cycle;
+    block-size: var(--slotted-space-3);
+    margin-block-start: var(--slotted-space-3);
+    border-radius: var(--slotted-radius-full);
+    background: var(--slotted-border-subtle);
+    overflow: clip;
+  }
+
+  .cycleFill {
+    display: block;
+    block-size: 100%;
+    inline-size: var(--cycle, 0%);
+    border-radius: inherit;
+    background: var(--slotted-tone-accent-text);
+  }
+
+  .placeholderRow {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--slotted-space-3);
+    box-sizing: border-box;
+    block-size: 4rem; /* literal: the height of a two-line row */
+    padding-inline: var(--slotted-space-6);
+  }
+
+  .placeholderRow > :first-child {
+    inline-size: 9rem; /* literal: the width of a month and its year */
+  }
+
+  .placeholderRow > :last-child {
+    inline-size: 6rem; /* literal: the width of a due date line */
+  }
+
+  .empty {
+    margin: 0;
+    padding: var(--slotted-space-6);
+    font-size: var(--slotted-font-size-xl);
+    line-height: var(--slotted-line-height-xl);
+    color: var(--slotted-text-muted);
+  }
+}
