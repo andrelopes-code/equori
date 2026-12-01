@@ -63,8 +63,12 @@ func saveContributionPlan(svc *app.Service) tool.Tool {
 			"The user confirms first.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in saveContributionPlanIn) (tool.Preview, error) {
-		pv, _, err := planContributionSave(ctx, svc, booksID, in)
-		return pv, err
+		pv, p, err := planContributionSave(ctx, svc, booksID, in)
+		if err != nil {
+			return pv, err
+		}
+
+		return pv, svc.CheckContributionPlan(ctx, booksID, p)
 	}, func(ctx context.Context, booksID int64, in saveContributionPlanIn) (contributionView, error) {
 		_, p, err := planContributionSave(ctx, svc, booksID, in)
 		if err != nil {

@@ -156,9 +156,7 @@ func (s *Service) SaveContributionPlan(
 	booksID int64,
 	p domain.Plan,
 ) (ContributionView, error) {
-	p, ab, base, err := s.prepareContribution(ctx, booksID, p, func(base money.Currency) bool {
-		return p.Amount == nil || p.Amount.Currency() == base
-	})
+	p, ab, base, err := s.prepareContribution(ctx, booksID, p, savedAmountIn(p))
 	if err != nil {
 		return ContributionView{}, err
 	}
@@ -175,6 +173,19 @@ func (s *Service) SaveContributionPlan(
 	}
 
 	return s.contributionView(ctx, booksID, ab, p, base, false)
+}
+
+// CheckContributionPlan returns the refusal SaveContributionPlan gives p before it stores it. The
+// call is not rehearsed, since it asks Market data for sentiment indexes (ADR 041 R3).
+func (s *Service) CheckContributionPlan(ctx context.Context, booksID int64, p domain.Plan) error {
+	_, _, _, err := s.prepareContribution(ctx, booksID, p, savedAmountIn(p))
+
+	return err
+}
+
+// savedAmountIn accepts a plan without an amount or with one in the base currency.
+func savedAmountIn(p domain.Plan) func(base money.Currency) bool {
+	return func(base money.Currency) bool { return p.Amount == nil || p.Amount.Currency() == base }
 }
 
 // PreviewContribution values the plan p and splits amount over it without storing either.
