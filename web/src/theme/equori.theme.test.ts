@@ -125,6 +125,24 @@ test("the sticky header of a table is opaque and an unpinned header stays transp
   );
 });
 
+// Workaround for Slotted issue #235: a dashboard widget's message rule draws the hidden message of
+// a ready stat card inside it, so the figure repeated its comparison.
+test("a stat card's hidden message is not drawn inside a dashboard widget", () => {
+  assert.match(
+    css,
+    /\[data-ui="stat-card"\]:is\(\[data-loading\], \[data-status="ready"\]\) \[data-part="message"\] \{\s*display: none;/,
+  );
+});
+
+// Workaround for Slotted issue #236: the stat card's own display rules draw a hidden trend and a
+// hidden delta, so a card with no value kept the box of its trend.
+test("a stat card's hidden trend and delta are not drawn", () => {
+  assert.match(
+    css,
+    /\[data-ui="stat-card"\]:not\(\[data-status="ready"\]\) \[data-part="delta"\],\s*\[data-ui="stat-card"\]:not\(\[data-loading\], \[data-status="ready"\]\) \[data-part="trend"\] \{\s*display: none;/,
+  );
+});
+
 test("a raised toast and the palette are materials over the page", () => {
   assert.match(
     css,
