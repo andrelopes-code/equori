@@ -3,6 +3,13 @@
      its colour, each account drawn by what it is, sub-accounts on a rail under their parent.
      Three columns shared by every row of a group: the mark, the words, and the figures (the
      amount above, its graphic below, both ending on one line). */
+  /* The groups while they load stand at the page's gap, as the loaded groups do. */
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slotted-page-gap, var(--slotted-space-6));
+  }
+
   .group {
     --group: var(--slotted-tone-accent-text);
 
@@ -167,6 +174,9 @@
   }
 
   .mark {
+    /* The size of the account mark it holds: 1.5 targets, 24 px below 22rem (account-mark). */
+    --slotted-mark-size: calc(var(--slotted-target-min) * 1.5);
+
     display: grid;
     grid-area: mark;
     place-items: center;
@@ -357,6 +367,10 @@
 
     .row[data-parent] .mark::after {
       inset-block-start: calc(50% + var(--slotted-target-min) / 2);
+    }
+
+    .mark {
+      --slotted-mark-size: var(--slotted-target-min);
     }
 
     :is(.name, .amount) {

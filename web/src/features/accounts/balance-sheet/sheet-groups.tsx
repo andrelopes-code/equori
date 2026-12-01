@@ -1,5 +1,6 @@
 import type { components } from "@/api/schema.gen";
 import { MapGroup } from "@/features/accounts/sheet-map/map-group";
+import { MapPlaceholder } from "@/features/accounts/sheet-map/map-placeholder";
 import { BalanceGroupTable } from "@/features/accounts/balance-sheet/balance-group-table";
 import styles from "@/features/accounts/balance-sheet/balance-sheet.module.css";
 import { SheetGroupsPlaceholder } from "@/features/accounts/balance-sheet/sheet-groups-placeholder";
@@ -36,7 +37,11 @@ export function SheetGroups({
   const sheetView = useSheetView();
 
   if (sections === undefined || scale === null) {
-    return <SheetGroupsPlaceholder />;
+    return compact || !pageWide ? (
+      <MapPlaceholder />
+    ) : (
+      <SheetGroupsPlaceholder />
+    );
   }
 
   return (

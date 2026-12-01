@@ -145,6 +145,27 @@ describe("AccountsPage", () => {
     expect(row?.querySelectorAll('[data-ui="skeleton"]')).toHaveLength(5);
   });
 
+  // Spec 2026-12-01-phone-accounts-design, PA9: the wait takes the anatomy of the money map.
+  it("reserves the rows of the money map while the balances load on a phone", async () => {
+    await renderApp("/accounts", {
+      width: 390,
+      fetch: api([], {
+        "GET /api/v1/balances": () => new Promise<Response>(() => undefined),
+      }),
+    });
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('[aria-busy="true"] li')).toHaveLength(
+        6,
+      );
+    });
+
+    const row = document.querySelector('[aria-busy="true"] li');
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(row?.querySelectorAll('[data-ui="skeleton"]')).toHaveLength(5);
+  });
+
   it("compares with the balances of 30 days earlier", async () => {
     const queries: URLSearchParams[] = [];
     await renderApp("/accounts", { fetch: api(queries) });
