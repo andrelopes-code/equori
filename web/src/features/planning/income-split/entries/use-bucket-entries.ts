@@ -6,14 +6,18 @@ export interface EntriesTarget {
   month: string;
 }
 
-// The entries drawer of Track: which bucket and month it shows; undefined while it is closed.
+// The entries drawer of Track: which bucket and month it shows, and whether it stands open. The
+// target outlives the close, so the drawer plays its exit with the last bucket on screen.
 export function useBucketEntries() {
   const [target, setTarget] = useState<EntriesTarget | undefined>();
+  const [shown, setShown] = useState(false);
 
   return {
     target,
+    shown,
     open: (bucket: string, month: string) => {
       setTarget({ bucket, month });
+      setShown(true);
     },
     setMonth: (month: string) => {
       setTarget((current) =>
@@ -21,7 +25,7 @@ export function useBucketEntries() {
       );
     },
     close: () => {
-      setTarget(undefined);
+      setShown(false);
     },
   };
 }

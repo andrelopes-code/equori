@@ -55,6 +55,19 @@ describe("PhoneFilters", () => {
     }
   });
 
+  it("keeps the sheet on screen, closed, while it leaves", async () => {
+    const user = userEvent.setup();
+    await renderFilters({});
+
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    await screen.findByRole("dialog", { name: "Filters" });
+    await user.keyboard("{Escape}");
+
+    const drawer = document.querySelector('[data-ui="drawer"]');
+    expect(drawer).not.toBeNull();
+    expect(drawer).not.toHaveAttribute("data-open");
+  });
+
   it("picks an account without focusing the search", async () => {
     const user = userEvent.setup();
     await renderFilters({});
@@ -82,6 +95,17 @@ describe("PhoneFilters", () => {
     expect(
       screen.getByRole("button", { name: "Filters (1)", hidden: true }),
     ).toBeInTheDocument();
+  });
+
+  it("picks a payee", async () => {
+    const user = userEvent.setup();
+    await renderFilters({});
+
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    await user.click(await screen.findByRole("button", { name: "Payee All" }));
+    await user.click(await screen.findByRole("radio", { name: "Padaria" }));
+
+    expect(searchState().payee_id).toBe(payeeID);
   });
 
   it("clears every filter and keeps the search text", async () => {

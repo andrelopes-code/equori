@@ -17,6 +17,7 @@ import { useAccountChoices } from "@/features/transactions/account-field/use-acc
 import type { MessageKey } from "@/i18n/catalog.en";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
+import { Presence } from "@/ui/dialogs/presence";
 
 type Account = components["schemas"]["Account"];
 
@@ -178,27 +179,29 @@ export function AccountField({
         </span>
       </button>
       {sentence}
-      {open && (
-        <AccountSheet
-          title={title}
-          context={context}
-          choices={choices}
-          value={value}
-          operation={operation}
-          compact={compact}
-          collator={collator}
-          loading={loading}
-          suggestion={suggestion}
-          scale={scale}
-          onPick={(id) => {
-            onChange(id);
-            setOpen(false);
-          }}
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
-      )}
+      <Presence value={open ? true : undefined}>
+        {() => (
+          <AccountSheet
+            title={title}
+            context={context}
+            choices={choices}
+            value={value}
+            operation={operation}
+            compact={compact}
+            collator={collator}
+            loading={loading}
+            suggestion={suggestion}
+            scale={scale}
+            onPick={(id) => {
+              onChange(id);
+              setOpen(false);
+            }}
+            onClose={() => {
+              setOpen(false);
+            }}
+          />
+        )}
+      </Presence>
     </div>
   );
 }

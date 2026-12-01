@@ -18,6 +18,7 @@ import { matchGroups } from "@/features/transactions/filter-sheet/filter-options
 import type { OptionGroup } from "@/features/transactions/filter-sheet/filter-options";
 import type { MessageKey } from "@/i18n/catalog.en";
 import { useT } from "@/i18n/i18n-provider";
+import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 
 import styles from "@/features/transactions/filter-sheet/filter-sheet.module.css";
 
@@ -53,6 +54,7 @@ export function FilterList({
   onBack,
 }: FilterListProps) {
   const t = useT();
+  const overlayOpen = useOverlayOpen();
   const [query, setQuery] = useState("");
 
   const shown = matchGroups(groups, query);
@@ -65,7 +67,7 @@ export function FilterList({
 
   return (
     <Drawer
-      open
+      open={overlayOpen}
       side="bottom"
       size="full"
       // The search takes no focus on opening: the keyboard opens only when the reader touches it.

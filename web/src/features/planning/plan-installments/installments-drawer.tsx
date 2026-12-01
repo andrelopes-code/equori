@@ -16,6 +16,7 @@ import { accountsQuery } from "@/features/accounts";
 import type { PlanFormat } from "@/features/planning/budget-plan/use-plan-format";
 import { InstallmentsTable } from "@/features/planning/plan-installments/installments-table";
 import { useT } from "@/i18n/i18n-provider";
+import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 
 type Installment = components["schemas"]["BudgetPlanInstallment"];
 
@@ -36,6 +37,7 @@ export function InstallmentsDrawer({
   format,
   onClose,
 }: InstallmentsDrawerProps) {
+  const overlayOpen = useOverlayOpen();
   const t = useT();
   const api = useApi();
   const accounts = useQuery(accountsQuery(api));
@@ -44,7 +46,7 @@ export function InstallmentsDrawer({
 
   return (
     <Drawer
-      open
+      open={overlayOpen}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}

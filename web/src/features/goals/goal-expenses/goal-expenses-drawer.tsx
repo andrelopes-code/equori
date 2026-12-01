@@ -17,6 +17,7 @@ import { formatDate } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
 import { FormNotice } from "@/ui/form-layout/form-notice";
+import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 
 interface GoalExpensesDrawerProps {
   goal: Goal;
@@ -31,6 +32,7 @@ export function GoalExpensesDrawer({
   scale,
   onClose,
 }: GoalExpensesDrawerProps) {
+  const overlayOpen = useOverlayOpen();
   const t = useT();
   const [locale] = useAppLocale();
   const fmt = useMoneyFormat();
@@ -47,7 +49,7 @@ export function GoalExpensesDrawer({
 
   return (
     <Drawer
-      open
+      open={overlayOpen}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}

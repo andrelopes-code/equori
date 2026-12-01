@@ -33,6 +33,7 @@ import { ChoiceSelect } from "@/ui/form-fields/choice-select";
 import type { MessageKey } from "@/i18n/catalog.en";
 import { useT } from "@/i18n/i18n-provider";
 import { FormNotice } from "@/ui/form-layout/form-notice";
+import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 
 type Payee = components["schemas"]["Payee"];
 type PayeeAlias = components["schemas"]["PayeeAlias"];
@@ -50,6 +51,7 @@ export function AliasesDrawer({
   aliases: readonly PayeeAlias[];
   onClose: () => void;
 }) {
+  const overlayOpen = useOverlayOpen();
   const t = useT();
   const create = useCreateAlias();
   const remove = useDeleteAlias();
@@ -61,7 +63,7 @@ export function AliasesDrawer({
 
   return (
     <Drawer
-      open
+      open={overlayOpen}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}

@@ -19,6 +19,7 @@ import { PlanOutsideRow } from "@/features/planning/income-split/plan-outside-ro
 import type { PlanFormat } from "@/features/planning/budget-plan/use-plan-format";
 import { InstallmentsDrawer } from "@/features/planning/plan-installments/installments-drawer";
 import { useT } from "@/i18n/i18n-provider";
+import { Presence } from "@/ui/dialogs/presence";
 
 type Installment = components["schemas"]["BudgetPlanInstallment"];
 
@@ -136,15 +137,17 @@ export function PlanBucketsTable({
         </TableBody>
       </TableContent>
 
-      {open && (
-        <InstallmentsDrawer
-          items={installments}
-          total={installmentsTotal}
-          month={month}
-          format={format}
-          onClose={handleClose}
-        />
-      )}
+      <Presence value={open ? true : undefined}>
+        {() => (
+          <InstallmentsDrawer
+            items={installments}
+            total={installmentsTotal}
+            month={month}
+            format={format}
+            onClose={handleClose}
+          />
+        )}
+      </Presence>
     </Table>
   );
 }

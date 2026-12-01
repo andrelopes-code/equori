@@ -27,6 +27,7 @@ import { PayeeActions } from "@/features/categories/payees/payee-actions";
 import { NewPayeeDialog } from "@/features/categories/payees/new-payee-dialog";
 import { payeesQuery } from "@/features/setup";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
+import { Presence } from "@/ui/dialogs/presence";
 
 type Payee = components["schemas"]["Payee"];
 
@@ -278,15 +279,17 @@ export function PayeesPage() {
           }}
         />
       )}
-      {aliasesOf !== null && (
-        <AliasesDrawer
-          payee={aliasesOf}
-          aliases={aliases.data ?? []}
-          onClose={() => {
-            setAliasesOf(null);
-          }}
-        />
-      )}
+      <Presence value={aliasesOf ?? undefined}>
+        {(payee) => (
+          <AliasesDrawer
+            payee={payee}
+            aliases={aliases.data ?? []}
+            onClose={() => {
+              setAliasesOf(null);
+            }}
+          />
+        )}
+      </Presence>
     </Page>
   );
 }

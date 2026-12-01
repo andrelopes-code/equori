@@ -9,6 +9,7 @@ import { GoalExpensesDrawer } from "@/features/goals/goal-expenses/goal-expenses
 import { formatDate } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
+import { Presence } from "@/ui/dialogs/presence";
 
 interface GoalSpentProps {
   goal: Goal;
@@ -68,15 +69,17 @@ export function GoalSpent({ goal, scale }: GoalSpentProps) {
         </Inline>
       )}
 
-      {open && (
-        <GoalExpensesDrawer
-          goal={goal}
-          scale={scale}
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
-      )}
+      <Presence value={open ? true : undefined}>
+        {() => (
+          <GoalExpensesDrawer
+            goal={goal}
+            scale={scale}
+            onClose={() => {
+              setOpen(false);
+            }}
+          />
+        )}
+      </Presence>
     </Stack>
   );
 }

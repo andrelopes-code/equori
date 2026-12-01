@@ -24,12 +24,19 @@ import {
 } from "@/features/transactions/filter-sheet/filter-options";
 import type { OptionGroup } from "@/features/transactions/filter-sheet/filter-options";
 import { FilterRow } from "@/features/transactions/filter-sheet/filter-row";
+import {
+  sectionIds,
+  sections,
+} from "@/features/transactions/filter-sheet/filter-sections";
+import type { Section } from "@/features/transactions/filter-sheet/filter-sections";
 import type {
   TransactionSearch,
   TransactionSearchDraft,
 } from "@/features/transactions/model/search";
 import { useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
+import { Presence } from "@/ui/dialogs/presence";
+import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 
 import styles from "@/features/transactions/filter-sheet/filter-sheet.module.css";
 
@@ -53,43 +60,6 @@ interface FilterSheetProps {
   onClose: () => void;
 }
 
-type Section = "account" | "payee" | "tag";
-
-const sectionIds: readonly Section[] = ["account", "payee", "tag"];
-
-const sections = {
-  account: {
-    field: "account_id",
-    list: "accounts",
-    label: "transactions.filters.accountOrCategory",
-    any: "transactions.filters.anyAccount",
-    all: "transactions.filters.allAccounts",
-    searchLabel: "transactions.filters.searchAccounts",
-    empty: "transactions.filters.noAccount",
-    failed: "transactions.filters.accountsFailed",
-  },
-  payee: {
-    field: "payee_id",
-    list: "payees",
-    label: "transactions.filter.payee",
-    any: "transactions.filters.anyPayee",
-    all: "transactions.filters.allPayees",
-    searchLabel: "transactions.filters.searchPayees",
-    empty: "transactions.filters.noPayee",
-    failed: "transactions.filters.payeesFailed",
-  },
-  tag: {
-    field: "tag",
-    list: "tags",
-    label: "transactions.filter.tag",
-    any: "transactions.filters.anyTag",
-    all: "transactions.filters.allTags",
-    searchLabel: "transactions.filters.searchTags",
-    empty: "transactions.filters.noTag",
-    failed: "transactions.filters.tagsFailed",
-  },
-} as const;
-
 export function FilterSheet({
   search,
   onSearchChange,
@@ -101,6 +71,7 @@ export function FilterSheet({
   const fmt = useMoneyFormat();
   const settings = useQuery(settingsQuery(useApi()));
   const scaleOf = useScale();
+  const overlayOpen = useOverlayOpen();
 
   const [open, setOpen] = useState<Section | "amount" | null>(null);
 
@@ -112,7 +83,6 @@ export function FilterSheet({
   const summary = amountSummary(search.amount_min, search.amount_max);
   const money = (amount: number) =>
     fmt.money({ amount, currency: currency ?? "" }, scale ?? 0);
-  const listed = open === null || open === "amount" ? null : sections[open];
 
   function handleClear() {
     onSearchChange(withoutFilters(search));
@@ -135,7 +105,7 @@ export function FilterSheet({
   return (
     <>
       <Drawer
-        open
+        open={overlayOpen}
         side="bottom"
         size="content"
         onOpenChange={(next) => {
@@ -195,37 +165,43 @@ export function FilterSheet({
         </DrawerPanel>
       </Drawer>
 
-      {open !== null && listed !== null && (
-        <FilterList
-          title={t(listed.label)}
-          searchLabel={t(listed.searchLabel)}
-          allLabel={t(listed.all)}
-          emptyKey={listed.empty}
-          failedKey={listed.failed}
-          groups={groups[open as Section]}
-          value={search[listed.field] ?? null}
-          pending={lists[listed.list].pending}
-          failed={lists[listed.list].failed}
-          onRetry={lists[listed.list].retry}
-          onChoose={(value) => {
-            handleChoose(listed.field, value);
-          }}
-          onBack={handleBack}
-        />
-      )}
+      <Presence value={open === null || open === "amount" ? undefined : open}>
+        {(section) => (
+          <FilterList
+            title={t(sections[section].label)}
+            searchLabel={t(sections[section].searchLabel)}
+            allLabel={t(sections[section].all)}
+            emptyKey={sections[section].empty}
+            failedKey={sections[section].failed}
+            groups={groups[section]}
+            value={search[sections[section].field] ?? null}
+            pending={lists[sections[section].list].pending}
+            failed={lists[sections[section].list].failed}
+            onRetry={lists[sections[section].list].retry}
+            onChoose={(value) => {
+              handleChoose(sections[section].field, value);
+            }}
+            onBack={handleBack}
+          />
+        )}
+      </Presence>
 
-      {open === "amount" && currency !== undefined && scale !== undefined && (
-        <AmountSheet
-          min={search.amount_min}
-          max={search.amount_max}
-          currency={currency}
-          scale={scale}
-          onApply={handleApplyAmount}
-          onRemove={() => {
-            handleApplyAmount(undefined, undefined);
-          }}
-          onBack={handleBack}
-        />
+      {currency !== undefined && scale !== undefined && (
+        <Presence value={open === "amount" ? true : undefined}>
+          {() => (
+            <AmountSheet
+              min={search.amount_min}
+              max={search.amount_max}
+              currency={currency}
+              scale={scale}
+              onApply={handleApplyAmount}
+              onRemove={() => {
+                handleApplyAmount(undefined, undefined);
+              }}
+              onBack={handleBack}
+            />
+          )}
+        </Presence>
       )}
     </>
   );

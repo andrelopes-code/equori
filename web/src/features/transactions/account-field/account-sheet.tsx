@@ -23,6 +23,7 @@ import type {
 } from "@/features/transactions/account-field/use-account-choices";
 import { useT } from "@/i18n/i18n-provider";
 import { useMediaQuery, wideQuery } from "@/ui/runtime/use-media-query";
+import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 
 // The list of accounts in a drawer: choosing one closes it. A phone takes it as a bottom sheet;
 // a wide screen, where a field opens it in compact mode, takes it as a side panel.
@@ -55,6 +56,7 @@ export function AccountSheet({
   onPick: (id: string) => void;
   onClose: () => void;
 }) {
+  const overlayOpen = useOverlayOpen();
   const t = useT();
   const wide = useMediaQuery(wideQuery);
   const [query, setQuery] = useState("");
@@ -78,7 +80,7 @@ export function AccountSheet({
 
   return (
     <Drawer
-      open
+      open={overlayOpen}
       side={wide ? "end" : "bottom"}
       // xl (two columns of wallet cards of at least 224 px) holds a row and a card per option.
       size={wide ? "xl" : "content"}

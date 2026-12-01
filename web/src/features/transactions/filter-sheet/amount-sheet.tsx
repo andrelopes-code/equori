@@ -13,6 +13,7 @@ import { Glyph } from "@slotted/react/icon";
 import { useState } from "react";
 
 import { useT } from "@/i18n/i18n-provider";
+import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 import { MoneyInput } from "@/ui/money/money-input";
 
 import styles from "@/features/transactions/filter-sheet/filter-sheet.module.css";
@@ -37,6 +38,7 @@ export function AmountSheet({
   onBack,
 }: AmountSheetProps) {
   const t = useT();
+  const overlayOpen = useOverlayOpen();
   const [from, setFrom] = useState(min ?? 0);
   const [to, setTo] = useState(max ?? 0);
 
@@ -52,7 +54,12 @@ export function AmountSheet({
   }
 
   return (
-    <Drawer open side="bottom" size="content" onOpenChange={handleOpenChange}>
+    <Drawer
+      open={overlayOpen}
+      side="bottom"
+      size="content"
+      onOpenChange={handleOpenChange}
+    >
       <DrawerPanel>
         <DrawerResizer />
 

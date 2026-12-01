@@ -38,6 +38,7 @@ import { useScale } from "@/features/setup";
 import { useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
 import { QueryError } from "@/ui/feedback/query-error";
+import { Presence } from "@/ui/dialogs/presence";
 
 interface BucketTrackProps {
   month: string;
@@ -71,6 +72,7 @@ export function BucketTrack({ month }: BucketTrackProps) {
     return <Skeleton shape="block" blockSize="18rem" />;
 
   const currency = history.data.currency;
+  const target = drawer.target;
   const money = (amount: number) =>
     fmt.money({ amount, currency }, scale(currency));
   const track = trackMonth(
@@ -162,16 +164,20 @@ export function BucketTrack({ month }: BucketTrackProps) {
         </Stack>
       </SectionBody>
 
-      {drawer.target !== undefined && (
-        <BucketEntriesDrawer
-          target={drawer.target}
-          rows={track.rows}
-          months={history.data.months.map((m) => m.month)}
-          categories={entries}
-          money={money}
-          onMonth={drawer.setMonth}
-          onClose={drawer.close}
-        />
+      {target !== undefined && (
+        <Presence value={drawer.shown ? true : undefined}>
+          {() => (
+            <BucketEntriesDrawer
+              target={target}
+              rows={track.rows}
+              months={history.data.months.map((m) => m.month)}
+              categories={entries}
+              money={money}
+              onMonth={drawer.setMonth}
+              onClose={drawer.close}
+            />
+          )}
+        </Presence>
       )}
     </Section>
   );

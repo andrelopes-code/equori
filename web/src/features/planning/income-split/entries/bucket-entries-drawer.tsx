@@ -23,6 +23,7 @@ import { useMonthNames } from "@/features/planning/income-split/use-month-names"
 import { useT } from "@/i18n/i18n-provider";
 import { ChoiceSelect } from "@/ui/form-fields/choice-select";
 import { QueryError } from "@/ui/feedback/query-error";
+import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 
 interface BucketEntriesDrawerProps {
   target: EntriesTarget;
@@ -46,6 +47,7 @@ export function BucketEntriesDrawer({
   onMonth,
   onClose,
 }: BucketEntriesDrawerProps) {
+  const overlayOpen = useOverlayOpen();
   const t = useT();
   const api = useApi();
   const outside = target.bucket === "outside";
@@ -68,7 +70,7 @@ export function BucketEntriesDrawer({
 
   return (
     <Drawer
-      open
+      open={overlayOpen}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
