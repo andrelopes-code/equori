@@ -1320,6 +1320,25 @@
                   "currency"
                 ],
                 "additionalProperties": false
+              },
+              "settled": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "description": "decimal amount in the instrument's scale, such as -1234.56"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "description": "currency or instrument code"
+                  }
+                },
+                "description": "balance in the account while a trade settles; balance is after it",
+                "required": [
+                  "amount",
+                  "currency"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [

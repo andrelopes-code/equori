@@ -156,6 +156,8 @@ type balanceView struct {
 	AccountName string     `json:"account_name"`
 	Class       string     `json:"class"`
 	Balance     tool.Money `json:"balance"`
+	// A275 PS8: the institution still holds the cash of a trade until its settlement date.
+	Settled tool.Money `json:"settled,omitzero" jsonschema:"balance in the account while a trade settles; balance is after it"`
 }
 
 type getBalancesOut struct {
@@ -200,12 +202,17 @@ func runGetBalances(
 		return getBalancesOut{}, err
 	}
 
+	settled, err := settledAmounts(ctx, svc, booksID, date, b)
+	if err != nil {
+		return getBalancesOut{}, err
+	}
+
 	_, all, err := allAccounts(ctx, svc, booksID)
 	if err != nil {
 		return getBalancesOut{}, err
 	}
 
-	views := buildBalanceViews(all, amounts, in)
+	views := buildBalanceViews(all, amounts, settled, in)
 
 	out := getBalancesOut{Date: tool.DateOf(date), Basis: string(b)}
 	out.Balances, out.NextCursor, err = tool.PageOf(
@@ -239,9 +246,36 @@ func loadBalanceAmounts(
 	return amounts, nil
 }
 
+// settledAmounts reads the settled balance of every account when the answer is on the basis
+// booked; on the basis settled it is empty.
+func settledAmounts(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	date time.Time,
+	b app.Basis,
+) (map[uuid.UUID]tool.Money, error) {
+	out := map[uuid.UUID]tool.Money{}
+	if b != app.BasisBooked {
+		return out, nil
+	}
+
+	balances, err := svc.BalancesAt(ctx, booksID, date, app.BasisSettled)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, bal := range balances {
+		out[bal.AccountID] = tool.MoneyOf(bal.Amount)
+	}
+
+	return out, nil
+}
+
 func buildBalanceViews(
 	all []domain.Account,
 	amounts map[uuid.UUID]tool.Money,
+	settled map[uuid.UUID]tool.Money,
 	in getBalancesIn,
 ) []balanceView {
 	views := []balanceView{}
@@ -251,12 +285,17 @@ func buildBalanceViews(
 			continue
 		}
 
-		views = append(views, balanceView{
+		v := balanceView{
 			AccountID:   a.ID.String(),
 			AccountName: a.Name,
 			Class:       string(a.Class),
 			Balance:     m,
-		})
+		}
+		if s, ok := settled[a.ID]; ok && s != m {
+			v.Settled = s
+		}
+
+		views = append(views, v)
 	}
 
 	return views
