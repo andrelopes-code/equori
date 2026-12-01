@@ -1,157 +1,244 @@
 Portuguese: [linux.pt-BR.md](linux.pt-BR.md)
 
-# Install on Linux
+# Install equori on Linux
 
-## Prerequisites
+One command installs equori with Docker Compose in the folder `~/equori`. The same command upgrades it later.
+
+## Requirements
 
 - Docker Engine with the Compose plugin: <https://docs.docker.com/engine/install/>.
-- The user in the `docker` group: <https://docs.docker.com/engine/install/linux-postinstall/>.
+- A user that runs Docker without `sudo`: <https://docs.docker.com/engine/install/linux-postinstall/>.
+- A 64-bit processor: x86 (amd64) or Arm (arm64).
 
-## Installation
+Both commands below print a version, without `sudo`, when Docker is ready:
 
-Run the command in a terminal:
+```sh
+docker compose version
+docker version --format '{{.Server.Version}}'
+```
+
+## Install
+
+Run in a terminal:
 
 ```sh
 curl -fsSL https://github.com/andrelopes-code/equori/releases/latest/download/install.sh | sh
 ```
 
-The command installs equori in `~/equori` and writes `compose.yaml`, `env.example`, `.env` and the folder `copies` there.
+The command prints one line per step: `Docker`, `Files of version <version>`, `Image`, `Containers` and `Answer on port <port>`. The download of the image is the longest step. The output ends with:
 
-At the end the command prints: "equori is installed in <dir>." and "Address: <url>".
+```text
+equori is installed in /home/<user>/equori.
+Address: http://127.0.0.1:8080/setup#token=<token>
+```
 
-Keep a copy of `<dir>/.env` apart from the backups: it holds the secret key, without which the bank connections cannot be read.
+The port is the first free one from 8080 to 8099. The command writes these files in `~/equori`:
+
+| File | Content |
+|---|---|
+| `compose.yaml` | The services `app` (equori) and `db` (PostgreSQL 18). Each upgrade replaces it. |
+| `.env` | The database password, the port and the secret key. No upgrade changes it. |
+| `env.example` | Every variable `.env` accepts, with its description ([configuration.md](configuration.md)). |
+| `copies/` | The encrypted copies of the backups ([backup.md](../operations/backup.md)). |
+| `install.log` | The output of the Docker commands of the last run. |
+
+Copy `.env` now to a place apart from the backups, such as a password manager or another disk. It holds the secret key. Without the key, equori cannot read the bank connections, the second factor or the copy password it stores.
 
 ## First access
 
-The browser opens the address with the token. The form asks for email, password, language, region, base currency, book name, time zone and the update check. While no user exists, running the command again prints the address again.
+On a computer with a desktop, the browser opens the address. Otherwise, copy the address from the output.
+
+The address answers only on the computer that runs equori (`127.0.0.1`). On a server without a browser, open an SSH tunnel from another computer, then open the address there:
+
+```sh
+ssh -L 8080:127.0.0.1:8080 <user>@<server>
+```
+
+Replace both `8080` with the port of the address. Access from a phone, from the local network or through a domain: [remote-access.md](../operations/remote-access.md).
+
+The form creates the first user, an administrator: email, password of at least 12 characters, language, region, base currency, book name, time zone and the check for new versions. The token of the address works until that user exists. While no user exists, a new run of the installation command prints the address again.
 
 ## Upgrade
 
-Run the installation command again. `serve` backs up the data before it migrates (ADR 022, B3).
+With the check for new versions on, the overview of an administrator shows a notice when a new version exists. Its button **How to upgrade** shows the command below.
 
-The command replaces `compose.yaml` and keeps `.env`. A change to the services goes in `compose.override.yaml` in the installation directory: Docker Compose merges that file over `compose.yaml`, and the command does not write it.
+Run the installation command again, from any folder:
+
+```sh
+curl -fsSL https://github.com/andrelopes-code/equori/releases/latest/download/install.sh | sh
+```
+
+- The second step names both versions: `Version 1.0.0 → 1.1.0`. `Version 1.1.0, already installed` means that no newer version exists.
+- The data stays. Before it changes the database, equori writes the backup `pre-migration-<date>-s<N>.dump` in the volume `backups`. The last 3 stay.
+- `.env` stays as it is. `compose.yaml` becomes the file of the new version. A change of your own to the services goes in `compose.override.yaml` in `~/equori`: Docker Compose merges that file over `compose.yaml`, and the command never writes it.
+
+A specific version replaces `latest/download` with `download/v<version>`:
+
+```sh
+curl -fsSL https://github.com/andrelopes-code/equori/releases/download/v1.0.0/install.sh | sh
+```
+
+`docker compose exec app equori version`, in `~/equori`, prints the version in use on its first line.
 
 ## Going back
 
-In the installation directory:
+1. Run the installation command of the earlier version, with `<version>` replaced by its number, such as `1.0.0`:
 
-1. Run the installation command of the earlier version, with `<version>` replaced by its number, such as `1.0.0`. When it ends with the address, equori is back on that version.
+   ```sh
+   curl -fsSL https://github.com/andrelopes-code/equori/releases/download/v<version>/install.sh | sh
+   ```
 
-```sh
-curl -fsSL https://github.com/andrelopes-code/equori/releases/download/v<version>/install.sh | sh
-```
+   When the output ends with the address, equori runs the earlier version and the steps below are not needed.
 
-2. When it stops with "equori did not answer", and the log lines above name "database schema is newer than this binary", the upgrade migrated the database: the earlier version refuses it (ADR 022, V4). The line also says "this binary knows up to <N>". List the backups and take the newest `pre-migration-<date>-s<N>.dump` with that `<N>`:
+2. When the upgrade changed the database, the earlier version refuses it. The command waits 180 seconds and stops with `equori did not answer`. The log lines above that message hold:
 
-```sh
-docker compose run --rm --no-deps --entrypoint ls app /backups
-```
+   ```text
+   database schema is newer than this binary: database at version <M>, this binary knows up to <N>
+   ```
 
-3. Restore it, with `<file>` replaced by its name. The data returns to the moment before the upgrade.
+3. In `~/equori`, list the backups:
 
-```sh
-docker compose stop app
-docker compose cp app:/backups/<file> .
-docker compose cp <file> db:/tmp/restore.dump
-docker compose exec -T db dropdb -U equori --force equori
-docker compose exec -T db createdb --template=template0 --locale-provider=builtin --builtin-locale=C.UTF-8 -U equori equori
-docker compose exec -T db pg_restore -U equori --no-owner --exit-on-error -d equori /tmp/restore.dump
-docker compose start app
-```
+   ```sh
+   docker compose run --rm --no-deps --entrypoint ls app /backups
+   ```
 
-## Start and stop
+4. Choose the newest file `pre-migration-<date>-s<number>.dump` whose number is at most `<N>`, the number after "knows up to".
 
-In the installation directory:
+5. Restore it, with `<file>` replaced by its name, then start equori:
 
-```sh
-docker compose stop
-docker compose start
-```
+   ```sh
+   docker compose stop app
+   docker compose run --rm app restore /backups/<file>
+   docker compose start app
+   ```
+
+The database returns to the moment before the upgrade. Records made after the upgrade are lost.
+
+## Everyday commands
+
+Each command runs in `~/equori` (`cd ~/equori`).
+
+| Task | Command |
+|---|---|
+| Stop equori | `docker compose stop` |
+| Start equori | `docker compose start` |
+| State of the services | `docker compose ps` |
+| Log | `docker compose logs app` |
+| Version in use | `docker compose exec app equori version` |
+| Backup now, into the volume `backups` | `docker compose exec app equori backup` |
+| Copy a backup to `~/equori` | `docker compose cp app:/backups/<file> .` |
+| Set a new password for a user | `docker compose exec app equori user set-password --email <email>` |
+| Remove the second factor of a user | `docker compose exec app equori user reset-second-factor --email <email>` |
+| Print the secret key | `docker compose exec app equori secrets key` |
+
+When the Docker service starts with the computer, it starts both services again, unless `docker compose stop` stopped them. Backups, copies and restore: [backup.md](../operations/backup.md).
 
 ## Removal
 
-- `docker compose down` keeps the data.
-- `docker compose down -v` deletes the database and the backups volume.
+In `~/equori`:
+
+- `docker compose down` removes the containers and keeps the data. The installation command installs again over the same data.
+- `docker compose down -v` also deletes the volumes: the database, the backups and the volume `appdata`. Nothing restores them.
+
+After `docker compose down -v`, `rm -rf ~/equori` deletes `.env` and the copies.
 
 ## Troubleshooting
 
-Each entry quotes the message printed by the installation command or by equori, then gives the correction. Every stop of the installation command ends with the line `How to fix: <url>` that links the entry.
+Every stop of the installation command ends with the line `How to fix: <link>`, which opens one entry below. Each entry quotes the message, then gives the fix.
 
 ### I1 Docker is not installed
 
 Message: "Docker is not installed or not on the PATH. Install Docker, then run this command again."
 
-Correction: Install Docker as in Prerequisites, then run the installation command again.
+Fix: Install Docker Engine and the Compose plugin as in [Requirements](#requirements), then run the installation command again.
 
 ### I2 Docker does not answer
 
 Message: "Docker does not answer. Start Docker Desktop, or on Linux start the docker service and add the user to the docker group."
 
-Correction: Start Docker Desktop, or on Linux start the docker service and add the user to the `docker` group, then run the installation command again.
+Fix:
+
+1. Start the service and add the user to the group `docker`:
+
+   ```sh
+   sudo systemctl enable --now docker
+   sudo usermod -aG docker "$USER"
+   ```
+
+2. Log out and log in again: the group applies to a new session only.
+3. Check that `docker info` runs without `sudo`, then run the installation command again.
 
 ### I3 Docker Compose v2 is missing
 
 Message: "Docker Compose v2 is missing: docker compose version fails. Install the Compose plugin."
 
-Correction: Install the Compose plugin until `docker compose version` succeeds, then run the installation command again.
+Fix: Install the package `docker-compose-plugin` of the Docker repository (<https://docs.docker.com/compose/install/linux/>). When `docker compose version` prints a version, run the installation command again.
 
 ### I5 compose.yaml without .env
 
-Message: "<dir> holds compose.yaml without .env: an installation made without this script. Write .env with the database password of that installation; the guide shows how."
+Message: "<folder> holds compose.yaml without .env: an installation made without this script. Write .env with the database password of that installation; the guide shows how."
 
-Steps:
+Cause: the folder holds an installation made by hand. A new database password does not open its database, so the command writes no `.env` there.
 
-1. Download `env.example` of the release into the installation directory: <https://github.com/andrelopes-code/equori/releases/latest/download/env.example>.
-2. Copy it to `.env`.
-3. Set `POSTGRES_PASSWORD` to the password of the earlier command: `change-me` in the earlier README, `equori` without one.
-4. Set `EQUORI_SECRET_KEY` to the output of `openssl rand -base64 32`.
-5. Set `EQUORI_PORT=8080`.
-6. Run the installation command again.
+Fix, in that folder:
+
+1. Download the template and copy it to `.env`:
+
+   ```sh
+   curl -fsSLo env.example https://github.com/andrelopes-code/equori/releases/latest/download/env.example
+   cp env.example .env
+   chmod 600 .env
+   ```
+
+2. In `.env`, set `POSTGRES_PASSWORD` to the password of that installation. The manual instructions of the README used `change-me`. An installation without the variable uses `equori`.
+3. Set `EQUORI_SECRET_KEY` to the output of `openssl rand -base64 32`.
+4. Set `EQUORI_PORT=8080`.
+5. Run the installation command again.
 
 ### I6 Download failed
 
 Message: "The download of <url> failed. Check the internet connection, then run this command again."
 
-Correction: Check the internet connection, then run the installation command again.
+Fix: Check that `curl -fsSI https://github.com` answers, then run the installation command again.
 
 ### I7 No free port
 
 Message: "Ports 8080 to 8099 are all in use. Stop a program that uses one of them, then run this command again."
 
-Correction: Stop a program that uses one of the ports 8080 to 8099, then run the installation command again.
+Fix: `sudo ss -ltnp | grep ':80[89][0-9] '` lists the programs on those ports. Stop one of them, then run the installation command again.
 
 ### I8 equori does not start
 
 Message: "equori did not answer on http://127.0.0.1:<port>/healthz within 180 seconds; its last log lines are above."
 
-Correction: Read the log lines printed above the message. `docker compose logs app` in the installation directory prints them again.
+Fix: The log lines above the message name the cause. `docker compose logs app`, in `~/equori`, prints them again. The entries below cover the frequent causes; "database schema is newer than this binary" is covered in [Going back](#going-back).
 
 ### C1 Invalid configuration
 
-Message: `invalid configuration (docs/install/configuration.md):`
+Message: `invalid configuration (docs/install/configuration.md):`, followed by one line per invalid variable.
 
-Correction: Correct the lines of `.env` that the report names, then run `docker compose up -d`. [configuration.md](configuration.md) lists every variable.
+Fix: Correct those lines of `.env`, then run `docker compose up -d`. [configuration.md](configuration.md) lists every variable and its accepted values.
 
 ### C2 Unknown variable
 
-Message: `environment variable unknown`
+Message: `environment variable unknown`, with the name of the variable.
 
-Correction: The log names a variable that equori does not read. Correct its name in `.env`.
+Fix: equori starts and ignores the variable. Correct its name in `.env`, then run `docker compose up -d`.
 
 ### C3 Database unreachable
 
 Message: `cannot connect to the database of EQUORI_DATABASE_URL`
 
-Correction: Run `docker compose ps db` to check the database service. A `POSTGRES_PASSWORD` changed after the first start does not change the password stored in the database (ADR 022, B5).
+Fix: `docker compose ps db` shows the state of the database service; it must read `healthy`. A `POSTGRES_PASSWORD` changed in `.env` after the first start does not change the password inside the database: restore the earlier value, then run `docker compose up -d`.
 
 ### C4 Port in use
 
-Message: `EQUORI_HTTP_ADDR`
+Message, from Docker at `docker compose up -d`: `port is already allocated` or `address already in use`.
 
-Correction: The message ends with "expected a free host:port". With compose, `EQUORI_PORT` in `.env` selects the port; set a free one, then run `docker compose up -d`.
+Fix: Another program took the port of `EQUORI_PORT`. Set a free port in `.env`, then run `docker compose up -d`. The address of equori changes to that port.
 
 ### C5 Secret key not set
 
 Message: `EQUORI_SECRET_KEY is not set: bank connections, the second factor and the copy password are unavailable`
 
-Correction: An installation made before P14 has no key. Add `EQUORI_SECRET_KEY` to `.env` as in I5, then run `docker compose up -d`.
+Fix: `.env` lacks the key, as in an installation made by hand. Set `EQUORI_SECRET_KEY` to the output of `openssl rand -base64 32`, then run `docker compose up -d`.

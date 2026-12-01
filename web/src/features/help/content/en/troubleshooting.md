@@ -83,7 +83,7 @@ The authenticator app or the passkey is not at hand.
 
 equori sends no mail, so the sign-in screen has no link to reset the password.
 
-1. Ask the operator of the instance to run `equori user set-password --email <email>` on the server. The command reads the new password and ends every session of the account.
+1. Ask the operator of the instance to run the command below on the server. It reads the new password and ends every session of the account. Docker Compose, in `~/equori`: `docker compose exec app equori user set-password --email <email>`. Windows, in `%LOCALAPPDATA%\equori`: `.\equori-cli.exe user set-password --email <email>`.
 2. Sign in with the new password. The second factor, when on, is asked as before.
 
 A member who knows the password changes it in [Settings](/settings), pane **Security**, with **Change password**. The other sessions end.
@@ -93,24 +93,24 @@ A member who knows the password changes it in [Settings](/settings), pane **Secu
 The pane **Backup** of [Settings](/settings) shows this message when the last daily backup is late.
 
 1. Choose **Back up now**.
-2. If the backup fails, read the server log. In the installation directory, `docker compose logs app` prints it.
+2. If the backup fails, read the server log. Docker Compose: `docker compose logs app`, in `~/equori`. Windows: the file `data\log\equori.log`, in `%LOCALAPPDATA%\equori`.
 
-When the pane reads "Automatic backups are off", set `EQUORI_BACKUP_DIR` in `.env`. More: [Install and maintain equori](/help/installation).
+The installation commands turn automatic backups on. "Automatic backups are off" appears only where equori runs on a database of its own choice; set `EQUORI_BACKUP_DIR` in its environment there. More: [Install and maintain equori](/help/installation).
 
 ## The encrypted copy is late {#copy-late}
 
 The pane **Backup** of [Settings](/settings) names the cause:
 
 - "No copy password. Set one below.": enter a **New copy password** of at least 12 characters, repeat it and choose **Save password**.
-- "The copy folder cannot be written.": in the installation directory, run `mkdir -p copies && sudo chown 999:999 copies`.
-- "The last copy failed.": read the server log with `docker compose logs app`.
+- "The copy folder cannot be written.": with Docker Compose on Linux, run `mkdir -p copies && sudo chown 999:999 copies` in `~/equori`.
+- "The last copy failed.": read the server log, as in the entry above.
 
 The next backup writes a new copy. More: [Install and maintain equori](/help/installation).
 
 ## equori does not open in the browser {#not-opening}
 
-The installation command prints the address at its end. While no user exists, running the command again prints the address again.
+The installation command prints the address at its end. The address answers only on the computer that runs equori. With Docker Compose, while no user exists, running the command again prints the address again.
 
-The command can stop with "equori did not answer on http://127.0.0.1:<port>/healthz within 180 seconds". Read the log lines printed above it. In the installation directory, `docker compose logs app` prints them again.
+The command can stop with "equori did not answer". Read the log lines printed above it. Docker Compose: `docker compose logs app`, in `~/equori`, prints them again. Windows: the file `data\log\equori.log` holds them.
 
 The guide of the system lists every message of the installation, in its section Troubleshooting. More: [Install and maintain equori](/help/installation).

@@ -83,7 +83,7 @@ O app autenticador ou a chave de acesso não está à mão.
 
 O equori não envia e-mail, então a tela de acesso não tem link para redefinir a senha.
 
-1. Peça ao operador da instância que execute `equori user set-password --email <email>` no servidor. O comando lê a nova senha e encerra todas as sessões da conta.
+1. Peça ao operador da instância que execute o comando abaixo no servidor. Ele lê a nova senha e encerra todas as sessões da conta. Docker Compose, em `~/equori`: `docker compose exec app equori user set-password --email <email>`. Windows, em `%LOCALAPPDATA%\equori`: `.\equori-cli.exe user set-password --email <email>`.
 2. Entre com a nova senha. O segundo fator, quando ativo, é pedido como antes.
 
 Quem sabe a senha troca em [Configurações](/settings), painel **Segurança**, com **Trocar senha**. As outras sessões são encerradas.
@@ -93,24 +93,24 @@ Quem sabe a senha troca em [Configurações](/settings), painel **Segurança**, 
 O painel **Backup** de [Configurações](/settings) mostra esta mensagem quando o último backup diário está atrasado.
 
 1. Escolha **Fazer backup agora**.
-2. Se o backup falhar, leia o log do servidor. No diretório de instalação, `docker compose logs app` o imprime.
+2. Se o backup falhar, leia o log do servidor. Docker Compose: `docker compose logs app`, em `~/equori`. Windows: o arquivo `data\log\equori.log`, em `%LOCALAPPDATA%\equori`.
 
-Quando o painel diz "Os backups automáticos estão desligados", defina `EQUORI_BACKUP_DIR` no `.env`. Mais: [Instalar e manter o equori](/help/installation).
+Os comandos de instalação ligam os backups automáticos. "Os backups automáticos estão desligados" aparece apenas onde o equori roda sobre um banco escolhido à parte; ali, defina `EQUORI_BACKUP_DIR` no ambiente dele. Mais: [Instalar e manter o equori](/help/installation).
 
 ## A cópia criptografada está atrasada {#copy-late}
 
 O painel **Backup** de [Configurações](/settings) indica a causa:
 
 - "Sem senha de cópia. Defina uma abaixo.": digite uma **Nova senha da cópia** de no mínimo 12 caracteres, repita-a e escolha **Salvar senha**.
-- "Não foi possível gravar na pasta de cópia.": no diretório de instalação, execute `mkdir -p copies && sudo chown 999:999 copies`.
-- "A última cópia falhou.": leia o log do servidor com `docker compose logs app`.
+- "Não foi possível gravar na pasta de cópia.": com Docker Compose no Linux, execute `mkdir -p copies && sudo chown 999:999 copies` em `~/equori`.
+- "A última cópia falhou.": leia o log do servidor, como na entrada acima.
 
 O próximo backup grava uma nova cópia. Mais: [Instalar e manter o equori](/help/installation).
 
 ## O equori não abre no navegador {#not-opening}
 
-O comando de instalação imprime o endereço no fim. Enquanto não existe usuário, executar o comando de novo imprime o endereço de novo.
+O comando de instalação imprime o endereço no fim. O endereço responde apenas no computador que executa o equori. Com Docker Compose, enquanto não existe usuário, executar o comando de novo imprime o endereço de novo.
 
-O comando pode parar com "O equori não respondeu em http://127.0.0.1:<port>/healthz em 180 segundos". Leia as linhas do log impressas acima. No diretório de instalação, `docker compose logs app` as imprime de novo.
+O comando pode parar com "O equori não respondeu". Leia as linhas do log impressas acima. Docker Compose: `docker compose logs app`, em `~/equori`, as imprime de novo. Windows: o arquivo `data\log\equori.log` as contém.
 
 O guia do sistema lista todas as mensagens da instalação, na seção Solução de problemas. Mais: [Instalar e manter o equori](/help/installation).

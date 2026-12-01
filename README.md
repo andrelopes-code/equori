@@ -56,62 +56,75 @@ Portfolio value, profit or loss, the return of the period against the CDI and in
 
 ## Install
 
-Linux and macOS:
+Linux and macOS, with Docker Compose in `~/equori`:
 
 ```sh
 curl -fsSL https://github.com/andrelopes-code/equori/releases/latest/download/install.sh | sh
 ```
 
-Windows (PowerShell):
+Windows, without Docker, in `%LOCALAPPDATA%\equori` (PowerShell):
 
 ```powershell
 irm https://github.com/andrelopes-code/equori/releases/latest/download/install.ps1 | iex
 ```
 
-The command installs equori under Docker Compose in `~/equori` (`%USERPROFILE%\equori` on Windows) and opens the first access; run again, it upgrades. Guides: [Linux](docs/install/linux.md), [macOS](docs/install/macos.md), [Windows](docs/install/windows.md); in Portuguese: [Linux](docs/install/linux.pt-BR.md), [macOS](docs/install/macos.pt-BR.md), [Windows](docs/install/windows.pt-BR.md).
+The same command upgrades equori later. The command ends with the address of the first access, which creates the first user, an administrator.
 
-Phone access over HTTPS: [docs/operations/remote-access.md](docs/operations/remote-access.md).
+The guide of each system covers the first access, upgrade, going back to an earlier version, everyday commands, removal and every error message: [Linux](docs/install/linux.md), [macOS](docs/install/macos.md), [Windows](docs/install/windows.md). In Portuguese: [Linux](docs/install/linux.pt-BR.md), [macOS](docs/install/macos.pt-BR.md), [Windows](docs/install/windows.pt-BR.md).
 
-Archives: each release attaches `equori_<version>_<os>_<arch>.tar.gz` for Linux and macOS and `SHA256SUMS`. The binary needs `EQUORI_DATABASE_URL` pointing to PostgreSQL 18 or later. Verify an archive with:
+Every variable, its default and an example: [docs/install/configuration.md](docs/install/configuration.md). Access from a phone over HTTPS: [docs/operations/remote-access.md](docs/operations/remote-access.md). Backup and restore: [docs/operations/backup.md](docs/operations/backup.md).
+
+### One container
+
+The standalone image holds equori and PostgreSQL 18. The data, the backups and `secret.key` live in the volume mounted on `/data`:
+
+```sh
+docker run -d --name equori -p 8080:8080 -v equori:/data ghcr.io/andrelopes-code/equori:<version>-standalone
+docker exec equori cat /data/setup.url
+```
+
+The second command prints the address of the first access (`/setup#token=...`) while no user exists. `-p 8080:8080` opens the port to the network; `-p 127.0.0.1:8080:8080` keeps it on this computer. `GET /healthz` returns `200` when the database answers.
+
+Upgrade: pull the image of the new version and create the container again over the same volume. Before it changes the database, equori writes a backup in `/data/backups`.
+
+```sh
+docker pull ghcr.io/andrelopes-code/equori:<version>-standalone
+docker stop equori
+docker rm equori
+docker run -d --name equori -p 8080:8080 -v equori:/data ghcr.io/andrelopes-code/equori:<version>-standalone
+```
+
+`docker exec equori equori <command>` runs the commands listed in [Commands](#commands).
+
+### Homebrew (macOS, Linux)
+
+```sh
+brew install andrelopes-code/equori/equori
+brew services start equori
+```
+
+The first start writes the address of the first access to `setup.url` in the data folder (`~/Library/Application Support/equori` on macOS, `~/.local/share/equori` on Linux) and to the log `$(brew --prefix)/var/log/equori.log`. The service listens on `http://127.0.0.1:8080`.
+
+Upgrade:
+
+```sh
+brew upgrade equori
+brew services restart equori
+```
+
+### Release archives
+
+Each release attaches `equori_<version>_<os>_<arch>.tar.gz` for Linux and macOS, `equori_<version>_windows_amd64.zip` and `SHA256SUMS`. The binary uses the PostgreSQL 18 server of `EQUORI_DATABASE_URL`; without that variable, it runs its own server with the programs of `EQUORI_POSTGRES_BIN` or of the `PATH`. Verify an archive with:
 
 ```sh
 gh attestation verify equori_<version>_linux_amd64.tar.gz --repo andrelopes-code/equori
 ```
 
-### One container
+### Commands
 
-The standalone image holds the application and PostgreSQL; the data lives in the `/data` volume:
+`equori <command>`: `serve` (the default), `user create`, `user set-password`, `user reset-second-factor`, `backup`, `restore`, `secrets key`, `secrets rotate`, `reporting rebuild`, `portfolio rebuild`, `planning backfill`, `instruments retype`, `healthcheck`, `version`; on Windows also `tray` and `stop`. Under compose: `docker compose exec app equori <command>`, in the installation folder.
 
-```sh
-docker run -d --name equori -p 8080:8080 -v equori:/data ghcr.io/andrelopes-code/equori:<version>-standalone
-docker logs equori 2>&1 | grep 'first user setup'
-```
-
-The line holds the URL of the screen that creates the first user (`/setup#token=...`); `docker exec equori cat /data/setup.url` prints it too.
-
-The app listens on `http://localhost:8080`. `GET /healthz` returns `200` when the database is reachable.
-
-### Operation
-
-Create the first user: while no user exists, every start logs a line `first user setup` whose URL opens the screen that creates it, an admin, with a one-time token (`docker compose logs app | grep 'first user setup'`). The command line does the same (the password is prompted without echo):
-
-```sh
-docker compose exec app /equori user create --email you@example.com --language <code> --region <country> --admin
-```
-
-Every variable, its default and an example: [docs/install/configuration.md](docs/install/configuration.md).
-
-Data lives in the `pgdata` Docker volume. Back it up with:
-
-```sh
-docker compose exec db pg_dump -U equori equori > equori.sql
-```
-
-Commands: `serve` (the default), `user create`, `backup`, `restore`, `secrets key`, `secrets rotate`, `reporting rebuild`, `portfolio rebuild`, `planning backfill`, `tray` and `stop` (Windows), `healthcheck`, `version`.
-
-Backup and restore: [docs/operations/backup.md](docs/operations/backup.md). Export, import and archive compatibility between versions: [docs/operations/export.md](docs/operations/export.md). Bank sync through Pluggy and Meu Pluggy: [docs/operations/pluggy.md](docs/operations/pluggy.md).
-
-The Postgres major version is pinned to 18. To upgrade the major version, dump the database, recreate the volume with the new image and restore the dump.
+The PostgreSQL major version is pinned to 18. To move to another major version, take a backup, recreate the database with the new version and restore the backup.
 
 ## Documentation
 
@@ -126,28 +139,6 @@ The Postgres major version is pinned to 18. To upgrade the major version, dump t
 | Contributing | [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 | Changes | [CHANGELOG.md](CHANGELOG.md) |
 | Security reports | [SECURITY.md](SECURITY.md) |
-
-## Outside the supported set of 1.0
-
-### Windows
-
-The supported form on Windows is the command of [docs/install/windows.md](docs/install/windows.md). A release attaches `equori_<version>_windows_amd64.zip`, without a code signature. `install.ps1` extracts it into `%LOCALAPPDATA%\equori` and runs on Windows 10 (1803 or later) and Windows 11, on x64 and on Arm through emulation. The zip holds PostgreSQL 18. equori runs as the user, with a tray icon, optionally starts with Windows and listens on `http://127.0.0.1:8080`. It needs no administrator rights.
-
-When it finishes, the browser opens on the screen that creates the first user. To use equori in a window of its own, open it in Edge or Chrome and choose "Install this site as an app". The Start menu entry `equori` opens it later.
-
-- Data, backups, `secret.key`, `equori.env` and the log (`log\equori.log`) live in `%LOCALAPPDATA%\equori\data`.
-- Another port: set `EQUORI_HTTP_ADDR=127.0.0.1:<port>` in `%LOCALAPPDATA%\equori\data\equori.env`, then choose Quit in the tray menu and open equori again.
-- Before `equori-cli.exe restore`, stop equori: `equori-cli.exe stop`.
-- Uninstalling from Settings > Apps asks whether to delete `%LOCALAPPDATA%\equori\data`; the answer No keeps it for a later installation.
-
-### Homebrew (macOS, Linux)
-
-```sh
-brew install andrelopes-code/equori/equori
-brew services start equori
-```
-
-Then open the setup URL that the first start writes to `setup.url` in the data directory (`~/Library/Application Support/equori` on macOS, `~/.local/share/equori` on Linux) and to the log.
 
 ## Development
 

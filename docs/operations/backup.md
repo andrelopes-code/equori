@@ -13,17 +13,16 @@ equori backup [--out FILE]
 ```
 
 The command writes the dump with mode 0600 and prints its path. The default name is
-`equori-<YYYY-MM-DD>-s<schema version>.dump`: in managed mode inside the backup directory,
-in external mode (`EQUORI_DATABASE_URL` set) in the current directory. `pg_dump` comes from
+`equori-<YYYY-MM-DD>-s<schema version>.dump`, inside the backup directory when one is set
+(managed mode, the standalone image, compose), otherwise in the current directory. `pg_dump` comes from
 `EQUORI_POSTGRES_BIN` or `PATH`, and its major must be at least the server's. The application
 keeps running; `pg_dump` reads one consistent snapshot.
 
-In the standalone image: `docker exec equori equori backup`.
+In the standalone image: `docker exec equori equori backup`. The dump lands in `/data/backups`.
 
-On Windows: `equori backup` in a terminal of the account that installed equori. The dump lands
-in `%ProgramData%\equori\backups`, which only SYSTEM, the service and that account can read. A
-dump written with `--out` elsewhere takes the permissions of its folder, which the mode 0600 of
-the other systems does not replace (ADR 023, W-B1).
+On Windows, in PowerShell, in the installation folder (`%LOCALAPPDATA%\equori`):
+`.\equori-cli.exe backup`. The dump lands in `data\backups`, inside the profile of the account
+that installed equori, and takes the permissions of that folder.
 
 Compose runs the standalone image, which holds `pg_dump`. `EQUORI_BACKUP_DIR` is `/backups`,
 the named volume `backups`. The command runs from the directory of `compose.yaml`:
@@ -34,10 +33,12 @@ docker compose exec app equori backup
 
 ## Automatic backups
 
-Managed mode writes a backup into the backup directory before it applies pending migrations
+With a backup directory set, equori writes a backup there before it applies pending migrations
 (`pre-migration-*.dump`) and once per 24 hours while `serve` runs (`periodic-*.dump`). It keeps
 the last 7 periodic and the last 3 pre-migration files. The backup directory is `backups/` in
-the data directory; `EQUORI_BACKUP_DIR` overrides it.
+the data directory in managed mode (Windows, Homebrew, the standalone image) and `/backups`
+under compose; `EQUORI_BACKUP_DIR` overrides it. Without it, external mode writes no automatic
+backup.
 
 `backups/` sits on the same disk as the data. A disk failure loses both; copy the files to
 another disk or host.
@@ -70,15 +71,23 @@ equori restore FILE
 ```
 
 Stop `equori serve` first: in managed mode the command refuses to run beside it. On Windows,
-run `equori service stop`, then `equori restore FILE`, then `Restart-Service equori`, all in an
-administrator terminal. The command
-drops the database, recreates it from `template0` with the builtin `C.UTF-8` locale, and runs
+in PowerShell, in the installation folder: `.\equori-cli.exe stop`, then
+`.\equori-cli.exe restore FILE`, then open equori from the Start menu. The command drops the
+database, recreates it from `template0` with the builtin `C.UTF-8` locale, and runs
 `pg_restore --no-owner --exit-on-error`. A dump of a schema version above the binary's highest
 migration is refused before anything is dropped. On the next start the application applies the
 migrations that are newer than the dump (N11). Derived tables are part of the dump;
 `equori reporting rebuild` recomputes them when in doubt.
 
-Compose:
+Compose, for a file in the volume `backups` (the automatic backups and `equori backup`):
+
+```sh
+docker compose stop app
+docker compose run --rm app restore /backups/FILE
+docker compose start app
+```
+
+Compose, for a file on the host:
 
 ```sh
 docker compose stop app

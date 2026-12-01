@@ -19,6 +19,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `POST /goals` with an empty `account_ids` answers 422 instead of 400; a goal now holds at least one account across `account_ids` and `allocated_account_ids`.
 - The archive version is 28.
 
+### Fixed
+
+- How to upgrade no longer shows the Windows installation command to a Docker instance, where it installed a second, empty equori; Docker on Windows gets the `compose.yaml` download. A Windows, Homebrew or single-container instance gets the commands of its own form instead of a pointer to an installer that the release page does not hold.
+- The installation guides, the help page Install and maintain equori and the backup guide state the commands each form runs: going back restores with `equori restore`, Windows uses `equori-cli.exe` in `%LOCALAPPDATA%\equori`, and compose commands call `equori`, not `/equori`.
+
 ## [0.1.0-beta.1] - 2026-11-04
 
 ### Added
