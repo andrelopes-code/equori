@@ -175,52 +175,84 @@ func (s *Service) MapAccount(
 	connectionID, externalAccountID uuid.UUID,
 	m domain.Mapping,
 ) (domain.ExternalAccount, error) {
-	if err := s.available(); err != nil {
+	released, mapped, err := s.planMapping(ctx, booksID, connectionID, externalAccountID, m)
+	if err != nil {
 		return domain.ExternalAccount{}, err
+	}
+
+	if released != nil {
+		return s.repo.ReplaceMapping(ctx, *released, mapped)
+	}
+
+	return s.repo.SaveMapping(ctx, mapped)
+}
+
+// CheckMapAccount returns the refusal of MapAccount and changes nothing: the mapping is stored in
+// a transaction that rolls back (ADR 041 R3).
+func (s *Service) CheckMapAccount(
+	ctx context.Context,
+	booksID int64,
+	connectionID, externalAccountID uuid.UUID,
+	m domain.Mapping,
+) error {
+	released, mapped, err := s.planMapping(ctx, booksID, connectionID, externalAccountID, m)
+	if err != nil {
+		return err
+	}
+
+	return s.repo.CheckMapping(ctx, released, mapped)
+}
+
+// planMapping returns the external account with m applied and, when it takes a ledger account
+// from an account the item stopped listing, that account released (A214).
+func (s *Service) planMapping(
+	ctx context.Context,
+	booksID int64,
+	connectionID, externalAccountID uuid.UUID,
+	m domain.Mapping,
+) (*domain.ExternalAccount, domain.ExternalAccount, error) {
+	var none domain.ExternalAccount
+
+	if err := s.available(); err != nil {
+		return nil, none, err
 	}
 
 	c, err := s.repo.Connection(ctx, booksID, connectionID)
 	if err != nil {
-		return domain.ExternalAccount{}, err
+		return nil, none, err
 	}
 
 	ext := findExternal(c.Accounts, externalAccountID)
 	if ext == nil {
-		return domain.ExternalAccount{}, ErrNotFound
+		return nil, none, ErrNotFound
 	}
 
 	if err := m.Validate(); err != nil {
-		return domain.ExternalAccount{}, err
+		return nil, none, err
 	}
 
 	target, err := s.mappingTarget(ctx, booksID, m)
 	if err != nil {
-		return domain.ExternalAccount{}, err
+		return nil, none, err
 	}
 
 	mapped, err := ext.Apply(m, target)
-	if err != nil {
-		return domain.ExternalAccount{}, err
+	if err != nil || m.Ignored {
+		return nil, mapped, err
 	}
 
-	if !m.Ignored {
-		// A214: a ledger account fed by an account the item stopped listing passes to this one.
-		for _, held := range c.Accounts {
-			if held.ID == ext.ID || held.GoneSince == nil || held.AccountID == nil ||
-				*held.AccountID != *m.AccountID {
-				continue
-			}
-
-			released, err := held.Apply(domain.Mapping{Ignored: true}, domain.ImportTarget{})
-			if err != nil {
-				return domain.ExternalAccount{}, err
-			}
-
-			return s.repo.ReplaceMapping(ctx, released, mapped)
+	for _, held := range c.Accounts {
+		if held.ID == ext.ID || held.GoneSince == nil || held.AccountID == nil ||
+			*held.AccountID != *m.AccountID {
+			continue
 		}
+
+		released, err := held.Apply(domain.Mapping{Ignored: true}, domain.ImportTarget{})
+
+		return &released, mapped, err
 	}
 
-	return s.repo.SaveMapping(ctx, mapped)
+	return nil, mapped, nil
 }
 
 func findExternal(accounts []domain.ExternalAccount, id uuid.UUID) *domain.ExternalAccount {

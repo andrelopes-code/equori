@@ -208,6 +208,11 @@ func previewMapping(
 		return tool.Preview{}, err
 	}
 
+	// The mapping is not rehearsed: the module's repository runs on its pool (ADR 041 R3).
+	if err := svc.CheckMapAccount(ctx, booksID, a.connection, a.external, m); err != nil {
+		return tool.Preview{}, err
+	}
+
 	c, err := svc.Connection(ctx, booksID, a.connection)
 	if err != nil {
 		return tool.Preview{}, err

@@ -193,6 +193,13 @@ type Repository interface {
 	// SaveMapping returns a *domain.FieldError on account_id when another external account
 	// feeds the ledger account.
 	SaveMapping(ctx context.Context, a domain.ExternalAccount) (domain.ExternalAccount, error)
+	// CheckMapping stores released, when given, and mapped in a transaction that rolls back, and
+	// returns the refusal of the store (ADR 041 R3).
+	CheckMapping(
+		ctx context.Context,
+		released *domain.ExternalAccount,
+		mapped domain.ExternalAccount,
+	) error
 
 	// UpdateRecordFacts stores what an aggregator now reports about stored records.
 	UpdateRecordFacts(ctx context.Context, recs []domain.ExternalRecord) error

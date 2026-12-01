@@ -11,6 +11,7 @@ import (
 	"github.com/andrelopes-code/equori/internal/ingestion/app"
 	"github.com/andrelopes-code/equori/internal/ingestion/domain"
 	"github.com/andrelopes-code/equori/internal/platform/page"
+	platformpg "github.com/andrelopes-code/equori/internal/platform/postgres"
 )
 
 func toConnection(row IngestionConnection) domain.Connection {
@@ -200,6 +201,25 @@ func (r *Repository) ReplaceMapping(
 	})
 
 	return out, err
+}
+
+func (r *Repository) CheckMapping(
+	ctx context.Context,
+	released *domain.ExternalAccount,
+	mapped domain.ExternalAccount,
+) error {
+	return platformpg.DryRun(ctx, r.pool, func(tx pgx.Tx) error {
+		repo := Repository{pool: r.pool, q: r.q.WithTx(tx)}
+		if released != nil {
+			if _, err := repo.SaveMapping(ctx, *released); err != nil {
+				return err
+			}
+		}
+
+		_, err := repo.SaveMapping(ctx, mapped)
+
+		return err
+	})
 }
 
 func (r *Repository) OpenReserveReviews(
