@@ -43,7 +43,7 @@ func previewInstrument(
 	case "hide", "show":
 		return previewVisibility(ctx, svc, in, p)
 	case "request_history":
-		if _, err := svc.Instrument(ctx, in.Code); err != nil {
+		if err := svc.CheckRequestHistory(ctx, in.Code, in.From.Time); err != nil {
 			return tool.Preview{}, err
 		}
 

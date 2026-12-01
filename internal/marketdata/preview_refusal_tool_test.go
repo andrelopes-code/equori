@@ -58,6 +58,8 @@ func TestPreviewMeetsTheRefusalsOfTheCall(t *testing.T) {
 			map[string]any{"file_id": file.ID}},
 		{"a symbol of no source", "manage_instrument",
 			map[string]any{"action": "edit", "code": "MXRF11", "symbols": []any{"nope=X"}}},
+		{"a history from the future", "manage_instrument",
+			map[string]any{"action": "request_history", "code": "MXRF11", "from": "2099-01-01"}},
 		{"delete a security in use", "manage_instrument",
 			map[string]any{"action": "delete", "code": "MXRF11"}},
 		{"a payment after maturity", "set_payment_schedule",

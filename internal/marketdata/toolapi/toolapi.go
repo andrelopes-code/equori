@@ -26,6 +26,7 @@ type Service interface {
 	// CheckDeleteInstrument and CheckTerms return the refusal of the call and change nothing
 	// (ADR 041 R3).
 	CheckDeleteInstrument(ctx context.Context, code string) error
+	CheckRequestHistory(ctx context.Context, code string, from time.Time) error
 	CheckEditInstrument(
 		ctx context.Context, code, typ, name, exchange, subtype string, symbols map[string]string,
 		issuer domain.Issuer,
