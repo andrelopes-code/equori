@@ -61,7 +61,7 @@ export function PeriodMenu({ value, onChange }: PeriodMenuProps) {
         render={(props) => (
           <Button
             {...props}
-            variant="ghost"
+            variant="outline"
             tone="secondary"
             end={
               <Icon size="sm">

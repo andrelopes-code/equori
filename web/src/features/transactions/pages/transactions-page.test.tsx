@@ -526,11 +526,13 @@ describe("TransactionsPage on a phone", () => {
     });
     await screen.findByRole("list", { name: catalogEn["nav.transactions"] });
 
+    // An outlined control on the page margin, like the search above it: a ghost button pulled
+    // past the margin drew its pressed fill against the screen's edge.
     expect(
       screen.getByRole("button", {
         name: catalogEn["transactions.period.all"],
       }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("data-variant", "outline");
     expect(await screen.findByText("2+ transactions")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
