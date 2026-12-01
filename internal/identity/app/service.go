@@ -86,6 +86,24 @@ func NewService(
 	}
 }
 
+// DryRun runs fn on the service over a repository whose writes are rolled back, so a preview
+// meets every refusal of the call it shows (ADR 041). The copy has no setup state.
+func (s *Service) DryRun(ctx context.Context, fn func(*Service) error) error {
+	return s.repo.DryRun(ctx, func(r Repository) error {
+		return fn(&Service{
+			repo:            r,
+			now:             s.now,
+			today:           s.today,
+			defaultTimeZone: s.defaultTimeZone,
+			throttle:        s.throttle,
+			hashSlots:       s.hashSlots,
+			dummyHash:       s.dummyHash,
+			cost:            s.cost,
+			box:             s.box,
+		})
+	})
+}
+
 // todayFrom reads the calendar date of now in the location of the context, as 00:00 UTC.
 func todayFrom(now func() time.Time) func(ctx context.Context) time.Time {
 	return func(ctx context.Context) time.Time { return clock.DateOf(now(), clock.Location(ctx)) }

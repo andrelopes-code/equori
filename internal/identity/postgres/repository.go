@@ -7,6 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/andrelopes-code/equori/internal/identity/app"
+	platformpg "github.com/andrelopes-code/equori/internal/platform/postgres"
 )
 
 const (
@@ -31,6 +32,11 @@ type Repository struct {
 
 func NewRepository(db db) *Repository {
 	return &Repository{db: db, q: New(db)}
+}
+
+// DryRun runs fn on a repository whose writes are rolled back (ADR 041 R2).
+func (r *Repository) DryRun(ctx context.Context, fn func(app.Repository) error) error {
+	return platformpg.DryRun(ctx, r.db, func(tx pgx.Tx) error { return fn(NewRepository(tx)) })
 }
 
 func deref(s *string) string {

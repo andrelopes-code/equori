@@ -156,6 +156,8 @@ type SecondFactorRepository interface {
 // Repository stores members and books; postgres/ implements it.
 // Repository returns ErrNotFound for missing rows and ErrEmailTaken on duplicate email.
 type Repository interface {
+	// DryRun runs fn on a repository whose writes are rolled back (ADR 041).
+	DryRun(ctx context.Context, fn func(Repository) error) error
 	CreateMember(
 		ctx context.Context,
 		u domain.Member,
