@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/andrelopes-code/equori/internal/apitest"
+	"github.com/andrelopes-code/equori/internal/platform/auth"
+	"github.com/andrelopes-code/equori/internal/platform/tool"
 )
 
 type toolExport struct {
@@ -37,6 +39,10 @@ func TestExportTools(t *testing.T) {
 
 	h.ExpectToolError(h.Tool("get_export", map[string]any{}), "not_found", "")
 
+	if _, r := previewExport(t, h); r.IsError {
+		t.Fatalf("preview without an export = %s", r.Content)
+	}
+
 	if got := exportTool(
 		t,
 		h,
@@ -47,6 +53,10 @@ func TestExportTools(t *testing.T) {
 	}
 
 	h.ExpectToolError(h.Tool("request_export", map[string]any{}), "export_pending", "")
+
+	// ADR 041 R3: the preview meets the refusal of the call.
+	_, r := previewExport(t, h)
+	h.ExpectToolError(r, "export_pending", "")
 	h.Dispatch()
 
 	got := exportTool(t, h, "get_export")
@@ -54,4 +64,19 @@ func TestExportTools(t *testing.T) {
 		got.DownloadPath != "/api/v1/exports/current/content" {
 		t.Fatalf("ready = %+v", got)
 	}
+}
+
+func previewExport(t *testing.T, h *apitest.Harness) (tool.Preview, tool.Result) {
+	t.Helper()
+
+	p, r, err := h.App.Tools.Preview(
+		h.WithIdentity("owner@example.com", auth.RoleOwner),
+		"request_export",
+		[]byte(`{}`),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return p, r
 }

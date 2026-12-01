@@ -2,6 +2,7 @@ package toolapi
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/andrelopes-code/equori/internal/platform/tool"
@@ -31,7 +32,17 @@ func requestExport(exports *app.Exports) tool.Tool {
 			"Do not use it to restore an archive: the owner does that in Settings, Data. " +
 			"The user confirms first.",
 		Effect: tool.Write,
-	}, func(context.Context, int64, exportIn) (tool.Preview, error) {
+	}, func(ctx context.Context, booksID int64, _ exportIn) (tool.Preview, error) {
+		// The call is not rehearsed (ADR 041 R3): its only refusal is checked here.
+		e, err := exports.Get(ctx, booksID)
+		if err == nil && e.Status == app.ExportPending {
+			return tool.Preview{}, app.ErrExportPending
+		}
+
+		if err != nil && !errors.Is(err, app.ErrExportNotFound) {
+			return tool.Preview{}, err
+		}
+
 		return tool.Preview{Action: "request_export"}, nil
 	}, func(ctx context.Context, booksID int64, _ exportIn) (exportOut, error) {
 		e, err := exports.Request(ctx, booksID, "")
