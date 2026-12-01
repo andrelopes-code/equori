@@ -22,7 +22,20 @@ The assistant shows a write tool's preview as a proposal; the call runs after th
 
 ## Tools left out (R3)
 
-| Tool | Reason |
-|---|---|
-| `record_fixed_income` | Its call defines the contract in Market data before the ledger's transaction. |
-| `import_investment_file` | Its preview already runs the import with `DryRun` and rolls it back (`app.InvestmentFile`). |
+The rehearsed tools are every write tool of the ledger, planning, classification and identity, but the ones below. Each tool below has a check method that runs the steps of its call before the first write; the preview calls it.
+
+| Tool | Reason | Check |
+|---|---|---|
+| `record_fixed_income` | Its call defines a new contract in Market data before the ledger's transaction. | `CheckFixedIncome`: a dry run whose contracts define nothing; a new contract stops there. |
+| `import_investment_file` | Its preview already runs the import with `DryRun` and rolls it back. | `app.InvestmentFile.DryRun` |
+| `manage_rule` | Rehearsed; the categorizations and transfers it asks of the ledger are skipped. | `dryLedger` |
+| `request_export` | The archive repository runs on its own pool. | the latest export is not pending |
+| `save_contribution_plan` | Its call asks Market data for sentiment indexes. | `CheckContributionPlan` |
+| `manage_instrument`, `set_payment_schedule`, `set_rate_steps`, `import_price_file` | Market data holds locks, feeds and hooks that a copy cannot share. | `CheckDeleteInstrument`, `CheckEditInstrument`, `CheckRequestHistory`, `CheckTerms`, `CheckPriceFile`; the database steps run in `DryRun` |
+| `record_price_series` | Same module. | its preview records the prices with `dryRun` |
+| `review_investment_movement` | Its call writes to the ledger. | `CheckConfirmMovement`, `CheckDismissMovement`, `CheckUndoMovement` |
+| `import_statement_file` | Its call writes to the ledger. | `CheckImport` reads the file as the import does |
+| `manage_imports` `map_account` | The module's repository runs on its pool. | `CheckMapAccount` stores the mapping in `DryRun` |
+| `save_csv_profile` | Same module. | `CheckProfile` and the account of the book |
+
+A refusal that the ledger raises inside a call of another module (`review_investment_movement`, `import_statement_file`) and the purchase of a new fixed income contract are met by the confirmation only.
