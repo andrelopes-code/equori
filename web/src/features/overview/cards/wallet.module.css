@@ -114,25 +114,6 @@
   .deckGrid {
     --face: 18.5rem; /* literal: 259 px, two cards and their strips in the default height */
     --strip: calc(var(--face, 17rem) * 0.19);
-    /* Workaround for Slotted issue #220: the theme publishes no spring easing, so the deck
-       writes the curve its cards land on. */
-    --spring: linear(
-      0,
-      0.006,
-      0.025 2.8%,
-      0.101 6.1%,
-      0.539 18.9%,
-      0.721 25.3%,
-      0.849 31.5%,
-      0.937 38.1%,
-      0.968 41.8%,
-      0.991 45.7%,
-      1.006 50.1%,
-      1.015 55%,
-      1.017 63.9%,
-      1.001 85.9%,
-      1
-    ); /* literal: a soft spring, 2% past the rest */
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -169,7 +150,7 @@
 
   /* The totals roll up into place once, as the deck lands. */
   .summary .roll {
-    animation: deck-roll 800ms var(--spring, ease-out) 250ms backwards; /* literal: the figures land with the deck */
+    animation: deck-roll 800ms var(--slotted-easing-spring) 250ms backwards; /* literal: the figures land with the deck */
   }
 
   .deckGroup,
@@ -238,10 +219,10 @@
       scale(calc(1 - var(--depth, 0) * 0.045));
     filter: brightness(calc(1 - var(--depth, 0) * 0.12))
       blur(calc(min(var(--depth, 0), 1) * 1px)); /* literal: a card behind the chosen one is 1 px out of focus */
-    animation: deck-in 900ms var(--spring, ease-out)
+    animation: deck-in 900ms var(--slotted-easing-spring)
       calc((var(--n, 1) - 1 - var(--depth, 0)) * 90ms) backwards; /* literal: the entry of the deck, back card first */
     transition:
-      transform 700ms var(--spring, ease-out),
+      transform 700ms var(--slotted-easing-spring),
       translate var(--slotted-duration-medium) var(--slotted-easing-emphasized),
       filter var(--slotted-duration-long) var(--slotted-easing-standard); /* literal: the flight of a card to the front */
   }
@@ -286,7 +267,7 @@
   }
 
   .deckUnit:has(.deckPick:checked) .deckFront {
-    animation: deck-pop 700ms var(--spring, ease-out); /* literal: the card lands in front */
+    animation: deck-pop 700ms var(--slotted-easing-spring); /* literal: the card lands in front */
   }
 
   /* One sweep of light across the face that comes to the front. */
@@ -352,7 +333,7 @@
   }
 
   .deckUnit:has(.deckPick:checked) .trendBar {
-    animation: deck-bar 700ms var(--spring, ease-out)
+    animation: deck-bar 700ms var(--slotted-easing-spring)
       calc(var(--j, 0) * 40ms + 400ms) backwards; /* literal: a wave across the months */
   }
 
@@ -388,7 +369,7 @@
   }
 
   .deckUnit:has(.deckPick:checked) .deckPanel .fill {
-    animation: deck-fill 900ms var(--spring, ease-out) 450ms backwards; /* literal: the limit fills after the rows land */
+    animation: deck-fill 900ms var(--slotted-easing-spring) 450ms backwards; /* literal: the limit fills after the rows land */
   }
 
   .deckHidden {
@@ -502,7 +483,7 @@
   }
 
   .deckUnit:has(.deckPick:checked) .railToday {
-    animation: deck-dot 600ms var(--spring, ease-out) 750ms backwards; /* literal: the dot lands at the end of the draw */
+    animation: deck-dot 600ms var(--slotted-easing-spring) 750ms backwards; /* literal: the dot lands at the end of the draw */
   }
 
   .deckUnit:has(.deckPick:checked) .railToday::after {
