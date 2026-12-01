@@ -81,8 +81,11 @@ export function FigureCard(props: FigureCardProps) {
       </StatCardFigure>
       {trend !== undefined && <StatCardTrend>{trend}</StatCardTrend>}
       <StatCardComparison>{note}</StatCardComparison>
-      {/* A card with no value drops the comparison; the same words stand as its message. */}
-      <StatCardMessage>{note}</StatCardMessage>
+      {/* A card with no value drops the comparison; the same words stand as its message. A card
+          with a value keeps no hidden copy, which the page would read twice. */}
+      {!loading && value === undefined && (
+        <StatCardMessage>{note}</StatCardMessage>
+      )}
     </StatCard>
   );
 }
