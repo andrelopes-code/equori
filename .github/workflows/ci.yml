@@ -30,13 +30,14 @@ jobs:
       - run: make vuln
 
   # The two slowest packages, one long sequential seed and the largest suite, run beside the
-  # rest. Both shards read the same pattern, so every package runs in exactly one.
+  # rest, which alternates over two shards. Every shard reads the same pattern and the same
+  # sorted list, so every package runs in exactly one.
   go-test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [slow, rest]
+        shard: [slow, rest-0, rest-1]
     env:
       SLOW: '/cmd/demoseed$|/internal/ledger($|/)'
     steps:
@@ -48,9 +49,14 @@ jobs:
         run: make test-race GO_PACKAGES="$(go list ./... | grep -E "$SLOW" | tr '\n' ' ')"
       - if: matrix.shard == 'slow'
         run: make test-cluster
-      - if: matrix.shard == 'rest'
-        run: make test-race GO_PACKAGES="$(go list ./... | grep -vE "$SLOW" | tr '\n' ' ')"
+      - if: startsWith(matrix.shard, 'rest-')
+        run: >-
+          make test-race GO_PACKAGES="$(go list ./... | grep -vE "$SLOW" |
+          awk -v n="${MATRIX_SHARD#rest-}" 'NR % 2 == n' | tr '\n' ' ')"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
+  # make web-check: the build, the static checks and the Node tests here; vitest in web-test.
   web:
     runs-on: ubuntu-latest
     steps:
@@ -60,7 +66,24 @@ jobs:
           node-version-file: web/.node-version
       - run: corepack enable
       - run: make web-build
-      - run: make --no-print-directory -j2 web-static web-test
+      - run: make --no-print-directory web-static
+      - run: cd web && pnpm test:node
+
+  # 923 files took 885 s on one runner: each shard runs a quarter of them on its own.
+  web-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.node-version
+      - run: corepack enable
+      - run: cd web && pnpm install --frozen-lockfile
+      - run: cd web && pnpm exec vitest run --shard=${{ matrix.shard }}/4
 
   # Managed mode on Windows (docs/specs/2026-10-27-distribution-windows-design.md, W-R1).
   # B4 across operating systems (W-R2): a Linux dump for the windows job, which returns one.
