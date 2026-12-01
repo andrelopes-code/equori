@@ -226,8 +226,11 @@ const chartActionsRowRule = `
 `;
 
 // A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
+// The sheet of a popover, menu, select or picker reads the drawer's slide tokens too, so every
+// sheet of the app moves alike.
 const sheetSlideRule = `
-[data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag] {
+[data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag],
+[data-presentation="sheet"] {
   --slotted-drawer-slide-duration: 480ms;
   --slotted-drawer-slide-exit-duration: 260ms;
 }

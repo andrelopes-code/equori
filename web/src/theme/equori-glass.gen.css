@@ -2229,7 +2229,8 @@
       --slotted-drawer-scrim-backdrop-filter: none;
     }
 
-    [data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag] {
+    [data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag],
+    [data-presentation="sheet"] {
       --slotted-drawer-slide-duration: 480ms;
       --slotted-drawer-slide-exit-duration: 260ms;
     }
