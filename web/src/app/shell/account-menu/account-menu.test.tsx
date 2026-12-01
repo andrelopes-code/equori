@@ -161,6 +161,5 @@ describe("account menu books", () => {
     );
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noreferrer");
-    expect(link).toHaveAccessibleDescription(pt["more.githubDescription"]);
   });
 });

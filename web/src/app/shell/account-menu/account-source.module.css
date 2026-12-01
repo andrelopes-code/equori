@@ -2,33 +2,76 @@
  * From Uiverse.io by mdanarul_9390 - https://uiverse.io/mdanarul_9390/slimy-swan-21
  * MIT License, Copyright (c) mdanarul_9390 (Md Anarul Sarder)
  *
- * The bubbles draw a 2px ring only: white text over the moving colours of the original fails
- * contrast, so the interior keeps the menu's own surface and highlight.
+ * The black ground and white text are the original's, kept by the owner's choice (O5). The
+ * :focus rules repeat :hover because the menu moves focus to the item under the pointer.
  */
 @layer app {
   .source {
+    --_ground: #000;
+    --_ink: #fff;
+  }
+
+  [data-slotted-scheme="light"] .source {
+    --_ground: #fff;
+    --_ink: #000;
+  }
+
+  .source,
+  .source:focus {
     position: relative;
-    isolation: isolate;
-    border-radius: var(--slotted-radius-full);
-    transition: transform var(--slotted-duration-short)
-      var(--slotted-easing-standard);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--_ink);
+    border-radius: 50px;
+    overflow: hidden;
+    background: var(--_ground);
+    z-index: 1;
+    transition: transform 0.2s ease;
+  }
+
+  .source > :not(.bubble) {
+    position: relative;
+    z-index: 15;
+  }
+
+  .content {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Trims the line box to the capitals, so the icon centres on the letters, not on the leading. */
+  .text {
+    text-box: trim-both cap alphabetic;
+    white-space: nowrap;
   }
 
   .source:active {
     transform: scale(0.96);
   }
 
-  .ring {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    padding: 2px;
-    overflow: hidden;
+  .source::before {
+    content: "";
+    background: var(--_ground);
     border-radius: inherit;
-    pointer-events: none;
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
+    height: calc(100% - 4px);
+    width: calc(100% - 4px);
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    z-index: 12;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: all 0.5s ease;
+  }
+
+  .source:is(:hover, :focus)::before {
+    opacity: 1;
+    transform: scale(1);
   }
 
   .bubble {
@@ -36,59 +79,77 @@
     width: 150px;
     height: 150px;
     border-radius: 50%;
+    background: var(--_tone);
     filter: blur(10px);
+    z-index: 0;
+  }
+
+  /* On the white ground every bubble takes one lightness, so the black text keeps one contrast. */
+  [data-slotted-scheme="light"] .bubble {
+    background: oklch(from var(--_tone) 0.86 min(c, 0.14) h);
   }
 
   .bubble:nth-child(1) {
+    --_tone: #ff007f;
     top: -20%;
     left: -10%;
-    background: var(--slotted-data-1);
-    animation: move-up-right 6s ease-in-out 0s infinite;
+    animation: move-up-right 6s ease-in-out infinite;
   }
 
   .bubble:nth-child(2) {
+    --_tone: #ff6a00;
     top: 0%;
     left: 10%;
-    background: var(--slotted-data-2);
-    animation: move-down-left 5s ease-in-out 1s infinite;
+    animation: move-down-left 5s ease-in-out infinite;
+    animation-delay: 1s;
   }
 
   .bubble:nth-child(3) {
+    --_tone: #ffcc00;
     top: 20%;
     left: 50%;
-    background: var(--slotted-data-3);
-    animation: move-right 4s ease-in-out 2s infinite;
+    animation: move-right 4s ease-in-out infinite;
+    animation-delay: 2s;
   }
 
   .bubble:nth-child(4) {
+    --_tone: #00fff0;
     top: -20%;
     left: 70%;
-    background: var(--slotted-data-4);
-    animation: move-up-left 7s ease-in-out 3s infinite;
+    animation: move-up-left 7s ease-in-out infinite;
+    animation-delay: 3s;
   }
 
   .bubble:nth-child(5) {
+    --_tone: #9d00ff;
     top: 30%;
     left: -10%;
-    background: var(--slotted-data-5);
-    animation: move-down-right 3s ease-in-out 4s infinite;
+    animation: move-down-right 3s ease-in-out infinite;
+    animation-delay: 4s;
   }
 
   .bubble:nth-child(6) {
+    --_tone: #ff007f;
     top: -10%;
     left: 30%;
-    background: var(--slotted-data-6);
-    animation: move-left 8s ease-in-out 0.5s infinite;
+    animation: move-left 8s ease-in-out infinite;
+    animation-delay: 0.5s;
   }
 
   .bubble:nth-child(7) {
+    --_tone: #ff6a00;
     top: 40%;
     left: 60%;
-    background: var(--slotted-data-7);
-    animation: move-up 6s ease-in-out 1.5s infinite;
+    animation: move-up 6s ease-in-out infinite;
+    animation-delay: 1.5s;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .source,
+    .source::before {
+      transition: none;
+    }
+
     .source:active {
       transform: none;
     }
@@ -99,7 +160,7 @@
   }
 
   @media (forced-colors: active) {
-    .ring {
+    .bubble {
       display: none;
     }
   }
