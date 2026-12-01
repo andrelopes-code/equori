@@ -17,6 +17,7 @@ import type {
   TransactionSearchDraft,
 } from "@/features/transactions/model/search";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
+import { Presence } from "@/ui/dialogs/presence";
 import { useDebounced } from "@/ui/runtime/use-debounced";
 
 import styles from "@/features/transactions/filter-sheet/filter-sheet.module.css";
@@ -34,6 +35,9 @@ interface PhoneFiltersProps {
   lists: FilterLists;
 }
 
+// Workaround for Slotted issue #256: below 600 px the filter bar opens its query builder, which a
+// touch screen reads badly (the keyboard on a touch, groups and operators the API ignores), so the
+// phone draws the search, a Filters button and a sheet of rows of its own.
 export function PhoneFilters({
   search,
   onSearchChange,
@@ -109,17 +113,19 @@ export function PhoneFilters({
           : t("transactions.filters.open")}
       </Button>
 
-      {sheetOpen && (
-        <FilterSheet
-          search={search}
-          onSearchChange={onSearchChange}
-          groups={groups}
-          lists={lists}
-          onClose={() => {
-            setSheetOpen(false);
-          }}
-        />
-      )}
+      <Presence value={sheetOpen ? true : undefined}>
+        {() => (
+          <FilterSheet
+            search={search}
+            onSearchChange={onSearchChange}
+            groups={groups}
+            lists={lists}
+            onClose={() => {
+              setSheetOpen(false);
+            }}
+          />
+        )}
+      </Presence>
     </div>
   );
 }
