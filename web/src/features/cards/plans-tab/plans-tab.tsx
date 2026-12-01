@@ -23,6 +23,8 @@ import type { components } from "@/api/schema.gen";
 import { planQuery, statementQuery } from "@/features/cards/api";
 import { planIDs, planProgress } from "@/features/cards/plans-tab/card-plans";
 import { PlanDrawer } from "@/features/cards/plans-tab/plan-drawer";
+import { planSections } from "@/features/cards/plans-tab/plan-sections";
+import { PlansPhone } from "@/features/cards/plans-tab/plans-phone";
 import { addMonths } from "@/features/cards/model/reference-months";
 import {
   planStatusTone,
@@ -30,8 +32,6 @@ import {
 } from "@/features/cards/plans-tab/plan-words";
 import { formatMonthTitle } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
-import { TitleTag } from "@/ui/display/title-tag";
-import { PhoneList } from "@/ui/form-fields/phone-list";
 import { compactQuery, useMediaQuery } from "@/ui/runtime/use-media-query";
 import { Presence } from "@/ui/dialogs/presence";
 import { useMoneyFormat } from "@/privacy/use-money-format";
@@ -101,64 +101,16 @@ export function PlansTab({
   return (
     <>
       {compact ? (
-        <PhoneList
-          label={t("plans.list")}
-          loading={pending && ids.length === 0}
-          empty={t("plans.none")}
-          rows={ids.map((id, i) => {
-            const plan = plans[i]?.data;
-            const progress =
-              plan === undefined ? undefined : planProgress(plan, reference);
-            return {
-              key: id,
-              title: name(id),
-              lines: [
-                plan === undefined || progress === undefined
-                  ? null
-                  : [
-                      t("plans.progress", {
-                        billed: progress.billed,
-                        count: plan.count,
-                      }),
-                      progress.last === undefined
-                        ? undefined
-                        : [
-                            t("plans.last"),
-                            formatMonthTitle(progress.last, locale),
-                          ].join(": "),
-                    ]
-                      .filter((part) => part !== undefined)
-                      .join(" · "),
-                progress?.remaining === undefined
-                  ? null
-                  : [t("plans.remaining"), money(progress.remaining)].join(
-                      ": ",
-                    ),
-                plan === undefined ? null : (
-                  <TitleTag key="status" tone={planStatusTone[plan.status]}>
-                    {t(planStatusWords[plan.status])}
-                  </TitleTag>
-                ),
-              ].filter((line) => line !== null),
-              end:
-                progress?.each === undefined ? undefined : money(progress.each),
-              actions: (
-                <IconButton
-                  size="sm"
-                  variant="ghost"
-                  tone="secondary"
-                  aria-label={t("plans.openPlan", { name: name(id) })}
-                  onClick={() => {
-                    setOpened(id);
-                  }}
-                >
-                  <Icon>
-                    <Glyph name="chevron-right" />
-                  </Icon>
-                </IconButton>
-              ),
-            };
-          })}
+        <PlansPhone
+          sections={planSections(
+            ids,
+            plans.map((p) => p.data),
+            reference,
+          )}
+          loading={pending}
+          name={name}
+          scale={scale}
+          onOpen={setOpened}
         />
       ) : (
         <Table columns={7} variant="framed">
