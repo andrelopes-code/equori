@@ -12,7 +12,7 @@ describe("StatementsPhone", () => {
     renderStatements();
 
     const ongoing = await screen.findByRole("list", {
-      name: "Statements in progress",
+      name: "Statements",
     });
     const items = within(ongoing).getAllByRole("listitem");
 

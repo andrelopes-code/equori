@@ -71,7 +71,7 @@ export function StatementsPhone({
   return (
     <div className={styles.list}>
       {(lead !== undefined || sections.upcoming.length > 0) && (
-        <ul className={styles.panel} aria-label={t("card.statements.ongoing")}>
+        <ul className={styles.panel} aria-label={t("card.statements")}>
           {lead !== undefined && (
             <li>
               <StatementLead
