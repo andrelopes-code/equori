@@ -50,5 +50,16 @@ func NewService(
 	}
 }
 
+// DryRun runs fn on a copy of s whose writes are rolled back, so a preview meets every refusal
+// of the call it shows (ADR 041).
+func (s *Service) DryRun(ctx context.Context, fn func(*Service) error) error {
+	return s.repo.DryRun(ctx, func(r Repository) error {
+		dry := *s
+		dry.repo = r
+
+		return fn(&dry)
+	})
+}
+
 // Today is the date of the ledger's clock.
 func (s *Service) Today(ctx context.Context) time.Time { return s.clock.Today(ctx) }

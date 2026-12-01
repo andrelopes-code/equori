@@ -86,5 +86,16 @@ func (r *Registry) preview(
 		}
 	}
 
+	if e.tool.rehearse != nil {
+		err := e.tool.rehearse(ctx, func(dry Tool) error {
+			_, err := dry.call(ctx, booksID, args)
+			return err
+		})
+		if err != nil {
+			res, outcome, err := r.mapError(ctx, e, err)
+			return Preview{}, res, outcome, err
+		}
+	}
+
 	return p, Result{}, "ok", nil
 }

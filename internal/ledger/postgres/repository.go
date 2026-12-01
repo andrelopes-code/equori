@@ -10,6 +10,7 @@ import (
 	"github.com/andrelopes-code/equori/internal/ledger/app"
 	"github.com/andrelopes-code/equori/internal/ledger/domain"
 	"github.com/andrelopes-code/equori/internal/platform/outbox"
+	platformpg "github.com/andrelopes-code/equori/internal/platform/postgres"
 )
 
 // SQLSTATE codes mapped to domain errors.
@@ -45,6 +46,13 @@ func NewRepository(db db, ins app.Instruments) *Repository {
 
 func (r *Repository) InTx(ctx context.Context, fn func(app.Repository) error) error {
 	return pgx.BeginFunc(ctx, r.db, func(tx pgx.Tx) error {
+		return fn(&Repository{db: tx, q: r.q.WithTx(tx), tx: tx, ins: r.ins})
+	})
+}
+
+// DryRun runs fn on a repository whose writes are rolled back (ADR 041 R2).
+func (r *Repository) DryRun(ctx context.Context, fn func(app.Repository) error) error {
+	return platformpg.DryRun(ctx, r.db, func(tx pgx.Tx) error {
 		return fn(&Repository{db: tx, q: r.q.WithTx(tx), tx: tx, ins: r.ins})
 	})
 }

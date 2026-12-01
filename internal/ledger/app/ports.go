@@ -186,6 +186,8 @@ type RegionDefaults interface {
 // Repository returns ErrNotFound for missing rows. Publish is valid only inside InTx.
 type Repository interface {
 	InTx(ctx context.Context, fn func(Repository) error) error
+	// DryRun runs fn on a repository whose writes are rolled back (ADR 041).
+	DryRun(ctx context.Context, fn func(Repository) error) error
 	Publish(ctx context.Context, e outbox.Event) error
 
 	accountStore

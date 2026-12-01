@@ -338,7 +338,7 @@ func previewToolError(t *testing.T, h *apitest.Harness, name string, args any) t
 		t.Fatal(err)
 	}
 
-	_, res, err := h.App.Tools.Preview(auth.WithBooksID(t.Context(), h.OwnerID()), name, b)
+	_, res, err := h.App.Tools.Preview(h.WithIdentity("owner@example.com", auth.RoleOwner), name, b)
 	if err != nil || !res.IsError {
 		t.Fatalf("preview %s: %v %s", name, err, res.Content)
 	}

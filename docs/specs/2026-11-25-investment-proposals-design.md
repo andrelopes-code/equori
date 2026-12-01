@@ -28,7 +28,7 @@ IP3. A note carries one item per order: `description` (code), `side`, `quantity`
 
 IP4. `record_investment` accepts `settlement_date` for buy and sell.
 
-IP5. `account` names the cash account the service picks when the call gives none. With no candidate or more than one, the preview has no `account`, and the execution answers as before.
+IP5. `account` names the cash account the service picks when the call gives none. With no candidate or more than one, the preview answers the refusal of the execution (ADR 041).
 
 IP6. An income carries `income_type`.
 

@@ -40,7 +40,8 @@ func TestRecordInvestmentPreviewMoney(t *testing.T) {
 	}
 }
 
-// TestRecordInvestmentPreviewCashAmbiguous: two candidates leave the account out (IP5).
+// TestRecordInvestmentPreviewCashAmbiguous: two candidates refuse the preview as the execution
+// refuses them (IP5 as amended by ADR 041).
 func TestRecordInvestmentPreviewCashAmbiguous(t *testing.T) {
 	t.Parallel()
 	f := newInvestFixture(t)
@@ -51,10 +52,11 @@ func TestRecordInvestmentPreviewCashAmbiguous(t *testing.T) {
 	args := f.petr4ToolArgs("2026-11-19", map[string]any{
 		"kind": "buy", "costs_pending": true,
 	})
-	got := fieldsOf(previewTool(t, f.h, "record_investment", args))
 
-	if account, ok := got["account"]; ok {
-		t.Fatalf("account = %q, want none", account)
+	e := previewToolError(t, f.h, "record_investment", args)
+
+	if e.Code != "brokerage_cash_ambiguous" {
+		t.Fatalf("error = %+v", e)
 	}
 }
 
@@ -165,6 +167,9 @@ func TestRecordInvestmentPreviewCorrection(t *testing.T) {
 func TestRecordBrokerageNotePreview(t *testing.T) {
 	t.Parallel()
 	f := newInvestFixture(t)
+	// The note sells 5 MXRF11, so the account holds them (ADR 041: the preview runs the call).
+	f.trade(t, "buy", "2026-11-03", 5, "10", 0)
+
 	args := f.noteToolArgs(
 		map[string]any{
 			"side":       "buy",
@@ -226,6 +231,8 @@ func TestRecordBrokerageNotePreviewSettlements(t *testing.T) {
 func TestCorporateActionPreview(t *testing.T) {
 	t.Parallel()
 	f := newInvestFixture(t)
+	// The action applies to a position held the day before (ADR 041: the preview runs the call).
+	f.buyPETR4(t, "2026-11-03", nil)
 
 	tests := []struct {
 		name  string

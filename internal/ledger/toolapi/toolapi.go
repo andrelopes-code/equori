@@ -17,8 +17,11 @@ import (
 
 func Tools(svc *app.Service, files ConversationFile) []tool.Tool {
 	return []tool.Tool{
-		tool.WithUndo(attachFile(svc, files), undoAttach),
-		detachAttachment(svc),
+		tool.WithUndo(
+			rehearsed(svc, func(s *app.Service) tool.Tool { return attachFile(s, files) }),
+			undoAttach,
+		),
+		rehearsed(svc, detachAttachment),
 		listAccounts(
 			svc,
 		),
@@ -28,27 +31,36 @@ func Tools(svc *app.Service, files ConversationFile) []tool.Tool {
 		listPayeesAndTags(svc),
 		getAccountDetails(svc),
 		getStatement(svc),
-		tool.WithUndo(recordTransaction(svc), undoByVoid),
-		tool.WithUndo(changeTransaction(svc), undoCorrect),
-		tool.WithUndo(categorizeTransactions(svc), undoCategorize),
-		restoreTransaction(svc),
-		voidTransaction(svc),
-		tool.WithUndo(manageCard(svc), undoCard),
-		handleCardPurchase(svc),
-		settleStatement(svc),
-		tool.WithUndo(manageAccountsAndPayees(svc), undoOrganize),
-		reconcileAccount(svc),
-		tool.WithUndo(recordInvestment(svc), undoByVoid),
+		tool.WithUndo(rehearsed(svc, recordTransaction), undoByVoid),
+		tool.WithUndo(rehearsed(svc, changeTransaction), undoCorrect),
+		tool.WithUndo(rehearsed(svc, categorizeTransactions), undoCategorize),
+		rehearsed(svc, restoreTransaction),
+		rehearsed(svc, voidTransaction),
+		tool.WithUndo(rehearsed(svc, manageCard), undoCard),
+		rehearsed(svc, handleCardPurchase),
+		rehearsed(svc, settleStatement),
+		tool.WithUndo(rehearsed(svc, manageAccountsAndPayees), undoOrganize),
+		rehearsed(svc, reconcileAccount),
+		tool.WithUndo(rehearsed(svc, recordInvestment), undoByVoid),
 		tool.WithUndo(recordFixedIncome(svc), undoByVoid),
-		tool.WithUndo(transferCustody(svc), undoByVoid),
-		tool.WithUndo(recordCorporateAction(svc), undoByVoid),
-		recordBrokerageNote(svc),
+		tool.WithUndo(rehearsed(svc, transferCustody), undoByVoid),
+		tool.WithUndo(rehearsed(svc, recordCorporateAction), undoByVoid),
+		rehearsed(svc, recordBrokerageNote),
 		importInvestmentFile(svc, files),
-		setBaseCurrency(svc),
+		rehearsed(svc, setBaseCurrency),
 		getHoldingLots(svc),
-		setCardFace(svc),
+		rehearsed(svc, setCardFace),
 		estimateRedemption(svc),
 	}
+}
+
+// rehearsed builds a write tool whose preview runs its call on a copy of the ledger that is rolled
+// back (ADR 041). record_fixed_income is left out: its call defines a contract in Market data,
+// outside the ledger's transaction. import_investment_file previews by its own dry run.
+func rehearsed(svc *app.Service, build func(*app.Service) tool.Tool) tool.Tool {
+	return tool.Rehearsed(build(svc), func(ctx context.Context, fn func(tool.Tool) error) error {
+		return svc.DryRun(ctx, func(dry *app.Service) error { return fn(build(dry)) })
+	})
 }
 
 type accountClass string
