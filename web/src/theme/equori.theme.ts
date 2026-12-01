@@ -147,16 +147,6 @@ const listHeightRule = `
 }
 `;
 
-// Workaround for Slotted issue #236: the stat card's own display rules draw a hidden trend and a
-// hidden delta, so a card with no value kept the box of its trend. The selectors name the states
-// in which the family hides each part.
-const statCardHiddenPartsRule = `
-[data-ui="stat-card"]:not([data-status="ready"]) [data-part="delta"],
-[data-ui="stat-card"]:not([data-loading], [data-status="ready"]) [data-part="trend"] {
-  display: none;
-}
-`;
-
 // A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
 const sheetSlideRule = `
 [data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag] {
@@ -351,7 +341,6 @@ export default extendTheme(
       tagInsetRule,
       listHeightRule,
       stickyHeaderRule,
-      statCardHiddenPartsRule,
       ...overlayItemRules,
     ],
   },

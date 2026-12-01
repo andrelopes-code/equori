@@ -2256,11 +2256,6 @@
       --slotted-table-header-surface: var(--slotted-ground);
     }
 
-    [data-ui="stat-card"]:not([data-status="ready"]) [data-part="delta"],
-    [data-ui="stat-card"]:not([data-loading], [data-status="ready"]) [data-part="trend"] {
-      display: none;
-    }
-
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {
       --slotted-card-background: color-mix(in oklab, var(--slotted-text) 3%, transparent);
       --slotted-card-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);
