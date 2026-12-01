@@ -19,12 +19,18 @@ type Account = components["schemas"]["Account"];
 export function AccountAvatar({
   account,
   size = "md",
+  plastic = false,
+  step = false,
 }: {
   account: Pick<
     Account,
     "id" | "kind" | "name" | "color" | "institution_id" | "closed_on"
   >;
   size?: "sm" | "md" | "lg";
+  // A card as the plastic itself (AccountMark).
+  plastic?: boolean;
+  // The mark steps down in a narrow list (AccountMark).
+  step?: boolean;
 }) {
   const api = useApi();
   const institutions = useQuery(institutionsQuery(api));
@@ -48,6 +54,8 @@ export function AccountAvatar({
       logoPending={logoPending}
       progress={goal?.progress_bp}
       disabled={account.closed_on !== undefined}
+      plastic={plastic}
+      step={step}
     />
   );
 }

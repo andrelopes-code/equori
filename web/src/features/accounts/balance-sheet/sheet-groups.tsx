@@ -1,5 +1,5 @@
 import type { components } from "@/api/schema.gen";
-import { BalanceGroupList } from "@/features/accounts/balance-sheet/balance-group-list";
+import { MapGroup } from "@/features/accounts/sheet-map/map-group";
 import { BalanceGroupTable } from "@/features/accounts/balance-sheet/balance-group-table";
 import styles from "@/features/accounts/balance-sheet/balance-sheet.module.css";
 import { SheetGroupsPlaceholder } from "@/features/accounts/balance-sheet/sheet-groups-placeholder";
@@ -54,7 +54,7 @@ export function SheetGroups({
           onTogglePositions: sheetView.togglePositions,
         };
         return compact || !pageWide ? (
-          <BalanceGroupList key={section.key} {...props} />
+          <MapGroup key={section.key} {...props} />
         ) : (
           <BalanceGroupTable key={section.key} {...props} />
         );

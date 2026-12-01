@@ -19,6 +19,7 @@ export function AccountTrend({
   currency,
   scale,
   basis,
+  className,
 }: {
   accountId: string;
   name: string;
@@ -27,6 +28,8 @@ export function AccountTrend({
   scale: number;
   // A row that reads the balance at the institution draws its line on the same basis (A275 PS7).
   basis?: Basis | undefined;
+  // The box of a layout that sizes the line itself; the table's 8rem box otherwise.
+  className?: string | undefined;
 }) {
   const t = useT();
   const fmt = useMoneyFormat();
@@ -34,7 +37,7 @@ export function AccountTrend({
     seriesQuery(useApi(), accountId, shiftDate(date, -89), date, basis),
   );
   return (
-    <div className={styles.trend}>
+    <div className={className ?? styles.trend}>
       {series.isError ? null : series.data === undefined ? (
         // The line's own box, reserved while the series loads (waiting-states, section 2).
         <Skeleton shape="block" blockSize="20px" />

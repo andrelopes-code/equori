@@ -268,6 +268,7 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
   "balanceSheet.subAccountsOne": "1 subconta",
   "balanceSheet.positions": "{count} posições",
   "balanceSheet.positionsOne": "1 posição",
+  "balanceSheet.limitUsed": "{percent} do limite",
   "balanceSheet.morePositions": "+{count}",
   "balanceSheet.expand": "Mostrar as contas de {name}",
   "balanceSheet.collapse": "Ocultar as contas de {name}",

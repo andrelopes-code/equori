@@ -16,6 +16,8 @@ export function AccountMark({
   progress,
   size = "md",
   disabled = false,
+  plastic = false,
+  step = false,
 }: {
   shape: AccountShape;
   // The institution's name, else the account's: the source of the monogram.
@@ -28,13 +30,36 @@ export function AccountMark({
   progress?: number | undefined;
   size?: "sm" | "md" | "lg";
   disabled?: boolean;
+  // A card drawn as the plastic itself, where a list must tell a card at a glance from the
+  // accounts beside it whatever groups it (spec 2026-12-01-phone-accounts-design, PA3).
+  plastic?: boolean;
+  // In a list narrower than 22rem the mark steps down to the small size, so the names beside it
+  // keep their words (spec 2026-12-01-phone-accounts-design, PA8).
+  step?: boolean;
 }) {
   const ring = shape === "circle" && progress !== undefined;
+
+  if (plastic && shape === "card")
+    return (
+      <span
+        className={styles.mark}
+        data-shape="plastic"
+        data-size={size}
+        data-step={step || undefined}
+        data-color={color}
+        data-disabled={disabled || undefined}
+        aria-hidden="true"
+      >
+        <span className={styles.plastic} />
+      </span>
+    );
+
   return (
     <span
       className={styles.mark}
       data-shape={shape}
       data-size={size}
+      data-step={step || undefined}
       data-color={color}
       data-ring={ring || undefined}
       data-disabled={disabled || undefined}

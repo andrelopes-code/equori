@@ -127,6 +127,17 @@ describe("AccountMark", () => {
     expect(mark?.textContent).toBe("IT");
   });
 
+  it("draws a card as the plastic itself when asked, with no plate or monogram", () => {
+    const { container } = render(
+      <AccountMark shape="card" name="Itaú" color={1} plastic />,
+    );
+    const mark = container.firstElementChild;
+
+    expect(mark).toHaveAttribute("data-shape", "plastic");
+    expect(mark?.childElementCount).toBe(1);
+    expect(mark?.textContent).toBe("");
+  });
+
   it("rings a reserve with its goal's progress, clamped to 100 %", () => {
     const { container, rerender } = render(
       <AccountMark shape="circle" name="Viagem" progress={4250} />,

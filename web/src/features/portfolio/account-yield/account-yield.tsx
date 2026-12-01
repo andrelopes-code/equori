@@ -23,6 +23,10 @@ interface AccountYieldProps {
   date: string;
   // A phone row: one line, in the smaller size of its description line.
   compact?: boolean;
+  // The size and the side of a compact line, for a row that sets its own type and puts the line
+  // under the name (spec 2026-12-01-phone-accounts-design, PA6).
+  compactSize?: "xs" | "md";
+  compactAlign?: "start" | "end";
 }
 
 // The yield of an account over the 90 days of its balance trend (amendment A208 R8, R17, R21,
@@ -35,6 +39,8 @@ export function AccountYield({
   accountId,
   date,
   compact = false,
+  compactSize = "xs",
+  compactAlign = "end",
 }: AccountYieldProps) {
   const t = useT();
   const amountTone = useAmountTone();
@@ -51,7 +57,7 @@ export function AccountYield({
       ? t("portfolio.stalePrices.short")
       : undefined;
 
-  const size = compact ? "xs" : "sm";
+  const size = compact ? compactSize : "sm";
   const tone = amountTone("result", line.negative ? "out" : "in");
 
   if (compact && line.primary === undefined) {
@@ -66,7 +72,7 @@ export function AccountYield({
     const tail = [line.since, approx].filter((part) => part !== undefined);
 
     return (
-      <Inline gap={2} justify="end" wrap="nowrap">
+      <Inline gap={2} justify={compactAlign} wrap="nowrap">
         <Text size={size} tone={tone} numeric="tabular" wrap="nowrap">
           {line.primary}
         </Text>

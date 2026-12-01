@@ -1,0 +1,367 @@
+@layer app {
+  /* The balance sheet below the wide page (spec 2026-12-01-phone-accounts-design): each group in
+     its colour, each account drawn by what it is, sub-accounts on a rail under their parent.
+     Three columns shared by every row of a group: the mark, the words, and the figures (the
+     amount above, its graphic below, both ending on one line). */
+  .group {
+    --group: var(--slotted-tone-accent-text);
+
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--slotted-space-4);
+  }
+
+  .group[data-group="available"] {
+    --group: var(--equori-slot-5);
+  }
+
+  .group[data-group="reserves"] {
+    --group: var(--equori-slot-3);
+  }
+
+  .group[data-group="property"] {
+    --group: var(--equori-slot-2);
+  }
+
+  .group[data-group="cards"] {
+    --group: var(--equori-slot-1);
+  }
+
+  .group[data-group="loans"] {
+    --group: var(--equori-slot-4);
+  }
+
+  /* The group's name and share, its total, then the share drawn to scale in its colour. */
+  .head {
+    display: grid;
+    grid-template-areas:
+      "name total"
+      "scale scale";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--slotted-space-5);
+    row-gap: var(--slotted-space-3);
+    margin: 0;
+    padding-inline: calc(
+      var(--slotted-space-6) + var(--slotted-border-width-thin)
+    );
+  }
+
+  .headName {
+    display: flex;
+    grid-area: name;
+    align-items: baseline;
+    gap: var(--slotted-space-4);
+    overflow: hidden;
+    font-size: var(--slotted-font-size-sm);
+    font-weight: var(--slotted-font-weight-semibold);
+    letter-spacing: 0.08em; /* literal: the tracking of an uppercase label */
+    line-height: var(--slotted-line-height-sm);
+    text-transform: uppercase;
+    color: var(--slotted-text);
+    white-space: nowrap;
+  }
+
+  .headShare {
+    font-weight: var(--slotted-font-weight-medium);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--slotted-text-muted);
+  }
+
+  .headTotal {
+    grid-area: total;
+    font-size: var(--slotted-font-size-2xl);
+    font-weight: var(--slotted-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--slotted-line-height-2xl);
+    color: var(--slotted-text);
+    white-space: nowrap;
+  }
+
+  .scale {
+    grid-area: scale;
+    block-size: var(--slotted-space-2);
+    border-radius: var(--slotted-radius-full);
+    background: var(--slotted-border-subtle);
+    overflow: clip;
+  }
+
+  .scaleFill {
+    display: block;
+    block-size: 100%;
+    inline-size: var(--share, 0%);
+    min-inline-size: var(--slotted-space-2);
+    border-radius: inherit;
+    background: var(--group);
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns:
+      calc(var(--slotted-target-min) * 1.5) minmax(0, 1fr)
+      minmax(6rem, auto); /* literal: the graphics' width */
+    column-gap: var(--slotted-space-5);
+    overflow: clip;
+    margin: 0;
+    padding: 0 var(--slotted-space-6);
+    border: var(--slotted-border-width-thin) solid
+      var(--equori-panel-border-color, var(--slotted-border-subtle));
+    border-radius: var(--slotted-radius-lg);
+    background: var(--equori-panel-surface, var(--slotted-surface-raised));
+    box-shadow: var(--equori-panel-shadow, none);
+    list-style: none;
+  }
+
+  .item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  /* A hairline between top-level accounts; a parent and its sub-accounts read as one block. */
+  .item:not([data-child]) + .item:not([data-child]),
+  .item[data-child] + .item:not([data-child]) {
+    border-block-start: var(--slotted-border-width-thin) solid
+      var(--slotted-border-subtle);
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-areas:
+      "mark name amount"
+      "mark detail graphic";
+    grid-template-columns: subgrid;
+    align-content: center;
+    align-items: center;
+    row-gap: var(--slotted-space-2);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 4.25rem; /* literal: two lines with a graphic, 10 px above and below them */
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .row[data-child] {
+    block-size: 3.75rem; /* literal: a sub-account's two lines, closer to its parent */
+  }
+
+  .row:not(:has(> .detail)) {
+    grid-template-areas: "mark name amount";
+    block-size: 3.25rem; /* literal: one line in a 44 px or taller target (mobile.md M5) */
+  }
+
+  .row:focus-visible {
+    outline: var(--slotted-focus-ring-width) solid
+      var(--slotted-focus-ring-color);
+    outline-offset: calc(-1 * var(--slotted-focus-ring-width));
+  }
+
+  .mark {
+    display: grid;
+    grid-area: mark;
+    place-items: center;
+  }
+
+  /* The rail: from under the parent's mark through each sub-account's node. */
+  .row[data-parent] .mark::after,
+  .row[data-child] .mark::before {
+    position: absolute;
+    inset-inline-start: calc(
+      var(--slotted-target-min) * 0.75 - var(--slotted-border-width-thin) / 2
+    );
+    inline-size: var(--slotted-border-width-thin);
+    background: var(--slotted-border-strong);
+    content: "";
+  }
+
+  .row[data-parent] .mark::after {
+    inset-block: calc(50% + var(--slotted-target-min) * 0.75) 0;
+  }
+
+  .row[data-child] .mark::before {
+    inset-block: 0;
+  }
+
+  .row[data-child][data-last] .mark::before {
+    inset-block-end: 50%;
+  }
+
+  .node {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: 12px; /* literal: an even node in whole pixels at any root size */
+    block-size: 12px; /* literal: the same */
+    border: 2px solid var(--equori-panel-surface, var(--slotted-surface-raised)); /* literal: the ring that lifts the node off the rail */
+    border-radius: var(--slotted-radius-full);
+    background: var(--ink, var(--slotted-text-muted));
+  }
+
+  .name,
+  .detail {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name {
+    grid-area: name;
+    font-size: var(--slotted-font-size-xl);
+    font-weight: var(--slotted-font-weight-medium);
+    line-height: var(--slotted-line-height-xl);
+    color: var(--slotted-text);
+  }
+
+  .row[data-child] .name {
+    font-weight: var(--slotted-font-weight-regular);
+  }
+
+  .amount {
+    grid-area: amount;
+    justify-self: end;
+    font-size: var(--slotted-font-size-xl);
+    font-weight: var(--slotted-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--slotted-line-height-xl);
+    color: var(--slotted-text);
+    white-space: nowrap;
+  }
+
+  .row[data-child] .amount {
+    font-weight: var(--slotted-font-weight-regular);
+  }
+
+  .detail {
+    grid-area: detail;
+    font-size: var(--slotted-font-size-md);
+    line-height: var(--slotted-line-height-md);
+    color: var(--slotted-text-muted);
+  }
+
+  .gain {
+    font-weight: var(--slotted-font-weight-medium);
+    color: var(--slotted-tone-success-text);
+  }
+
+  .loss {
+    font-weight: var(--slotted-font-weight-medium);
+    color: var(--slotted-tone-danger-text);
+  }
+
+  .row[data-tone="warning"] :is(.amount, .detail) {
+    color: var(--slotted-tone-warning-text);
+  }
+
+  .row[data-tone="danger"] :is(.amount, .detail) {
+    color: var(--slotted-tone-danger-text);
+  }
+
+  /* Text against a mark and text against text centre on the capitals, whatever the font puts
+     above and below them (the alignment guide, cases 1 and 4). */
+  @supports (text-box: trim-both cap alphabetic) {
+    .name,
+    .amount,
+    .detail,
+    .headName,
+    .headTotal {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /* The graphic under the amount: a trend, a split, a limit or a payoff, one width for all. */
+  .graphic {
+    --slotted-sparkline-color: var(--group);
+
+    display: grid; /* the sparkline, a grid item, stretches to the graphic's width */
+    grid-area: graphic;
+    justify-self: end;
+    inline-size: 6rem; /* literal: the sparkline's least width; every graphic takes it */
+  }
+
+  /* The trend's own box, a grid so the sparkline stretches to the graphic's width. */
+  .trend {
+    display: grid;
+    min-block-size: var(
+      --slotted-sparkline-block-size-sm,
+      18px
+    ); /* literal: a sparkline's height when the theme has none */
+  }
+
+  .meter {
+    display: flex;
+    gap: var(--slotted-border-width-thin);
+    block-size: var(--slotted-space-3);
+    border-radius: var(--slotted-radius-full);
+    background: var(--slotted-border-subtle);
+    overflow: clip;
+  }
+
+  .meterPart {
+    flex: 0 0 var(--share, 0%);
+    background: var(--ink, var(--group));
+  }
+
+  .row[data-tone="danger"] .meterPart {
+    background: var(--slotted-tone-danger-text);
+  }
+
+  .chevron {
+    display: inline-flex;
+    grid-area: amount;
+    justify-self: end;
+    color: var(--slotted-text-muted);
+  }
+
+  .row[aria-expanded="true"] .chevron {
+    rotate: 180deg;
+  }
+
+  .note {
+    margin: 0;
+    padding-inline: calc(
+      var(--slotted-space-6) + var(--slotted-border-width-thin)
+    );
+    font-size: var(--slotted-font-size-md);
+    line-height: var(--slotted-line-height-md);
+    color: var(--slotted-text-muted);
+  }
+
+  /* On the narrowest phones the mark steps down and the columns close up, so names keep their
+     words; the graphics keep their width. */
+  @container (width < 22rem) {
+    .panel {
+      grid-template-columns:
+        var(--slotted-target-min) minmax(0, 1fr)
+        minmax(6rem, auto); /* literal: the graphics' width */
+      column-gap: var(--slotted-space-4);
+    }
+
+    .row[data-parent] .mark::after,
+    .row[data-child] .mark::before {
+      inset-inline-start: calc(
+        var(--slotted-target-min) / 2 - var(--slotted-border-width-thin) / 2
+      );
+    }
+
+    .row[data-parent] .mark::after {
+      inset-block-start: calc(50% + var(--slotted-target-min) / 2);
+    }
+
+    :is(.name, .amount) {
+      font-size: var(--slotted-font-size-lg);
+      line-height: var(--slotted-line-height-lg);
+    }
+  }
+}

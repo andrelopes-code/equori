@@ -272,6 +272,7 @@ export const accountsEn = {
   "balanceSheet.subAccountsOne": "1 sub-account",
   "balanceSheet.positions": "{count} positions",
   "balanceSheet.positionsOne": "1 position",
+  "balanceSheet.limitUsed": "{percent} of the limit",
   "balanceSheet.morePositions": "+{count}",
   "balanceSheet.expand": "Show the accounts under {name}",
   "balanceSheet.collapse": "Hide the accounts under {name}",
