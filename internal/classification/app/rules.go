@@ -20,6 +20,26 @@ func NewService(repo Repository, ledger Ledger) *Service {
 	return &Service{repo: repo, ledger: ledger}
 }
 
+// DryRun runs fn on the service over a repository whose writes are rolled back, so a preview
+// meets every refusal of the call it shows (ADR 041). The writes to the ledger are skipped: they
+// leave the rolled-back transaction (ADR 041 R3).
+func (s *Service) DryRun(ctx context.Context, fn func(*Service) error) error {
+	return s.repo.DryRun(ctx, func(r Repository) error {
+		return fn(&Service{repo: r, ledger: dryLedger{s.ledger}})
+	})
+}
+
+// dryLedger reads the ledger and applies no categorization or transfer.
+type dryLedger struct{ Ledger }
+
+func (dryLedger) Categorize(_ context.Context, _ int64, cs []Categorization) ([]error, error) {
+	return make([]error, len(cs)), nil
+}
+
+func (dryLedger) Transfer(context.Context, int64, TransferRequest) (bool, error) {
+	return true, nil
+}
+
 func (s *Service) ListRules(
 	ctx context.Context,
 	booksID int64,

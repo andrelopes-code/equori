@@ -14,6 +14,7 @@ import (
 	"github.com/andrelopes-code/equori/internal/classification/app"
 	"github.com/andrelopes-code/equori/internal/classification/domain"
 	"github.com/andrelopes-code/equori/internal/platform/page"
+	platformpg "github.com/andrelopes-code/equori/internal/platform/postgres"
 )
 
 var _ app.Repository = (*Repository)(nil)
@@ -25,6 +26,7 @@ type Repository struct {
 	pool *pgxpool.Pool
 	db   DBTX
 	q    *Queries
+	dry  pgx.Tx
 }
 
 func NewRepository(pool *pgxpool.Pool) *Repository {
@@ -35,12 +37,24 @@ func NewRepository(pool *pgxpool.Pool) *Repository {
 func NewTxRepository(tx pgx.Tx) *Repository { return &Repository{db: tx, q: New(tx)} }
 
 func (r *Repository) InTx(ctx context.Context, fn func(app.Repository) error) error {
+	if r.dry != nil {
+		return pgx.BeginFunc(ctx, r.dry, func(tx pgx.Tx) error { return fn(dryRepository(tx)) })
+	}
+
 	if r.pool == nil {
 		return fn(r)
 	}
 
 	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error { return fn(NewTxRepository(tx)) })
 }
+
+// DryRun runs fn on a repository whose writes are rolled back (ADR 041 R2).
+func (r *Repository) DryRun(ctx context.Context, fn func(app.Repository) error) error {
+	return platformpg.DryRun(ctx, r.pool, func(tx pgx.Tx) error { return fn(dryRepository(tx)) })
+}
+
+// dryRepository runs on a transaction of DryRun; an InTx inside it is a savepoint.
+func dryRepository(tx pgx.Tx) *Repository { return &Repository{db: tx, q: New(tx), dry: tx} }
 
 func notFound(err error) error {
 	if errors.Is(err, pgx.ErrNoRows) {

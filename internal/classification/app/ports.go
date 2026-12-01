@@ -45,6 +45,8 @@ type AliasKey struct {
 // Repository returns ErrNotFound for missing rows.
 type Repository interface {
 	InTx(ctx context.Context, fn func(Repository) error) error
+	// DryRun runs fn on a repository whose writes are rolled back (ADR 041).
+	DryRun(ctx context.Context, fn func(Repository) error) error
 	ListRules(
 		ctx context.Context,
 		booksID int64,

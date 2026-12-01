@@ -24,8 +24,19 @@ func Tools(svc *app.Service, names Names, today func(context.Context) time.Time)
 	return []tool.Tool{
 		listRules(svc, names),
 		explainCategorization(svc),
-		tool.WithUndo(manageRule(svc, names, today), undoRule),
+		tool.WithUndo(
+			rehearsed(svc, func(s *app.Service) tool.Tool { return manageRule(s, names, today) }),
+			undoRule,
+		),
 	}
+}
+
+// rehearsed builds a write tool whose preview runs its call on a copy of the classification data
+// that is rolled back (ADR 041).
+func rehearsed(svc *app.Service, build func(*app.Service) tool.Tool) tool.Tool {
+	return tool.Rehearsed(build(svc), func(ctx context.Context, fn func(tool.Tool) error) error {
+		return svc.DryRun(ctx, func(dry *app.Service) error { return fn(build(dry)) })
+	})
 }
 
 func optionalID(s, field string) (uuid.UUID, error) {
