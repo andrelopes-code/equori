@@ -37,4 +37,18 @@ describe("StatementItem", () => {
 
     expect(screen.getByText(/Pending · Mercado · Nubank/)).toBeInTheDocument();
   });
+
+  // A span that clips inside the label sits in a line trimmed to the cap height, and cut the
+  // ascenders, the accents and the descenders; the family's truncation clips the label's box.
+  it("cuts its lines through the list item's own truncation", () => {
+    renderItem(undefined);
+
+    const row = screen.getByRole("listitem");
+    expect(row).toHaveAttribute("data-truncate");
+    expect(screen.getByText("Padaria")).toHaveAttribute("data-part", "label");
+    expect(screen.getByText("Mercado · Nubank")).toHaveAttribute(
+      "data-part",
+      "description",
+    );
+  });
 });

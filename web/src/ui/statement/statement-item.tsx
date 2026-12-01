@@ -12,7 +12,6 @@ import {
 } from "@slotted/react/list-item";
 import type { ReactNode } from "react";
 
-import { cx } from "@/ui/cx";
 import styles from "@/ui/statement/statement.module.css";
 
 export interface StatementSelection {
@@ -55,18 +54,14 @@ export function StatementItem({
   const text = (
     <>
       <ListItemBody className={styles.body}>
-        <ListItemLabel>
-          <span className={cx(styles.cut, struck ? styles.struck : undefined)}>
-            {title}
-          </span>
+        <ListItemLabel className={struck ? styles.struck : undefined}>
+          {title}
         </ListItemLabel>
 
         <ListItemDescription>
-          <span className={styles.cut}>
-            {flag}
-            {Boolean(flag) && detail !== "" && " · "}
-            {detail}
-          </span>
+          {flag}
+          {Boolean(flag) && detail !== "" && " · "}
+          {detail}
         </ListItemDescription>
       </ListItemBody>
 
@@ -81,7 +76,7 @@ export function StatementItem({
 
   if (selection !== undefined) {
     return (
-      <ListItem className={styles.row} selected={selection.selected}>
+      <ListItem className={styles.row} truncate selected={selection.selected}>
         <ListItemContent render={(props) => <label {...props} />}>
           <ListItemStart>
             <Checkbox
@@ -97,7 +92,7 @@ export function StatementItem({
   }
 
   return (
-    <ListItem className={styles.row}>
+    <ListItem className={styles.row} truncate>
       <ListItemButton onClick={onOpen}>
         {mark !== undefined && <ListItemStart>{mark}</ListItemStart>}
         {text}
