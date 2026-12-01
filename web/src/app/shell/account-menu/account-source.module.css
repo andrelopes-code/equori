@@ -1,0 +1,190 @@
+/*
+ * From Uiverse.io by mdanarul_9390 - https://uiverse.io/mdanarul_9390/slimy-swan-21
+ * MIT License, Copyright (c) mdanarul_9390 (Md Anarul Sarder)
+ *
+ * The bubbles draw a 2px ring only: white text over the moving colours of the original fails
+ * contrast, so the interior keeps the menu's own surface and highlight.
+ */
+@layer app {
+  .source {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--slotted-radius-full);
+    transition: transform var(--slotted-duration-short)
+      var(--slotted-easing-standard);
+  }
+
+  .source:active {
+    transform: scale(0.96);
+  }
+
+  .ring {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 2px;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  .bubble {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    filter: blur(10px);
+  }
+
+  .bubble:nth-child(1) {
+    top: -20%;
+    left: -10%;
+    background: var(--slotted-data-1);
+    animation: move-up-right 6s ease-in-out 0s infinite;
+  }
+
+  .bubble:nth-child(2) {
+    top: 0%;
+    left: 10%;
+    background: var(--slotted-data-2);
+    animation: move-down-left 5s ease-in-out 1s infinite;
+  }
+
+  .bubble:nth-child(3) {
+    top: 20%;
+    left: 50%;
+    background: var(--slotted-data-3);
+    animation: move-right 4s ease-in-out 2s infinite;
+  }
+
+  .bubble:nth-child(4) {
+    top: -20%;
+    left: 70%;
+    background: var(--slotted-data-4);
+    animation: move-up-left 7s ease-in-out 3s infinite;
+  }
+
+  .bubble:nth-child(5) {
+    top: 30%;
+    left: -10%;
+    background: var(--slotted-data-5);
+    animation: move-down-right 3s ease-in-out 4s infinite;
+  }
+
+  .bubble:nth-child(6) {
+    top: -10%;
+    left: 30%;
+    background: var(--slotted-data-6);
+    animation: move-left 8s ease-in-out 0.5s infinite;
+  }
+
+  .bubble:nth-child(7) {
+    top: 40%;
+    left: 60%;
+    background: var(--slotted-data-7);
+    animation: move-up 6s ease-in-out 1.5s infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .source:active {
+      transform: none;
+    }
+
+    .bubble {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ring {
+      display: none;
+    }
+  }
+}
+
+@keyframes move-up-right {
+  25% {
+    transform: translate(100%, -100%);
+  }
+  50% {
+    transform: translate(-50%, 50%);
+  }
+  75% {
+    transform: translate(50%, -50%);
+  }
+}
+
+@keyframes move-down-left {
+  25% {
+    transform: translate(-100%, 100%);
+  }
+  50% {
+    transform: translate(50%, -50%);
+  }
+  75% {
+    transform: translate(-50%, 50%);
+  }
+}
+
+@keyframes move-right {
+  25% {
+    transform: translate(100%, 0);
+  }
+  50% {
+    transform: translate(-100%, 50%);
+  }
+  75% {
+    transform: translate(50%, -50%);
+  }
+}
+
+@keyframes move-up-left {
+  25% {
+    transform: translate(-100%, -100%);
+  }
+  50% {
+    transform: translate(50%, 50%);
+  }
+  75% {
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes move-down-right {
+  25% {
+    transform: translate(100%, 100%);
+  }
+  50% {
+    transform: translate(-50%, -50%);
+  }
+  75% {
+    transform: translate(50%, 50%);
+  }
+}
+
+@keyframes move-left {
+  25% {
+    transform: translate(-100%, 0);
+  }
+  50% {
+    transform: translate(100%, -50%);
+  }
+  75% {
+    transform: translate(-50%, 50%);
+  }
+}
+
+@keyframes move-up {
+  25% {
+    transform: translate(0, -100%);
+  }
+  50% {
+    transform: translate(50%, 50%);
+  }
+  75% {
+    transform: translate(-50%, -50%);
+  }
+}
