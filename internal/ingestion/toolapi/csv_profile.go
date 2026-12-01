@@ -80,15 +80,44 @@ func saveCSVProfile(svc *app.Service, names AccountNames) tool.Tool {
 			"when the file does not match the profile. Do not use it for an ofx file. The user confirms first.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
-	}, func(ctx context.Context, booksID int64, in csvProfileIn) (tool.Preview, error) {
+	}, previewCSVProfile(svc, names), func(ctx context.Context, booksID int64, in csvProfileIn) (csvProfileIn, error) {
 		p, err := profileOf(booksID, in)
 		if err != nil {
+			return csvProfileIn{}, err
+		}
+
+		saved, err := svc.SaveProfile(ctx, p)
+		if err != nil {
+			return csvProfileIn{}, err
+		}
+
+		return csvProfileOf(saved), nil
+	})
+}
+
+// previewCSVProfile names the account and the columns of a profile, after the checks of
+// SaveProfile (ADR 041 R3).
+func previewCSVProfile(
+	svc *app.Service,
+	names AccountNames,
+) func(context.Context, int64, csvProfileIn) (tool.Preview, error) {
+	return func(ctx context.Context, booksID int64, in csvProfileIn) (tool.Preview, error) {
+		p, err := profileOf(booksID, in)
+		if err != nil {
+			return tool.Preview{}, err
+		}
+
+		if err := svc.CheckProfile(p); err != nil {
 			return tool.Preview{}, err
 		}
 
 		byID, err := names(ctx, booksID)
 		if err != nil {
 			return tool.Preview{}, err
+		}
+
+		if _, ok := byID[p.AccountID]; !ok {
+			return tool.Preview{}, app.ErrNotFound
 		}
 
 		columns := []string{
@@ -106,19 +135,7 @@ func saveCSVProfile(svc *app.Service, names AccountNames) tool.Tool {
 				After: tool.TextValue(string(p.DateLayout) + " " + joinSet(columns)),
 			},
 		}}, nil
-	}, func(ctx context.Context, booksID int64, in csvProfileIn) (csvProfileIn, error) {
-		p, err := profileOf(booksID, in)
-		if err != nil {
-			return csvProfileIn{}, err
-		}
-
-		saved, err := svc.SaveProfile(ctx, p)
-		if err != nil {
-			return csvProfileIn{}, err
-		}
-
-		return csvProfileOf(saved), nil
-	})
+	}
 }
 
 // profileOf maps a call to the profile saveCsvProfile builds from the same fields.

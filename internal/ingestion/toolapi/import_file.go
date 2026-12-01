@@ -51,19 +51,13 @@ func importStatementFile(svc *app.Service, names AccountNames, files Conversatio
 			"Do not use it for a PDF or an image: read it and propose record_transaction. The user confirms first.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
-	}, previewStatementFile(names, files), func(ctx context.Context, booksID int64, in importStatementFileIn) (importStatementFileOut, error) {
+	}, previewStatementFile(svc, names, files), func(ctx context.Context, booksID int64, in importStatementFileIn) (importStatementFileOut, error) {
 		f, account, err := statementInput(ctx, booksID, files, in)
 		if err != nil {
 			return importStatementFileOut{}, err
 		}
 
-		b, err := svc.Import(ctx, app.ImportFile{
-			BooksID:   booksID,
-			AccountID: account,
-			Source:    domain.Source(f.Kind),
-			FileName:  f.Name,
-			Content:   f.Content,
-		})
+		b, err := svc.Import(ctx, importFileOf(booksID, account, f))
 		if err != nil {
 			return importStatementFileOut{}, err
 		}
@@ -81,12 +75,17 @@ func importStatementFile(svc *app.Service, names AccountNames, files Conversatio
 
 // previewStatementFile names the file, the account and the line count of an import (F8).
 func previewStatementFile(
+	svc *app.Service,
 	names AccountNames,
 	files ConversationFile,
 ) func(context.Context, int64, importStatementFileIn) (tool.Preview, error) {
 	return func(ctx context.Context, booksID int64, in importStatementFileIn) (tool.Preview, error) {
 		f, account, err := statementInput(ctx, booksID, files, in)
 		if err != nil {
+			return tool.Preview{}, err
+		}
+
+		if err := svc.CheckImport(ctx, importFileOf(booksID, account, f)); err != nil {
 			return tool.Preview{}, err
 		}
 
@@ -105,6 +104,16 @@ func previewStatementFile(
 			Action:  "import_statement_file",
 			Changes: append(changes, statementPeriod(f)...),
 		}, nil
+	}
+}
+
+func importFileOf(booksID int64, account uuid.UUID, f StatementFile) app.ImportFile {
+	return app.ImportFile{
+		BooksID:   booksID,
+		AccountID: account,
+		Source:    domain.Source(f.Kind),
+		FileName:  f.Name,
+		Content:   f.Content,
 	}
 }
 

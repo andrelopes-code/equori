@@ -55,21 +55,12 @@ type ImportFile struct {
 // existing transaction or created, and the file balance is asserted (chapter 3, F4). A file
 // that cannot be read leaves no batch.
 func (s *Service) Import(ctx context.Context, f ImportFile) (domain.Batch, error) {
-	if err := validateFile(f); err != nil {
-		return domain.Batch{}, err
-	}
-
-	target, err := s.ledger.ImportTarget(ctx, f.BooksID, f.AccountID)
+	target, st, err := s.readImport(ctx, f)
 	if err != nil {
 		return domain.Batch{}, err
 	}
 
 	currency := target.Currency
-
-	st, err := s.read(ctx, f, currency)
-	if err != nil {
-		return domain.Batch{}, err
-	}
 
 	unlock, err := s.repo.LockAccountImports(ctx, f.AccountID)
 	if err != nil {
@@ -103,6 +94,33 @@ func (s *Service) Import(ctx context.Context, f ImportFile) (domain.Batch, error
 	}
 
 	return s.repo.CompleteBatch(ctx, batch)
+}
+
+// CheckImport returns the refusal Import gives f before it records a line: the file, the account
+// and the reading of the file. Import writes to the ledger, so it is not rehearsed (ADR 041 R3).
+func (s *Service) CheckImport(ctx context.Context, f ImportFile) error {
+	_, _, err := s.readImport(ctx, f)
+
+	return err
+}
+
+// readImport checks f and reads it in the currency of its account.
+func (s *Service) readImport(
+	ctx context.Context,
+	f ImportFile,
+) (domain.ImportTarget, domain.Statement, error) {
+	if err := validateFile(f); err != nil {
+		return domain.ImportTarget{}, domain.Statement{}, err
+	}
+
+	target, err := s.ledger.ImportTarget(ctx, f.BooksID, f.AccountID)
+	if err != nil {
+		return domain.ImportTarget{}, domain.Statement{}, err
+	}
+
+	st, err := s.read(ctx, f, target.Currency)
+
+	return target, st, err
 }
 
 func (s *Service) recordFileBalance(

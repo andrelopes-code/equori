@@ -21,6 +21,23 @@ func (s *Service) Profile(
 
 // SaveProfile replaces the account's CSV profile; an account of another book is ErrNotFound.
 func (s *Service) SaveProfile(ctx context.Context, p domain.Profile) (domain.Profile, error) {
+	p, err := checkedProfile(p)
+	if err != nil {
+		return domain.Profile{}, err
+	}
+
+	return s.repo.SaveProfile(ctx, p)
+}
+
+// CheckProfile returns the refusal SaveProfile gives the fields of p; the preview checks the
+// account itself (ADR 041 R3).
+func (s *Service) CheckProfile(p domain.Profile) error {
+	_, err := checkedProfile(p)
+
+	return err
+}
+
+func checkedProfile(p domain.Profile) (domain.Profile, error) {
 	p, err := domain.NewProfile(p)
 	if err != nil {
 		return domain.Profile{}, err
@@ -33,5 +50,5 @@ func (s *Service) SaveProfile(ctx context.Context, p domain.Profile) (domain.Pro
 		}
 	}
 
-	return s.repo.SaveProfile(ctx, p)
+	return p, nil
 }
