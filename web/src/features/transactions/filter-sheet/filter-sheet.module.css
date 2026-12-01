@@ -1,0 +1,182 @@
+@layer app {
+  /* The search and the Filters button share the line the filter bar held. */
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--slotted-control-gap-md);
+  }
+
+  /* The sheet's body runs edge to edge: rows draw their own inset. */
+  .sheetBody {
+    display: flex;
+    flex-direction: column;
+    margin-inline: calc(var(--slotted-space-6) * -1);
+  }
+
+  /* One filter per row: its name, what it holds, the way in. 56 px stands clear of the 44 px
+     target with the text centred. */
+  .filterRow {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--slotted-space-5);
+    block-size: 56px; /* literal: one comfortable touch row, the target plus 12 px */
+    padding-inline: var(--slotted-space-6);
+    border: 0;
+    border-block-end: var(--slotted-border-width-thin) solid
+      var(--slotted-border-subtle);
+    background: none;
+    color: var(--slotted-text);
+    font: inherit;
+    font-size: var(--slotted-font-size-lg);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .filterRow:last-child {
+    border-block-end: 0;
+  }
+
+  .filterRow:active {
+    background: var(--slotted-tone-secondary-subtle-active);
+  }
+
+  .filterRow:focus-visible {
+    outline: var(--slotted-focus-ring-width) solid
+      var(--slotted-focus-ring-color);
+    outline-offset: calc(var(--slotted-focus-ring-width) * -1);
+  }
+
+  .filterValue {
+    overflow: hidden;
+    color: var(--slotted-text-muted);
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .filterValue[data-set] {
+    color: var(--slotted-text);
+    font-weight: var(--slotted-font-weight-medium);
+  }
+
+  .rowMark {
+    display: grid;
+    place-items: center;
+    inline-size: 16px; /* literal: the icon box of the 15 px text */
+    block-size: 16px; /* literal: the icon box of the 15 px text */
+    color: var(--slotted-text-muted);
+  }
+
+  /* A picker: the search stays above the list and the list scrolls under it. */
+  .picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slotted-space-4);
+  }
+
+  .pickList {
+    display: flex;
+    flex-direction: column;
+    margin-inline: calc(var(--slotted-space-6) * -1);
+  }
+
+  .pickGroup {
+    display: flex;
+    align-items: end;
+    block-size: 32px; /* literal: a caption row, half a touch row */
+    padding-inline: var(--slotted-space-6);
+    padding-block-end: var(--slotted-space-2);
+    color: var(--slotted-text-muted);
+    font-size: var(--slotted-font-size-xs);
+    font-weight: var(--slotted-font-weight-medium);
+  }
+
+  .pickOption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 16px; /* literal: the check column, the icon box */
+    align-items: center;
+    gap: var(--slotted-space-4);
+    block-size: 48px; /* literal: a list row above the 44 px target */
+    padding-inline: var(--slotted-space-6);
+    border: 0;
+    background: none;
+    color: var(--slotted-text);
+    font: inherit;
+    font-size: var(--slotted-font-size-lg);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .pickOption:active {
+    background: var(--slotted-tone-secondary-subtle-active);
+  }
+
+  .pickOption:focus-visible {
+    outline: var(--slotted-focus-ring-width) solid
+      var(--slotted-focus-ring-color);
+    outline-offset: calc(var(--slotted-focus-ring-width) * -1);
+  }
+
+  .pickOption[aria-checked="true"] {
+    font-weight: var(--slotted-font-weight-medium);
+  }
+
+  .pickName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pickContext {
+    color: var(--slotted-text-muted);
+    font-size: var(--slotted-font-size-sm);
+    font-weight: var(--slotted-font-weight-regular);
+    white-space: nowrap;
+  }
+
+  .pickCheck {
+    display: grid;
+    place-items: center;
+    inline-size: 16px; /* literal: the icon box of the 15 px text */
+    block-size: 16px; /* literal: the icon box of the 15 px text */
+    color: var(--slotted-tone-accent-text);
+  }
+
+  /* A word in place of the list: what happened, then the one way out. */
+  .notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--slotted-space-5);
+    padding-block: var(--slotted-space-9);
+    color: var(--slotted-text-muted);
+    font-size: var(--slotted-font-size-md);
+    text-align: center;
+  }
+
+  .amountGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--slotted-space-5);
+  }
+
+  /* Workaround for Slotted issue #254: the drawer header has no slot for a way back, so the button sits inside the title, on its line. */
+  .titleWithBack {
+    display: flex;
+    align-items: center;
+    gap: var(--slotted-space-2);
+  }
+
+  /* tmp/alignment-defects.md, case 1: a row centres its line box, and each face puts its capitals
+     at another height in it (Nunito 1.16 px off the chevron). Each text of a row is trimmed to its
+     capitals and padded back to one line, so the capitals sit on the mark's centre. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .filterRow > span:not(.rowMark),
+    .pickName,
+    .pickContext {
+      text-box: trim-both cap alphabetic;
+      padding-block: calc((1lh - 1cap) / 2);
+    }
+  }
+}
