@@ -17,6 +17,7 @@ export interface StatementRowProps {
 
 // One statement on a phone: the month and the amount, and one line only when there is something
 // to say (spec 2026-12-01-phone-statements-design, PS4, PS6).
+// Workaround for Slotted issue #168: a ListItem below 22rem draws its amount under the name.
 export function StatementRow({
   title,
   amount,
