@@ -280,6 +280,36 @@ describe("CardPage", () => {
     ).toHaveAttribute("data-full-width");
   });
 
+  it("keeps the statements on screen while an earlier year loads on a phone", async () => {
+    await renderApp(`/cards/${cardID}`, {
+      width: 390,
+      fetch: api([], {
+        [`GET /api/v1/accounts/${cardID}/statements`]: (req) =>
+          new URL(req.url).searchParams.get("from") === "2024-10"
+            ? new Promise<Response>(() => undefined)
+            : (cardRoutes()[`GET /api/v1/accounts/${cardID}/statements`]?.(
+                req,
+              ) ?? json(200, { items: [] })),
+      }),
+    });
+    const list = await screen.findByRole("list", {
+      name: catalogEn["card.statements"],
+    });
+    const before = within(list).getAllByRole("link").length;
+    const earlier = screen.getByRole("button", {
+      name: catalogEn["card.earlier"],
+    });
+
+    await userEvent.click(earlier);
+
+    expect(await within(earlier).findByRole("progressbar")).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("list", { name: catalogEn["card.statements"] }),
+      ).getAllByRole("link"),
+    ).toHaveLength(before);
+  });
+
   it("draws the account's cards as a stack", async () => {
     await renderApp(`/cards/${cardID}?tab=cards`, { fetch: api() });
     const stack = await findStack();

@@ -19,6 +19,7 @@ interface CardTabPanelProps {
   search: CardSearch;
   statements: readonly Statement[];
   loading: boolean;
+  loadingEarlier: boolean;
   openReference: string | undefined;
   onEarlier: () => void;
   scale: (code: string) => number;
@@ -31,6 +32,7 @@ export function CardTabPanel({
   search,
   statements,
   loading,
+  loadingEarlier,
   openReference,
   onEarlier,
   scale,
@@ -59,6 +61,7 @@ export function CardTabPanel({
           accountId={account.id}
           statements={statements}
           loading={loading}
+          loadingEarlier={loadingEarlier}
           onEarlier={onEarlier}
           scale={scale}
         />

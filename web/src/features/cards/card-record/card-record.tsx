@@ -6,7 +6,7 @@ import {
 } from "@slotted/react/alert";
 import { Button } from "@slotted/react/button";
 import { Page, PageBody } from "@slotted/react/page";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useApi } from "@/api/api-context";
@@ -52,7 +52,11 @@ export function CardRecord({ account, search, scale }: CardRecordProps) {
   const api = useApi();
   const today = useToday();
   const from = search.from ?? addMonths(currentMonth(today), -12);
-  const statements = useQuery(statementsQuery(api, account.id, from));
+  // An earlier year keeps the statements on screen while it loads: a new `from` is a new query.
+  const statements = useQuery({
+    ...statementsQuery(api, account.id, from),
+    placeholderData: keepPreviousData,
+  });
   const rules = useQuery(billingRulesQuery(api, account.id));
   const plastics = useQuery(cardsQuery(api, account.id));
   const institutions = useQuery(institutionsQuery(api));
@@ -147,6 +151,7 @@ export function CardRecord({ account, search, scale }: CardRecordProps) {
               search={search}
               statements={statements.data ?? []}
               loading={statements.isPending}
+              loadingEarlier={statements.isPlaceholderData}
               openReference={current?.reference}
               onEarlier={() => {
                 cardTabs.earlier(addMonths(from, -12));

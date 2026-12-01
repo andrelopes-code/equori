@@ -46,12 +46,14 @@ export function StatementsTab({
   accountId,
   statements,
   loading,
+  loadingEarlier,
   onEarlier,
   scale,
 }: {
   accountId: string;
   statements: readonly Statement[];
   loading: boolean;
+  loadingEarlier: boolean;
   onEarlier: () => void;
   scale: (code: string) => number;
 }) {
@@ -172,6 +174,7 @@ export function StatementsTab({
           variant="outline"
           tone="secondary"
           fullWidth={compact}
+          loading={loadingEarlier}
           onClick={onEarlier}
         >
           {t("card.earlier")}
