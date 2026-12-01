@@ -17,6 +17,9 @@ export interface Placement {
   removable: boolean;
   // The fewest columns a resize leaves, for a block whose form needs a width.
   minColumns?: number;
+  // False on a phone, where the page's order holds (OverviewGrid).
+  movable?: boolean;
+  resizable?: boolean;
 }
 
 // Columns are of the twelve at the desk; rows are the grid's, 4.5rem each. A block that holds

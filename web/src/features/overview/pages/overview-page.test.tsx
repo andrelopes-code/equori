@@ -288,7 +288,7 @@ describe("overview page", () => {
   );
 
   it("keeps the attention list without a hide entry", async () => {
-    await renderApp("/", { width: 800, fetch: api() });
+    await renderApp("/", { width: 1280, fetch: api() });
     await userEvent.click(
       await screen.findByRole("button", {
         name: catalogEn["overview.block.edit"],
@@ -435,6 +435,72 @@ describe("overview page", () => {
       attention.compareDocumentPosition(worth) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  // A layout arranged at the desk left the phone's figures in its gaps: on a phone the widgets
+  // stand in the page's order, and the edit mode only hides and shows them.
+  it("keeps the page's order on a phone whatever the desk stored", async () => {
+    const stored = JSON.stringify({
+      v: 2,
+      items: [
+        ["goals", 0, 0, 6, 4],
+        ["spending", 6, 0, 6, 5],
+        ["attention", 8, 9, 4, 8],
+      ],
+    });
+    await renderApp("/", {
+      width: 390,
+      fetch: api({
+        "GET /api/v1/me/appearance": () =>
+          json(200, { "overview.layout": stored }),
+      }),
+    });
+    await screen.findByRole("article", { name: "Goals" });
+
+    const names = screen
+      .getAllByRole("article")
+      .map((article) => article.querySelector("h2, h3")?.textContent ?? "");
+
+    expect(names).toEqual([
+      "Attention",
+      "You own",
+      "You owe",
+      "Net worth",
+      "Savings rate",
+      "Liquidity",
+      "Committed income",
+      "Debt to income",
+      "Income",
+      "Outflow",
+      "Month result",
+      "Spending pace",
+      "Spending by category",
+      "Upcoming",
+      "Cards",
+      "Budgets",
+      "Goals",
+    ]);
+  });
+
+  it("offers only Hide for a widget on a phone", async () => {
+    await renderApp("/", { fetch: api(), width: 390 });
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: catalogEn["overview.block.edit"],
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Rearrange Goals" }),
+    );
+
+    await screen.findByRole("menuitem", { name: /Hide/ });
+
+    expect(screen.queryByRole("menuitem", { name: /Move up/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Wider/ })).toBeNull();
+    // The attention list neither moves nor hides: on a phone it has no handle.
+    expect(
+      screen.queryByRole("button", { name: "Rearrange Attention" }),
+    ).toBeNull();
   });
 
   describe("second row", () => {

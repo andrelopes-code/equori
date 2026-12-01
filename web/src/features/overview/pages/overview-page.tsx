@@ -134,6 +134,7 @@ export function OverviewPage() {
 
           <OverviewGrid
             aria-label={t("overview.block.label")}
+            stacked={!wide}
             editing={editing}
             onEditingChange={setEditing}
           >
