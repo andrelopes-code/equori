@@ -1,4 +1,4 @@
-import { Button, IconButton } from "@slotted/react/button";
+import { IconButton } from "@slotted/react/button";
 import {
   Drawer,
   DrawerBody,
@@ -10,9 +10,9 @@ import {
 import { Glyph, Icon } from "@slotted/react/icon";
 import { Skeleton, SkeletonRegion } from "@slotted/react/skeleton";
 import { TextField } from "@slotted/react/text-field";
-import { Text } from "@slotted/react/typography";
 import { useState } from "react";
 
+import { FilterNotice } from "@/features/transactions/filter-sheet/filter-notice";
 import { FilterOption } from "@/features/transactions/filter-sheet/filter-option";
 import { matchGroups } from "@/features/transactions/filter-sheet/filter-options";
 import type { OptionGroup } from "@/features/transactions/filter-sheet/filter-options";
@@ -121,31 +121,18 @@ export function FilterList({
               </SkeletonRegion>
             )}
 
-            {failed && !pending && (
-              <div className={styles.notice}>
-                <Text>{t(failedKey)}</Text>
-
-                <Button variant="outline" tone="secondary" onClick={onRetry}>
-                  {t("transactions.filters.retry")}
-                </Button>
-              </div>
-            )}
-
-            {noMatch && !pending && !failed && (
-              <div className={styles.notice}>
-                <Text>{t(emptyKey, { query: query.trim() })}</Text>
-
-                <Button
-                  variant="outline"
-                  tone="secondary"
-                  onClick={() => {
-                    setQuery("");
-                  }}
-                >
-                  {t("transactions.filters.clearSearch")}
-                </Button>
-              </div>
-            )}
+            <FilterNotice
+              pending={pending}
+              failed={failed}
+              noMatch={noMatch}
+              failedKey={failedKey}
+              emptyKey={emptyKey}
+              query={query}
+              onRetry={onRetry}
+              onClearSearch={() => {
+                setQuery("");
+              }}
+            />
 
             {listed && (
               <div

@@ -1,5 +1,6 @@
 import { Page, PageBody } from "@slotted/react/page";
 import { useQuery } from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useDeferredValue, useMemo, useState } from "react";
 
@@ -8,6 +9,8 @@ import { accountsQuery } from "@/features/accounts";
 import { useCategoryEntries } from "@/features/categories";
 import { payeesQuery } from "@/features/setup";
 import { tagsQuery } from "@/features/transactions/api";
+import type { ListState } from "@/features/transactions/filter-sheet/filter-sheet";
+import { PhoneFilters } from "@/features/transactions/filter-sheet/phone-filters";
 import { validateTransactionSearch } from "@/features/transactions/model/search";
 import type { TransactionSearchDraft } from "@/features/transactions/model/search";
 import { useShowVoided } from "@/features/transactions/transaction-filters/use-show-voided";
@@ -47,6 +50,11 @@ export function TransactionsPage() {
   const payees = useQuery(payeesQuery(api));
   const tags = useQuery(tagsQuery(api));
 
+  const lists = {
+    accounts: listState(accounts),
+    payees: listState(payees),
+    tags: listState(tags),
+  };
   const categories = useCategoryEntries(accounts.data);
   const categoriesById = useMemo(
     () => new Map(categories.map((c) => [c.id, c])),
@@ -118,19 +126,31 @@ export function TransactionsPage() {
             />
           )}
 
-          <TransactionFilters
-            search={search}
-            onSearchChange={setSearch}
-            accounts={accounts.data ?? []}
-            categories={categories}
-            payees={payees.data ?? []}
-            tags={tags.data ?? []}
-            count={list.pending ? undefined : list.rows.length}
-            hasMore={list.hasMore}
-            loading={list.pending}
-            showVoided={showVoided}
-            onShowVoidedChange={handleShowVoidedChange}
-          />
+          {compact ? (
+            <PhoneFilters
+              search={search}
+              onSearchChange={setSearch}
+              accounts={accounts.data ?? []}
+              categories={categories}
+              payees={payees.data ?? []}
+              tags={tags.data ?? []}
+              lists={lists}
+            />
+          ) : (
+            <TransactionFilters
+              search={search}
+              onSearchChange={setSearch}
+              accounts={accounts.data ?? []}
+              categories={categories}
+              payees={payees.data ?? []}
+              tags={tags.data ?? []}
+              count={list.pending ? undefined : list.rows.length}
+              hasMore={list.hasMore}
+              loading={list.pending}
+              showVoided={showVoided}
+              onShowVoidedChange={handleShowVoidedChange}
+            />
+          )}
 
           {compact && (
             <StatementContext
@@ -162,4 +182,12 @@ export function TransactionsPage() {
       </PageBody>
     </Page>
   );
+}
+
+function listState(query: UseQueryResult): ListState {
+  return {
+    pending: query.isPending,
+    failed: query.isError,
+    retry: () => void query.refetch(),
+  };
 }

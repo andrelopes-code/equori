@@ -621,6 +621,32 @@ describe("TransactionsPage on a phone", () => {
       );
     });
   });
+
+  // PFL1: Filters opens the sheet; a row opens its list; one touch picks the value and applies it.
+  it("filters by a payee from the sheet", async () => {
+    const user = userEvent.setup();
+    const seen: Seen = { queries: [] };
+    const { router } = await renderApp("/transactions", {
+      fetch: api(seen),
+      today: "2026-10-17",
+      width: 390,
+    });
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: catalogEn["transactions.filters.open"],
+      }),
+    );
+    await user.click(await screen.findByRole("button", { name: /^Payee All/ }));
+    await user.click(await screen.findByRole("radio", { name: "Padaria" }));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ payee_id: payeeID });
+    });
+    await waitFor(() => {
+      expect(seen.queries.at(-1)?.get("payee_id")).toBe(payeeID);
+    });
+  });
 });
 
 describe("TransactionsPage void selection", () => {
