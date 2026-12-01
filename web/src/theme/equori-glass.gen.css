@@ -2256,6 +2256,26 @@
       --slotted-table-header-surface: var(--slotted-ground);
     }
 
+    [data-ui="chart"] {
+      --slotted-control-height-sm: var(--slotted-control-fine-height-sm);
+    }
+
+    @media (pointer: coarse) {
+      [data-ui="chart"] [data-part="zoom-reset"],
+      [data-ui="chart"] [data-part="menu-trigger"] {
+        position: relative;
+        block-size: var(--slotted-control-fine-height-sm);
+        inline-size: var(--slotted-control-fine-height-sm);
+      }
+
+      [data-ui="chart"] [data-part="zoom-reset"]::after,
+      [data-ui="chart"] [data-part="menu-trigger"]::after {
+        content: "";
+        position: absolute;
+        inset: calc((var(--slotted-control-fine-height-sm) - var(--slotted-target-comfortable)) / 2);
+      }
+    }
+
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {
       --slotted-card-background: color-mix(in oklab, var(--slotted-text) 3%, transparent);
       --slotted-card-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);

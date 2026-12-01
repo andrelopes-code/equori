@@ -147,6 +147,33 @@ const listHeightRule = `
 }
 `;
 
+// Workaround for Slotted issue #238: on a touch screen the chart header lifts its actions by
+// half of --slotted-control-height-sm (44 px there), while a small control has drawn at the fine
+// height since #232, so a small segmented control met the card's top edge; and the chart draws
+// its own buttons at 44 px. In a chart the small height is the fine one, and its own buttons keep
+// the comfortable target through an extension that takes no layout space.
+const chartHeaderRule = `
+[data-ui="chart"] {
+  --slotted-control-height-sm: var(--slotted-control-fine-height-sm);
+}
+
+@media (pointer: coarse) {
+  [data-ui="chart"] [data-part="zoom-reset"],
+  [data-ui="chart"] [data-part="menu-trigger"] {
+    position: relative;
+    block-size: var(--slotted-control-fine-height-sm);
+    inline-size: var(--slotted-control-fine-height-sm);
+  }
+
+  [data-ui="chart"] [data-part="zoom-reset"]::after,
+  [data-ui="chart"] [data-part="menu-trigger"]::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--slotted-control-fine-height-sm) - var(--slotted-target-comfortable)) / 2);
+  }
+}
+`;
+
 // A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
 const sheetSlideRule = `
 [data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag] {
@@ -341,6 +368,7 @@ export default extendTheme(
       tagInsetRule,
       listHeightRule,
       stickyHeaderRule,
+      chartHeaderRule,
       ...overlayItemRules,
     ],
   },

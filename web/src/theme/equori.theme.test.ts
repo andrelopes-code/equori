@@ -125,6 +125,24 @@ test("the sticky header of a table is opaque and an unpinned header stays transp
   );
 });
 
+// Workaround for Slotted issue #238: on a touch screen the chart header lifts its actions by
+// half of a 44 px control and draws its own buttons at 44 px, so a small segmented control met the
+// card's top edge.
+test("a chart header aligns its small controls on a touch screen", () => {
+  assert.match(
+    css,
+    /\[data-ui="chart"\] \{\s*--slotted-control-height-sm: var\(--slotted-control-fine-height-sm\);/,
+  );
+  assert.match(
+    css,
+    /@media \(pointer: coarse\) \{\s*[^}]*\[data-ui="chart"\] \[data-part="menu-trigger"\][^{]*\{\s*position: relative;\s*block-size: var\(--slotted-control-fine-height-sm\);\s*inline-size: var\(--slotted-control-fine-height-sm\);/,
+  );
+  assert.match(
+    css,
+    /\[data-ui="chart"\] \[data-part="menu-trigger"\]::after[^{]*\{\s*content: "";\s*position: absolute;\s*inset: calc\(\(var\(--slotted-control-fine-height-sm\) - var\(--slotted-target-comfortable\)\) \/ 2\);/,
+  );
+});
+
 test("a raised toast and the palette are materials over the page", () => {
   assert.match(
     css,
