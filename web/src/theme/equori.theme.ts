@@ -178,6 +178,21 @@ const chartHeaderRule = `
 // on a phone a range control cannot take the card's width. Below 600 px of page a segmented
 // control in the actions takes a row of its own under the title, without the margin that centres
 // it on the title's line.
+// Workaround for Slotted issue #250: the filter bar draws its builder and the sheet's footer at
+// size sm, which a touch screen draws at the fine height (26 px), so the sheet's controls stood at
+// half the page's 40 px. In the sheet a small control takes the step of the page's controls.
+const filterSheetRule = `
+@media (pointer: coarse) {
+  [data-ui="drawer"]:has([data-ui="filter-bar"][data-part="builder"]) {
+    --slotted-control-fine-height-sm: var(--slotted-control-height-md);
+    --slotted-control-height-sm: var(--slotted-control-height-md);
+    --slotted-control-padding-inline-sm: var(--slotted-control-padding-inline-md);
+    --slotted-control-font-size-sm: var(--slotted-control-font-size-md);
+    --slotted-control-icon-size-sm: var(--slotted-control-icon-size-md);
+  }
+}
+`;
+
 const chartActionsRowRule = `
 @container slotted-page (max-width: 599px) {
   [data-ui="chart"] > [data-part="header"]:has(> [data-part="actions"] > [data-ui="segmented-control"]) {
@@ -389,6 +404,7 @@ export default extendTheme(
       stickyHeaderRule,
       chartHeaderRule,
       chartActionsRowRule,
+      filterSheetRule,
       ...overlayItemRules,
     ],
   },

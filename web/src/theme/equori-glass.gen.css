@@ -2289,6 +2289,16 @@
       }
     }
 
+    @media (pointer: coarse) {
+      [data-ui="drawer"]:has([data-ui="filter-bar"][data-part="builder"]) {
+        --slotted-control-fine-height-sm: var(--slotted-control-height-md);
+        --slotted-control-height-sm: var(--slotted-control-height-md);
+        --slotted-control-padding-inline-sm: var(--slotted-control-padding-inline-md);
+        --slotted-control-font-size-sm: var(--slotted-control-font-size-md);
+        --slotted-control-icon-size-sm: var(--slotted-control-icon-size-md);
+      }
+    }
+
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {
       --slotted-card-background: color-mix(in oklab, var(--slotted-text) 3%, transparent);
       --slotted-card-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);

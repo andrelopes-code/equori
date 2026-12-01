@@ -143,6 +143,15 @@ test("a chart header aligns its small controls on a touch screen", () => {
   );
 });
 
+// Workaround for Slotted issue #250: the filter bar draws its builder and the sheet's footer at
+// size sm, the fine height on a touch screen, beside the page's md controls.
+test("the filter sheet draws its controls at the page's step on a touch screen", () => {
+  assert.match(
+    css,
+    /@media \(pointer: coarse\) \{\s*\[data-ui="drawer"\]:has\(\[data-ui="filter-bar"\]\[data-part="builder"\]\) \{\s*--slotted-control-fine-height-sm: var\(--slotted-control-height-md\);\s*--slotted-control-height-sm: var\(--slotted-control-height-md\);\s*--slotted-control-padding-inline-sm: var\(--slotted-control-padding-inline-md\);\s*--slotted-control-font-size-sm: var\(--slotted-control-font-size-md\);\s*--slotted-control-icon-size-sm: var\(--slotted-control-icon-size-md\);/,
+  );
+});
+
 // Workaround for Slotted issue #249: the chart header keeps its actions on the title's line, so
 // on a phone a range control cannot take the card's width.
 test("on a phone a chart's segmented control takes a row of its own under the title", () => {
