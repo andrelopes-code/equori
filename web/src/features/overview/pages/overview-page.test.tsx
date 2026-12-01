@@ -514,6 +514,11 @@ describe("overview page", () => {
 
     expect(screen.queryByRole("menuitem", { name: /Move up/ })).toBeNull();
     expect(screen.queryByRole("menuitem", { name: /Wider/ })).toBeNull();
+    // A phone has no Alt or Shift and nothing moves there: the edit bar says what a tap does.
+    expect(
+      screen.getByText(catalogEn["overview.block.stackedStatus"]),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Alt with an arrow/)).toBeNull();
     // The attention list neither moves nor hides: on a phone it has no handle.
     expect(
       screen.queryByRole("button", { name: "Rearrange Attention" }),

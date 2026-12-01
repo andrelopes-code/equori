@@ -10,6 +10,7 @@ import {
   stackedLayout,
   withVisibility,
 } from "@/features/overview/pages/stacked-layout";
+import { useT } from "@/i18n/i18n-provider";
 import {
   overviewLayoutKey,
   overviewLayoutStorage,
@@ -31,6 +32,7 @@ export function OverviewGrid({
   children,
   ...props
 }: OverviewGridProps) {
+  const t = useT();
   const persisted = usePersistedDashboardLayout({
     key: overviewLayoutKey,
     storage: overviewLayoutStorage,
@@ -56,6 +58,11 @@ export function OverviewGrid({
   return (
     <DashboardGrid
       {...props}
+      // Workaround for Slotted issue #241: the grid's sentence names drag, edges, Alt and Shift.
+      messages={{
+        ...props.messages,
+        editStatus: t("overview.block.stackedStatus"),
+      }}
       layout={stackedLayout(
         widgets.map((widget) => widget.props),
         persisted.layout,
