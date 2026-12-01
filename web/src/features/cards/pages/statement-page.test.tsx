@@ -36,6 +36,7 @@ function detail(base: unknown, over: Record<string, unknown> = {}) {
         date: "2026-09-20",
         description: "Mercado",
         card_role: "charge",
+        counter_account_ids: [],
         amount: money(-30000),
       },
       {
@@ -43,6 +44,7 @@ function detail(base: unknown, over: Record<string, unknown> = {}) {
         date: "2026-09-20",
         description: "Geladeira",
         card_role: "charge",
+        counter_account_ids: [],
         amount: money(-150000),
         installment: { plan_id: "plan1", number: 2, count: 10 },
       },
@@ -51,6 +53,7 @@ function detail(base: unknown, over: Record<string, unknown> = {}) {
         date: "2026-09-25",
         description: "Pagamento",
         card_role: "payment",
+        counter_account_ids: [],
         amount: money(90000),
       },
     ],
@@ -109,10 +112,6 @@ function words(key: keyof typeof catalogEn, values: Record<string, string>) {
   );
 }
 
-function term(label: string) {
-  return screen.getByText(label).closest("dl");
-}
-
 async function action(key: keyof typeof catalogEn) {
   await userEvent.click(
     await screen.findByRole("button", { name: catalogEn[key] }),
@@ -129,21 +128,29 @@ describe("StatementPage", () => {
     ).toHaveAttribute("href", "/help/statement");
   });
 
+  // Spec 2026-12-01-phone-statement-detail-design, SD1 to SD5, which amends the bill line of A89.
   it("reads the statement's figures and how its total is made", async () => {
     await renderApp(path, { fetch: api() });
-    const total = await screen.findByText(catalogEn["statement.total"]);
+    const total = await screen.findByRole("group", {
+      name: catalogEn["statement.figure.total"],
+    });
+    const receipt = screen.getByRole("list", {
+      name: catalogEn["statement.receipt.title"],
+    });
+
     // The previous balance and the payments are both R$ 900,00; the purchases and the total are
     // both R$ 1.800,00.
-    expect(term(catalogEn["statement.opening"])).toHaveTextContent("R$900.00");
-    expect(term(catalogEn["statement.charges"])).toHaveTextContent(
-      "R$1,800.00",
-    );
-    expect(term(catalogEn["statement.payments"])).toHaveTextContent("R$900.00");
-    expect(total.closest("dl")).toHaveTextContent("R$1,800.00");
-    expect(screen.queryByText(catalogEn["statement.credits"])).toBeNull();
+    expect(total).toHaveTextContent("R$1,800.00");
     expect(
-      screen.queryByText(/previous .* purchases .* credits .* payments/),
-    ).not.toBeInTheDocument();
+      within(receipt)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      `${catalogEn["statement.receipt.opening"]}R$900.00`,
+      `${catalogEn["statement.receipt.charges"]}+R$1,800.00`,
+      `${catalogEn["statement.receipt.payments"]}−R$900.00`,
+      `${catalogEn["statement.receipt.total"]}R$1,800.00`,
+    ]);
   });
 
   it("flags what an overdue statement still owes", async () => {
@@ -154,11 +161,14 @@ describe("StatementPage", () => {
       }),
     });
 
-    const line = await screen.findByText(
-      `${catalogEn["statement.unpaid"]}: R$1,800.00. ${words("statement.overdueSince", { date: "10/25/2026" })}`,
-    );
+    const owed = await screen.findByRole("group", {
+      name: catalogEn["statement.figure.owed"],
+    });
 
-    expect(line).toHaveAttribute("data-tone", "danger");
+    expect(owed).toHaveAttribute("data-attention", "danger");
+    expect(owed).toHaveTextContent(
+      words("statement.overdueSince", { date: "10/25/2026" }),
+    );
   });
 
   it("compares the total with what the institution reported", async () => {
@@ -179,14 +189,15 @@ describe("StatementPage", () => {
           ),
       }),
     });
-    expect(
-      await screen.findByText(
-        words("statement.institution", {
-          total: "R$1,850.00",
-          difference: "−R$50.00",
-        }),
-      ),
-    ).toBeInTheDocument();
+
+    const bank = await screen.findByRole("group", {
+      name: catalogEn["statement.figure.bank"],
+    });
+
+    expect(bank).toHaveTextContent("R$1,850.00");
+    expect(bank).toHaveTextContent(
+      words("statement.note.differs", { amount: "−R$50.00" }),
+    );
   });
 
   it("lists the lines by day with their installment", async () => {

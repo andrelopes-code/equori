@@ -1,0 +1,66 @@
+@layer app {
+  /* The arithmetic of a statement as a receipt (spec 2026-12-01-phone-statement-detail-design,
+     SD5): one term per row, the label at the start, the signed amount at the end. */
+  .receipt {
+    max-inline-size: 32rem; /* literal: a receipt's measure on a desk; a phone takes its width */
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0 var(--slotted-space-6);
+    border: var(--slotted-border-width-thin) solid
+      var(--equori-panel-border-color, var(--slotted-border-subtle));
+    border-radius: var(--slotted-radius-lg);
+    background: var(--equori-panel-surface, var(--slotted-surface-raised));
+    box-shadow: var(--equori-panel-shadow, none);
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slotted-space-5);
+    block-size: 2.75rem; /* literal: one line in a 38 px or taller row */
+  }
+
+  .label,
+  .amount {
+    font-size: var(--slotted-font-size-xl);
+    line-height: var(--slotted-line-height-xl);
+    white-space: nowrap;
+  }
+
+  .label {
+    overflow: hidden;
+    min-inline-size: 0;
+    color: var(--slotted-text-muted);
+    text-overflow: ellipsis;
+  }
+
+  .amount {
+    font-variant-numeric: tabular-nums;
+    color: var(--slotted-text);
+  }
+
+  /* The total under a rule, in the reading ink and weight. */
+  .row[data-term="total"] {
+    border-block-start: var(--slotted-border-width-thin) solid
+      var(--slotted-border-subtle);
+  }
+
+  .row[data-term="total"] :is(.label, .amount) {
+    font-weight: var(--slotted-font-weight-semibold);
+    color: var(--slotted-text);
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .label,
+    .amount {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+}

@@ -24,13 +24,16 @@ const roleWords: Record<"credit" | "payment", MessageKey> = {
 
 // The line under a statement line's description on a phone (spec 2026-11-21-mobile-statement,
 // MS14): a line the bank has not reported, or else a provisional one, is named first; then the
-// role of a credit or a payment (a charge is the normal line) and the installment.
+// role of a credit or a payment (a charge is the normal line) and the installment, after the
+// line's category when it has one (spec 2026-12-01-phone-statement-detail-design, SD6).
 export function lineDetail(
   line: StatementPosting,
   unconfirmed: boolean,
   t: Translate,
+  category?: string,
 ): LineDetail {
   const parts = [
+    category ?? "",
     line.card_role === "charge" ? "" : t(roleWords[line.card_role]),
     line.installment === undefined
       ? ""

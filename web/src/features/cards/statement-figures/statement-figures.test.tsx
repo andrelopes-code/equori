@@ -1,18 +1,19 @@
-import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { components } from "@/api/schema.gen";
 import { StatementFigures } from "@/features/cards/statement-figures/statement-figures";
-import { catalogEn } from "@/i18n/catalog.en";
-import { MASK } from "@/privacy/mask";
 import { money, statement } from "@/testing/account-api";
 import { fakeApi } from "@/testing/fake-api";
 import { expectNoAmounts, hideAmounts } from "@/testing/privacy";
 import { renderWithProviders } from "@/testing/render-app";
+import { setViewport } from "@/testing/viewport";
 
 type Statement = components["schemas"]["StatementDetail"];
 
-// The demo shape: R$ 1,326.09 owed before, R$ 336.90 charged, nothing credited or paid.
+// Spec 2026-12-01-phone-statement-detail-design, SD1 to SD5; it amends the bill line of A89 and
+// CA2, CA3 of spec 2026-11-21-mobile-statement. The demo shape: R$ 1,326.09 owed before,
+// R$ 336.90 charged, nothing credited or paid.
 const demo = {
   opening: money(132609),
   charges: money(33690),
@@ -21,79 +22,31 @@ const demo = {
 };
 
 describe("StatementFigures", () => {
-  it("writes the opening, the charges and the total, and no zero term", () => {
-    renderFigures(demo);
-
-    expect(termOf(catalogEn["statement.opening"])).toHaveTextContent(
-      "R$1,326.09",
-    );
-    expect(termOf(catalogEn["statement.charges"])).toHaveTextContent(
-      "R$336.90",
-    );
-    expect(termOf(catalogEn["statement.total"])).toHaveTextContent(
-      "R$1,662.99",
-    );
-    expect(screen.queryByText(catalogEn["statement.credits"])).toBeNull();
-    expect(screen.queryByText(catalogEn["statement.payments"])).toBeNull();
-    expect(screen.getAllByText("+")).toHaveLength(1);
-    expect(screen.getAllByText("=")).toHaveLength(1);
-    expect(screen.queryByText("−")).toBeNull();
+  afterEach(() => {
+    setViewport(1440);
   });
 
-  it("writes no open line when the unpaid amount is the total", () => {
+  it("draws the total and what is still owed as peer figures (SD1)", () => {
     renderFigures(demo);
 
-    expect(termOf(catalogEn["statement.total"])).toBeInTheDocument();
-    expect(screen.queryByText(/^Open:/)).toBeNull();
-  });
-
-  it("writes no note of what a label means", () => {
-    renderFigures(demo);
-
+    expect(figure("Statement total")).toHaveTextContent("R$1,662.99");
+    expect(figure("Still owed")).toHaveTextContent("R$1,662.99");
     expect(
-      screen.queryByText("What the statement before left owed"),
+      screen.queryByRole("group", { name: "The bank reports" }),
     ).toBeNull();
-    expect(screen.queryByText("Charged in this cycle")).toBeNull();
   });
 
-  it("writes the five terms of a statement with credits and payments", () => {
-    renderFigures({
-      ...demo,
-      credits: money(5000),
-      payments: money(20000),
-      amount_due: money(141299),
-      unpaid: money(141299),
-    });
+  it.each([
+    ["closed", "Due on 10/25/2026"],
+    ["paid", "Paid"],
+    ["open", "Closes on 10/05/2026"],
+  ])("says a %s statement stands as %s (SD2)", (status, note) => {
+    renderFigures({ ...demo, status });
 
-    expect(termOf(catalogEn["statement.opening"])).toHaveTextContent(
-      "R$1,326.09",
-    );
-    expect(termOf(catalogEn["statement.charges"])).toHaveTextContent(
-      "R$336.90",
-    );
-    expect(termOf(catalogEn["statement.credits"])).toHaveTextContent("R$50.00");
-    expect(termOf(catalogEn["statement.payments"])).toHaveTextContent(
-      "R$200.00",
-    );
-    expect(termOf(catalogEn["statement.total"])).toHaveTextContent(
-      "R$1,412.99",
-    );
-    expect(screen.getAllByText("+")).toHaveLength(1);
-    expect(screen.getAllByText("−")).toHaveLength(2);
-    expect(screen.getAllByText("=")).toHaveLength(1);
+    expect(figure("Statement total")).toHaveTextContent(note);
   });
 
-  it("writes the open line with the unpaid note when a payment left a balance", () => {
-    renderFigures({ ...demo, payments: money(20000), unpaid: money(146299) });
-
-    const line = screen.getByText(
-      "Open: R$1,462.99. What the payments after closing have not covered",
-    );
-
-    expect(line).toHaveAttribute("data-tone", "muted");
-  });
-
-  it("writes the minimum payment of the institution in the open line", () => {
+  it("writes the institution's minimum under what is still owed (SD3)", () => {
     renderFigures({
       ...demo,
       payments: money(20000),
@@ -107,37 +60,89 @@ describe("StatementFigures", () => {
       amount_difference: money(0),
     });
 
-    expect(
-      screen.getByText("Open: R$1,462.99. Minimum payment R$200.00"),
-    ).toBeInTheDocument();
+    expect(figure("Still owed")).toHaveTextContent("R$1,462.99");
+    expect(figure("Still owed")).toHaveTextContent("Minimum payment R$200.00");
   });
 
-  it("writes the open line of an overdue statement in the danger tone", () => {
+  it("says there is nothing to pay once the statement is paid (SD3)", () => {
+    renderFigures({ ...demo, status: "paid", unpaid: money(0) });
+
+    expect(figure("Still owed")).toHaveTextContent("Nothing to pay");
+  });
+
+  it("flags an overdue statement in what is still owed (SD3)", () => {
     renderFigures({ ...demo, status: "overdue" });
 
-    const line = screen.getByText("Open: R$1,662.99. Overdue since 10/25/2026");
-
-    expect(line).toHaveAttribute("data-tone", "danger");
+    expect(figure("Still owed")).toHaveAttribute("data-attention", "danger");
+    expect(figure("Still owed")).toHaveTextContent("Overdue since 10/25/2026");
   });
 
-  it("keeps the institution note under the line", () => {
+  it.each([
+    [0, "Matches the total", undefined],
+    [-3701, "Differs by −R$37.01", "warning"],
+  ])(
+    "says whether the bank's total matches, difference %s (SD4)",
+    (difference, note, attention) => {
+      renderFigures({
+        ...demo,
+        institution: {
+          source: "aggregator",
+          due_date: "2026-10-25",
+          total: money(166299 - difference),
+          minimum: money(20000),
+        },
+        amount_difference: money(difference),
+      });
+
+      expect(figure("The bank reports")).toHaveTextContent(note);
+      if (attention === undefined)
+        expect(figure("The bank reports")).not.toHaveAttribute(
+          "data-attention",
+        );
+      else
+        expect(figure("The bank reports")).toHaveAttribute(
+          "data-attention",
+          attention,
+        );
+    },
+  );
+
+  it("lays the arithmetic out as a receipt, open on a desk (SD5)", () => {
     renderFigures({
       ...demo,
-      institution: {
-        source: "aggregator",
-        due_date: "2026-10-25",
-        total: money(170000),
-        minimum: money(20000),
-      },
-      amount_difference: money(-3701),
+      payments: money(20000),
+      amount_due: money(146299),
     });
 
-    expect(
-      screen.getByText("Institution: R$1,700.00 (difference −R$37.01)"),
-    ).toBeInTheDocument();
+    const trigger = screen.getByRole("button", {
+      name: "How the total adds up",
+    });
+    const rows = within(
+      screen.getByRole("list", { name: "How the total adds up" }),
+    )
+      .getAllByRole("listitem")
+      .map((row) => row.textContent);
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(rows).toEqual([
+      "Previous statement's balanceR$1,326.09",
+      "Purchases and charges+R$336.90",
+      "Payments−R$200.00",
+      "Statement totalR$1,462.99",
+    ]);
   });
 
-  it("masks the figures and keeps the operators", () => {
+  it("folds the receipt on a phone (SD5)", () => {
+    setViewport(390);
+
+    renderFigures(demo);
+
+    expect(
+      screen.getByRole("button", { name: "How the total adds up" }),
+    ).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("masks every amount", () => {
     hideAmounts();
     const { container } = renderFigures({
       ...demo,
@@ -147,14 +152,12 @@ describe("StatementFigures", () => {
     });
 
     expectNoAmounts(container, ["1,326.09", "336.90", "1,662.99", "1,462.99"]);
-    expect(screen.getAllByText(new RegExp(MASK)).length).toBeGreaterThanOrEqual(
-      5,
-    );
-    expect(screen.getAllByText("+")).toHaveLength(1);
-    expect(screen.getAllByText("−")).toHaveLength(2);
-    expect(screen.getAllByText("=")).toHaveLength(1);
   });
 });
+
+function figure(name: string): HTMLElement {
+  return screen.getByRole("group", { name });
+}
 
 function renderFigures(over: Record<string, unknown>) {
   const detail = {
@@ -170,12 +173,4 @@ function renderFigures(over: Record<string, unknown>) {
     <StatementFigures statement={detail} scale={() => 2} />,
     { fetch: fakeApi({}) },
   );
-}
-
-function termOf(label: string): HTMLElement {
-  const term = screen.getByText(label).closest("dl");
-
-  if (term === null) throw new Error(`no term labelled ${label}`);
-
-  return term;
 }

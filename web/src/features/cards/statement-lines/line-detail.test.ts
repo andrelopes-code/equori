@@ -38,6 +38,18 @@ describe("lineDetail", () => {
     ).toBe("statement.installment:2/10");
   });
 
+  // Spec 2026-12-01-phone-statement-detail-design, SD6.
+  it("names the category before the installment", () => {
+    expect(
+      lineDetail(
+        { ...base, installment: { number: 2, count: 10 } } as Line,
+        false,
+        t,
+        "Restaurants",
+      ).text,
+    ).toBe("Restaurants · statement.installment:2/10");
+  });
+
   it("names a line the bank has not reported before a provisional one", () => {
     expect(lineDetail({ ...base, provisional: true }, true, t).flag).toEqual({
       key: "statement.unconfirmed",
