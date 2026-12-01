@@ -70,30 +70,33 @@ func planCorrect(
 		return p, tool.InvalidArgument("reason", "is required for correct")
 	}
 
-	if err := correctable(p.current); err != nil {
-		return p, err
-	}
-
 	if err := installmentFields(p.current, given); err != nil {
 		return p, err
 	}
 
 	var err error
 
-	p.next, err = correctedTransaction(ctx, svc, booksID, p.current, in)
+	if p.next, err = correctedTransaction(ctx, svc, booksID, p.current, in); err != nil {
+		return p, err
+	}
 
-	return p, err
+	if p.current.KeepsEntries(p.next) {
+		return p, nil
+	}
+
+	return p, correctable(p.current)
 }
 
-// correctable refuses at preview a correction the confirmation refuses (A227 IC1, A228 IO27),
-// and names the tool that makes the change instead.
+// correctable refuses at preview a correction of the date, amount or accounts that the
+// confirmation refuses (A227 IC1, A228 IO27), and names the step that makes it (A276 TD2).
 func correctable(t domain.Transaction) error {
 	switch {
 	case t.Trade != nil || t.Income != nil:
 		return &tool.Error{
 			Code: "investment_transaction",
-			Detail: "a trade or income is corrected by record_investment with this transaction_id; " +
-				"the order is replaced whole: repeat every field that stays",
+			Detail: "the date, amount or accounts of a trade or income change through " +
+				"record_investment with this transaction_id; the order is replaced whole: repeat " +
+				"every field that stays from the trade or income of get_transaction",
 		}
 	case t.CorporateAction != nil:
 		return &tool.Error{
@@ -106,8 +109,8 @@ func correctable(t domain.Transaction) error {
 	return unlockFirst(t)
 }
 
-// unlockFirst refuses at preview a change of a transaction with a reconciled posting, which the
-// confirmation refuses (checkMutable), and names the step that allows it.
+// unlockFirst refuses at preview a change of the postings of a transaction with a reconciled
+// posting, which the confirmation refuses (checkMutable), and names the step that allows it.
 func unlockFirst(t domain.Transaction) error {
 	for _, posting := range t.Postings {
 		if posting.Status == domain.StatusReconciled {

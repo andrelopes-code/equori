@@ -26,9 +26,10 @@ type searchTransactionsIn struct {
 // and twenty transactions with two IDs each would pass the output budget of spec 7.4.
 type postingView struct {
 	AccountName  string     `json:"account_name"`
-	AccountClass string     `json:"account_class" jsonschema:"a posting on an income or expense account is the category of the transaction"`
+	AccountClass string     `json:"account_class"       jsonschema:"a posting on an income or expense account is the category of the transaction"`
 	Amount       tool.Money `json:"amount"`
 	Memo         string     `json:"memo,omitzero"`
+	Reconciled   bool       `json:"reconciled,omitzero" jsonschema:"its amount, date and account change only after reconcile_account unlock"`
 }
 
 type transactionView struct {
@@ -120,6 +121,7 @@ func viewOf(
 		v.Postings[j] = postingView{
 			AccountName: a.Name, AccountClass: string(a.Class),
 			Amount: tool.MoneyOf(p.Amount), Memo: p.Memo,
+			Reconciled: p.Status == domain.StatusReconciled,
 		}
 	}
 

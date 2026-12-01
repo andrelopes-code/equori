@@ -2,6 +2,8 @@ package domain
 
 import (
 	"fmt"
+	"slices"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -234,4 +236,94 @@ func checkCardPosting(i int, p Posting, a Account, hasCategory bool) (Posting, e
 	}
 
 	return p, nil
+}
+
+// KeepsEntries reports whether next keeps the date, the postings and the links of t and carries
+// no investment detail, so it changes at most the description, the payee and the tags (A276 TD1).
+// A field next leaves empty keeps the value of t.
+func (t Transaction) KeepsEntries(next Transaction) bool {
+	if next.Trade != nil || next.Income != nil || next.CorporateAction != nil {
+		return false
+	}
+
+	if !next.Date.Equal(t.Date) || next.Links != nil && !slices.Equal(next.Links, t.Links) {
+		return false
+	}
+
+	return slices.EqualFunc(t.Postings, next.Postings, keepsPosting)
+}
+
+// CorrectDetails returns the next version of t with the description, payee and tags of next.
+// The postings keep their rows, so a reconciled one keeps its status (A276 TD1). The date and
+// postings of an installment purchase change only through refunds, cancellation or
+// anticipation, so a next that changes them is refused whole.
+func (t Transaction) CorrectDetails(next Transaction, expectedVersion int) (Transaction, error) {
+	if t.VoidedAt != nil {
+		return Transaction{}, ErrVoided
+	}
+
+	if expectedVersion != t.Version {
+		return Transaction{}, ErrVersionConflict
+	}
+
+	var blocked []string
+	if !next.Date.Equal(t.Date) {
+		blocked = append(blocked, "date")
+	}
+
+	same := func(a, b Posting) bool {
+		return a.AccountID == b.AccountID && a.Amount == b.Amount && a.Memo == b.Memo
+	}
+	if !slices.EqualFunc(t.Postings, next.Postings, same) {
+		blocked = append(blocked, "postings")
+	}
+
+	if len(blocked) > 0 {
+		if err := t.checkMutable(); err != nil {
+			return Transaction{}, err
+		}
+
+		return Transaction{}, invalid("transaction_id", "the "+strings.Join(blocked, " and ")+
+			" of installment transactions change through refunds, cancellation or anticipation")
+	}
+
+	t.Description = strings.TrimSpace(next.Description)
+	if utf8.RuneCountInString(t.Description) > maxTextLength {
+		return Transaction{}, invalid("description", "must have at most 500 characters")
+	}
+
+	tags, err := normalizeTags(next.Tags)
+	if err != nil {
+		return Transaction{}, err
+	}
+
+	t.PayeeID, t.Tags = next.PayeeID, tags
+	t.Version++
+
+	return t, nil
+}
+
+// keepsPosting reports whether next asks for no change of the stored posting cur.
+func keepsPosting(cur, next Posting) bool {
+	if cur.AccountID != next.AccountID || cur.Amount != next.Amount || cur.Memo != next.Memo {
+		return false
+	}
+
+	if !next.Weight.IsZero() && next.Weight != cur.Weight {
+		return false
+	}
+
+	if next.CardRole != "" && next.CardRole != cur.CardRole {
+		return false
+	}
+
+	if next.Original != nil && (cur.Original == nil || *next.Original != *cur.Original) {
+		return false
+	}
+
+	if next.Statement != nil && (cur.Statement == nil || *next.Statement != *cur.Statement) {
+		return false
+	}
+
+	return next.SettledOn == nil || cur.SettledOn != nil && cur.SettledOn.Equal(*next.SettledOn)
 }

@@ -8458,6 +8458,10 @@
                   },
                   "memo": {
                     "type": "string"
+                  },
+                  "reconciled": {
+                    "type": "boolean",
+                    "description": "its amount, date and account change only after reconcile_account unlock"
                   }
                 },
                 "required": [
@@ -8544,6 +8548,152 @@
                 ],
                 "additionalProperties": false
               }
+            },
+            "trade": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "account_id": {
+                  "type": "string"
+                },
+                "cash_account_id": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "string"
+                },
+                "unit_price": {
+                  "type": "string"
+                },
+                "fees": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "description": "decimal amount in the instrument's scale, such as -1234.56"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "description": "currency or instrument code"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "taxes": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "description": "decimal amount in the instrument's scale, such as -1234.56"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "description": "currency or instrument code"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "costs_pending": {
+                  "type": "boolean"
+                },
+                "settlement_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "exchange_rate": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "account_id",
+                "cash_account_id",
+                "quantity",
+                "unit_price",
+                "fees",
+                "taxes",
+                "costs_pending",
+                "settlement_date"
+              ],
+              "additionalProperties": false
+            },
+            "income": {
+              "type": "object",
+              "properties": {
+                "income_type": {
+                  "type": "string"
+                },
+                "account_id": {
+                  "type": "string"
+                },
+                "cash_account_id": {
+                  "type": "string"
+                },
+                "gross": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "description": "decimal amount in the instrument's scale, such as -1234.56"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "description": "currency or instrument code"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "withheld": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "string",
+                      "description": "decimal amount in the instrument's scale, such as -1234.56"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "description": "currency or instrument code"
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "category_id": {
+                  "type": "string"
+                },
+                "withheld_category_id": {
+                  "type": "string"
+                },
+                "exchange_rate": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "income_type",
+                "account_id",
+                "cash_account_id",
+                "gross",
+                "withheld",
+                "category_id"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -13772,6 +13922,10 @@
                     },
                     "memo": {
                       "type": "string"
+                    },
+                    "reconciled": {
+                      "type": "boolean",
+                      "description": "its amount, date and account change only after reconcile_account unlock"
                     }
                   },
                   "required": [

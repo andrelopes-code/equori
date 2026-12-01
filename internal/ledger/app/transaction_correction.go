@@ -20,7 +20,43 @@ func (s *Service) correctIn(
 	next domain.Transaction,
 	reason string,
 ) (domain.Transaction, error) {
+	prev, err := r.LockTransaction(ctx, booksID, id)
+	if err != nil {
+		return domain.Transaction{}, err
+	}
+
+	// A change of the description, payee or tags keeps every posting row, so a trade, an income
+	// and a reconciled transaction take it too (A276 TD1).
+	if prev.KeepsEntries(next) {
+		return s.correctDetails(ctx, r, prev, next, expectedVersion, reason)
+	}
+
 	return s.correctBesides(ctx, r, booksID, id, expectedVersion, next, reason, []uuid.UUID{id})
+}
+
+// correctDetails stores the description, payee and tags of next as the version after prev.
+func (s *Service) correctDetails(
+	ctx context.Context,
+	r Repository,
+	prev, next domain.Transaction,
+	expectedVersion int,
+	reason string,
+) (domain.Transaction, error) {
+	corrected, err := prev.CorrectDetails(next, expectedVersion)
+	if err != nil {
+		return domain.Transaction{}, err
+	}
+
+	if err := r.ReplaceCategoryPostings(ctx, prev, corrected, reason); err != nil {
+		return domain.Transaction{}, err
+	}
+
+	accounts, err := s.references(ctx, r, prev)
+	if err != nil {
+		return domain.Transaction{}, err
+	}
+
+	return s.publishCorrected(ctx, r, prev.BooksID, prev.ID, prev, accounts)
 }
 
 // correctBesides is correctIn for a transaction rebuilt with the trades of rebuilt: a sale among

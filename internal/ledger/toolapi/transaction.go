@@ -29,6 +29,8 @@ type transactionDetailView struct {
 	Version      int        `json:"version"`
 	Links        []linkView `json:"links"`
 	ReferencedBy []linkView `json:"referenced_by"`
+	Trade        tradeView  `json:"trade,omitzero"`
+	Income       incomeView `json:"income,omitzero"`
 }
 
 type historyEntry struct {
@@ -198,6 +200,7 @@ func transactionOutOf(t domain.Transaction, src transactionSources) (getTransact
 	out.Transaction = transactionDetailView{
 		transactionView: viewOf(t, src.accounts, src.payees), Version: t.Version,
 		Links: []linkView{}, ReferencedBy: []linkView{},
+		Trade: tradeViewOf(t), Income: incomeViewOf(t),
 	}
 	for _, l := range t.Links {
 		v, err := linkOf(string(l.Type), l.Target, l.Amount, t.BalancingCurrency)

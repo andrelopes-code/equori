@@ -235,3 +235,85 @@ func planCosts(
 		return recordInvestmentOut{TransactionID: in.TransactionID}, err
 	}, nil
 }
+
+// tradeView is the stored order of a trade under the names of record_investment, so a correction
+// repeats the fields that stay (A276 TD3).
+type tradeView struct {
+	Kind           string     `json:"kind"`
+	AccountID      string     `json:"account_id"`
+	CashAccountID  string     `json:"cash_account_id"`
+	Quantity       string     `json:"quantity"`
+	UnitPrice      string     `json:"unit_price"`
+	Fees           tool.Money `json:"fees"`
+	Taxes          tool.Money `json:"taxes"`
+	CostsPending   bool       `json:"costs_pending"`
+	SettlementDate tool.Date  `json:"settlement_date"`
+	ExchangeRate   string     `json:"exchange_rate,omitzero"`
+}
+
+// incomeView is the stored order of an investment income under the names of record_investment.
+type incomeView struct {
+	IncomeType         string     `json:"income_type"`
+	AccountID          string     `json:"account_id"`
+	CashAccountID      string     `json:"cash_account_id"`
+	Gross              tool.Money `json:"gross"`
+	Withheld           tool.Money `json:"withheld"`
+	CategoryID         string     `json:"category_id"`
+	WithheldCategoryID string     `json:"withheld_category_id,omitzero"`
+	ExchangeRate       string     `json:"exchange_rate,omitzero"`
+}
+
+func tradeViewOf(t domain.Transaction) tradeView {
+	if t.Trade == nil {
+		return tradeView{}
+	}
+
+	tr := t.Trade
+	v := tradeView{
+		Kind:           string(tr.Side),
+		AccountID:      tr.AccountID.String(),
+		CashAccountID:  tr.CashAccountID.String(),
+		Quantity:       tr.Quantity.Decimal(),
+		UnitPrice:      tr.UnitPrice.String(),
+		Fees:           tool.MoneyOf(tr.Fees),
+		Taxes:          tool.MoneyOf(tr.Taxes),
+		CostsPending:   tr.CostsPending,
+		SettlementDate: tool.DateOf(t.SettlementDate()),
+	}
+	if tr.ExchangeRate != nil {
+		v.ExchangeRate = tr.ExchangeRate.String()
+	}
+
+	return v
+}
+
+// incomeViewOf reads the categories from the postings: the income category is the negative
+// posting, the withheld category the positive one other than the cash (A227 IC11).
+func incomeViewOf(t domain.Transaction) incomeView {
+	if t.Income == nil {
+		return incomeView{}
+	}
+
+	in := t.Income
+	v := incomeView{
+		IncomeType:    string(in.Type),
+		AccountID:     in.AccountID.String(),
+		CashAccountID: in.CashAccountID.String(),
+		Gross:         tool.MoneyOf(in.Gross),
+		Withheld:      tool.MoneyOf(in.Withheld),
+	}
+	if in.ExchangeRate != nil {
+		v.ExchangeRate = in.ExchangeRate.String()
+	}
+
+	for _, p := range t.Postings {
+		switch {
+		case p.Amount.IsNegative():
+			v.CategoryID = p.AccountID.String()
+		case p.AccountID != in.CashAccountID:
+			v.WithheldCategoryID = p.AccountID.String()
+		}
+	}
+
+	return v
+}

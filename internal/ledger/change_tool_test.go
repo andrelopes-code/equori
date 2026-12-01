@@ -2,7 +2,9 @@ package ledger_test
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -160,31 +162,23 @@ func TestChangeTransactionReimburse(t *testing.T) {
 	)
 }
 
-// The preview refuses a correction the confirmation would refuse, and names the tool that does
-// it, so the assistant never shows a proposal that cannot apply.
-func TestChangeTransactionCorrectRefusedAtPreview(t *testing.T) {
+// S797 (A276 TD1): a correction of the description, payee or tags changes no posting, so it
+// applies to a trade and to a reconciled transaction at the first proposal.
+func TestChangeTransactionCorrectsDetailsOfAnyTransaction(t *testing.T) {
 	t.Parallel()
 	inv := newInvestFixture(t)
 	buy := inv.trade(t, "buy", "2026-10-05", 150, "10.05", 0)
-
-	f := newFixture(t, apitest.Today("2026-11-05"))
-	reconciled := f.h.Record(
-		"2026-10-15",
-		apitest.Posting(f.checking, -12000),
-		apitest.Posting(f.food, 12000),
-	)
-	if r := assertBalance(f.h, f.checking, "2026-10-31", -12000); r.Status != http.StatusCreated {
-		t.Fatalf("assertion status %d: %s", r.Status, r.Body)
-	}
+	f := newReconciledFixture(t)
 
 	cases := []struct {
-		name, id, code, tool string
-		h                    *apitest.Harness
+		name, id string
+		h        *apitest.Harness
 	}{
-		{"trade", buy.ID, "investment_transaction", "record_investment", inv.h},
-		{"reconciled", reconciled, "posting_reconciled", "reconcile_account", f.h},
+		{"trade", buy.ID, inv.h},
+		{"reconciled", f.reconciled, f.h},
 	}
 	for _, c := range cases {
+		before := c.h.Transaction(c.id)
 		args := map[string]any{
 			"transaction_id": c.id,
 			"action":         "correct",
@@ -192,16 +186,116 @@ func TestChangeTransactionCorrectRefusedAtPreview(t *testing.T) {
 			"reason":         "name",
 		}
 
+		p := previewTool(t, c.h, "change_transaction", args)
+
+		want := tool.Change{
+			Field:  "description",
+			Before: tool.TextValue(before.Description),
+			After:  tool.TextValue("Renamed"),
+		}
+		if len(p.Changes) != 1 || p.Changes[0] != want {
+			t.Fatalf("%s: preview = %+v", c.name, p.Changes)
+		}
+
+		var out writeOut
+		toolOutput(t, c.h, "change_transaction", args, &out)
+
+		after := c.h.Transaction(c.id)
+		if after.Version != 2 || after.Description != "Renamed" ||
+			!slices.Equal(after.Postings, before.Postings) {
+			t.Errorf("%s: before %+v, after %+v", c.name, before, after)
+		}
+	}
+}
+
+// S798 (A276 TD2): the preview refuses a correction the confirmation refuses, and names the step
+// that makes it, so the assistant never shows a proposal that cannot apply.
+func TestChangeTransactionRefusedAtPreview(t *testing.T) {
+	t.Parallel()
+	inv := newInvestFixture(t)
+	buy := inv.trade(t, "buy", "2026-10-05", 150, "10.05", 0)
+	f := newReconciledFixture(t)
+
+	cases := []struct {
+		name, id, field, value, code, step string
+		h                                  *apitest.Harness
+	}{
+		{"trade date", buy.ID, "date", "2026-10-06", "investment_transaction",
+			"record_investment", inv.h},
+		{"reconciled amount", f.reconciled, "amount", "130.00", "posting_reconciled",
+			"reconcile_account", f.h},
+	}
+	for _, c := range cases {
+		args := map[string]any{
+			"transaction_id": c.id,
+			"action":         "correct",
+			c.field:          c.value,
+			"reason":         "fix",
+		}
+
 		e := previewToolError(t, c.h, "change_transaction", args)
 
-		if e.Code != c.code || !strings.Contains(e.Detail, c.tool) {
+		if e.Code != c.code || !strings.Contains(e.Detail, c.step) {
 			t.Errorf("%s: error = %+v", c.name, e)
 		}
 	}
 
-	void := map[string]any{"transaction_id": reconciled, "reason": "duplicate"}
-	if e := previewToolError(t, f.h, "void_transaction", void); e.Code != "posting_reconciled" {
+	void := map[string]any{"transaction_id": f.reconciled, "reason": "duplicate"}
+
+	e := previewToolError(t, f.h, "void_transaction", void)
+
+	if e.Code != "posting_reconciled" || !strings.Contains(e.Detail, "reconcile_account") {
 		t.Errorf("void: error = %+v", e)
+	}
+}
+
+// S799 (A276 TD3): get_transaction returns the stored order of a trade and the reconciled
+// postings, so a correction repeats the stored values and plans the unlock.
+func TestGetTransactionShowsOrderAndReconciled(t *testing.T) {
+	t.Parallel()
+	inv := newInvestFixture(t)
+	buy := inv.trade(t, "buy", "2026-10-05", 150, "10.05", 490)
+	f := newReconciledFixture(t)
+
+	var trade struct {
+		Transaction struct {
+			Trade map[string]any `json:"trade"`
+		} `json:"transaction"`
+	}
+	toolOutput(t, inv.h, "get_transaction", map[string]any{"transaction_id": buy.ID}, &trade)
+
+	want := map[string]any{
+		"kind":            "buy",
+		"account_id":      inv.mxrf11,
+		"cash_account_id": inv.cash,
+		"quantity":        "150",
+		"unit_price":      "10.05",
+		"fees":            map[string]any{"amount": "4.90", "currency": "BRL"},
+		"taxes":           map[string]any{"amount": "0.00", "currency": "BRL"},
+		"costs_pending":   false,
+		"settlement_date": "2026-10-07",
+	}
+	if !reflect.DeepEqual(trade.Transaction.Trade, want) {
+		t.Errorf("trade = %v", trade.Transaction.Trade)
+	}
+
+	var rec struct {
+		Transaction struct {
+			Postings []struct {
+				AccountName string `json:"account_name"`
+				Reconciled  bool   `json:"reconciled"`
+			} `json:"postings"`
+		} `json:"transaction"`
+	}
+	toolOutput(t, f.h, "get_transaction", map[string]any{"transaction_id": f.reconciled}, &rec)
+
+	got := map[string]bool{}
+	for _, p := range rec.Transaction.Postings {
+		got[p.AccountName] = p.Reconciled
+	}
+
+	if want := map[string]bool{"Nubank checking": true, "Food": false}; !maps.Equal(got, want) {
+		t.Errorf("reconciled = %v", got)
 	}
 }
 
@@ -255,4 +349,28 @@ func previewToolError(t *testing.T, h *apitest.Harness, name string, args any) t
 	}
 
 	return e
+}
+
+type reconciledFixture struct {
+	fixture
+	reconciled string
+}
+
+// newReconciledFixture records an expense of 120.00 on 2026-10-15 and reconciles its checking
+// account on 2026-10-31.
+func newReconciledFixture(t *testing.T) reconciledFixture {
+	t.Helper()
+
+	f := reconciledFixture{fixture: newFixture(t, apitest.Today("2026-11-05"))}
+	f.reconciled = f.h.Record(
+		"2026-10-15",
+		apitest.Posting(f.checking, -12000),
+		apitest.Posting(f.food, 12000),
+	)
+
+	if r := assertBalance(f.h, f.checking, "2026-10-31", -12000); r.Status != http.StatusCreated {
+		t.Fatalf("assertion status %d: %s", r.Status, r.Body)
+	}
+
+	return f
 }
