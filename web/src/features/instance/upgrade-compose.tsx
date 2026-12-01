@@ -4,8 +4,8 @@ import { Text } from "@slotted/react/typography";
 
 import { useT } from "@/i18n/i18n-provider";
 
-// A195.2: the commands of docs/install for the release named; a re-run of the installation is
-// the upgrade (A163.9).
+// A195.2, A198: the install script upgrades compose on macOS and Linux; on Windows the script
+// installs the native form, so a Docker instance there replaces compose.yaml by hand.
 const download = "https://github.com/andrelopes-code/equori/releases/download";
 
 interface UpgradeComposeProps {
@@ -15,23 +15,27 @@ interface UpgradeComposeProps {
 export function UpgradeCompose({ version }: UpgradeComposeProps) {
   const t = useT();
 
-  const windowsCommand = `irm ${download}/${version}/install.ps1 | iex`;
   const unixCommand = `curl -fsSL ${download}/${version}/install.sh | sh`;
+  const windowsCommand = [
+    `curl.exe -fsSLo compose.yaml ${download}/${version}/compose.yaml`,
+    "docker compose pull",
+    "docker compose up -d",
+  ].join("\n");
 
   return (
     <Stack gap={4}>
       <Text>{t("upgrade.compose.lead")}</Text>
       <CodeBlock
-        code={windowsCommand}
-        language="powershell"
-        title={t("upgrade.compose.windows")}
-      />
-      <CodeBlock
         code={unixCommand}
         language="shell"
         title={t("upgrade.compose.unix")}
       />
-      <Text tone="muted">{t("upgrade.compose.backup")}</Text>
+      <CodeBlock
+        code={windowsCommand}
+        language="powershell"
+        title={t("upgrade.compose.windows")}
+      />
+      <Text tone="muted">{t("upgrade.backup")}</Text>
     </Stack>
   );
 }

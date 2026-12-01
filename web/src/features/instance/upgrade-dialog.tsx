@@ -13,6 +13,7 @@ import { Text } from "@slotted/react/typography";
 
 import type { components } from "@/api/schema.gen";
 import { UpgradeCompose } from "@/features/instance/upgrade-compose";
+import { UpgradeManaged } from "@/features/instance/upgrade-managed";
 import { useT } from "@/i18n/i18n-provider";
 import { routeTo } from "@/ui/navigation/route-to";
 
@@ -46,7 +47,7 @@ export function UpgradeDialog({
         <DialogBody>
           <Stack gap={4}>
             {distribution === "compose" && <UpgradeCompose version={version} />}
-            {distribution === "managed" && <Text>{t("upgrade.managed")}</Text>}
+            {distribution === "managed" && <UpgradeManaged version={version} />}
             {distribution === "other" && <Text>{t("upgrade.other")}</Text>}
             <Text size="sm">
               <Link

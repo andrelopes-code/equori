@@ -1,6 +1,6 @@
 # Update flow
 
-Rules A192 to A197; scenarios S268 to S272 of `docs/domain/06-scenarios.md`. `docs/contributing/agents.md`.
+Rules A192 to A198; scenarios S268 to S272 of `docs/domain/06-scenarios.md`. `docs/contributing/agents.md`.
 
 ## Goal
 
@@ -53,13 +53,22 @@ Each guide (`docs/install/<system>.md` and its pt-BR twin) and the help page `in
 2. When that command stops with I8 and the log lines name "database schema is newer than this binary" (ADR 022, V4), the line also names "this binary knows up to <N>". `docker compose run --rm --no-deps --entrypoint ls app /backups` lists the backups; the file to restore is the newest `pre-migration-<date>-s<N>.dump` with that `<N>`. Reason: the newest pre-migration file of any schema can predate the last upgrade, and its restore would lose what was recorded since.
 3. `docker compose stop app`, `docker compose cp` of the file out of `app` and into `db`, the drop, create and `pg_restore` of `docs/operations/backup.md` (Compose) reading `/tmp/restore.dump` inside `db`, then `docker compose start app`. Reason: PowerShell refuses the `<` redirection of `backup.md`, so the file enters the container instead.
 
+## A198 Upgrade commands per form (amendment of 2026-12-01)
+
+The Windows form became native and per user (`docs/specs/2026-11-27-windows-per-user-design.md`): `install.ps1` installs it, and no script installs compose on Windows. This amendment replaces the commands of A195.2 and step 3 of A197.
+
+1. `compose`: macOS and Linux (Terminal) `curl -fsSL https://github.com/andrelopes-code/equori/releases/download/{latest}/install.sh | sh`; Windows with Docker (PowerShell), in the folder of `compose.yaml`: `curl.exe -fsSLo compose.yaml https://github.com/andrelopes-code/equori/releases/download/{latest}/compose.yaml`, `docker compose pull`, `docker compose up -d`. Reason: `install.ps1` on a Docker host installs a second, empty instance beside the compose one.
+2. `managed`: "Run the commands of the way this equori was installed.", then three blocks: Windows (PowerShell) `irm https://github.com/andrelopes-code/equori/releases/download/{latest}/install.ps1 | iex`; Homebrew (Terminal) `brew upgrade equori`, `brew services restart equori`; one container (Docker) `docker pull`, `docker stop`, `docker rm` and `docker run` of the image `ghcr.io/andrelopes-code/equori:{latest without v}-standalone` with the name, port and volume of the README. Reason: managed mode covers these three forms, and the instance cannot tell which one runs it.
+3. Both forms end with "The data stays. Before it changes the database, equori writes a backup."
+4. Step 3 of A197 becomes `docker compose stop app`, `docker compose run --rm app restore /backups/<file>`, `docker compose start app`. The `restore` command of the image drops, recreates and restores the database as `docs/operations/backup.md` describes; it takes no redirection, so PowerShell runs it too. The native Windows form goes back with `equori-cli.exe stop`, `equori-cli.exe restore data\backups\<file>` and a start from the Start menu.
+
 ## Scenarios
 
 | ID | Scenario | Expected |
 |---|---|---|
 | S268 | `equori version` | Four lines; the fourth is `archive <ArchiveVersion>` |
-| S269 | `distribution` `compose`, latest `1.0.1`, instance `1.0.0`; "How to upgrade"; copy of the Windows command | The dialog shows both commands; the clipboard holds the Windows command |
-| S270 | `distribution` `managed` | The dialog shows no `irm` or `curl` command |
+| S269 | `distribution` `compose`, latest `1.0.1`, instance `1.0.0`; "How to upgrade"; copy of the macOS and Linux command (A198.1) | The dialog shows the `install.sh` command and the Windows `compose.yaml` download; no `install.ps1`; the clipboard holds the `install.sh` command |
+| S270 | `distribution` `managed` (A198.2) | The dialog shows the `install.ps1`, Homebrew and container commands; no `docker compose` and no `install.sh` |
 | S271 | A second run of the script on the same version | The second step reads "Version {version}, already installed" |
 | S272 | `EQUORI_DISTRIBUTION=compose`, then unset, then managed mode | `distribution` `compose`, `other`, `managed` |
 

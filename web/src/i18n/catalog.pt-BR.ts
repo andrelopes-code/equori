@@ -3200,13 +3200,16 @@ export const catalogPtBR: Catalog = {
   "overview.release.upgrade": "Como atualizar",
   "upgrade.title": "Atualizar para a {version}",
   "upgrade.compose.lead":
-    "Execute um destes comandos no computador em que o equori está instalado.",
-  "upgrade.compose.windows": "Windows (PowerShell)",
+    "Execute os comandos do sistema no computador em que o equori roda. No Windows, execute-os na pasta que contém o compose.yaml.",
   "upgrade.compose.unix": "macOS e Linux (Terminal)",
-  "upgrade.compose.backup":
-    "Os dados ficam. Antes de alterar o banco, o equori grava um backup.",
+  "upgrade.compose.windows": "Windows com Docker (PowerShell)",
   "upgrade.managed":
-    "Instale a nova versão pelo mesmo meio desta: brew upgrade equori no Homebrew, ou o instalador do Windows da página da versão.",
+    "Execute os comandos do modo como este equori foi instalado.",
+  "upgrade.managed.windows": "Windows (PowerShell)",
+  "upgrade.managed.brew": "Homebrew (Terminal)",
+  "upgrade.managed.container": "Um contêiner (Docker)",
+  "upgrade.backup":
+    "Os dados ficam. Antes de alterar o banco, o equori grava um backup.",
   "upgrade.other":
     "Instale a nova versão pelo mesmo meio desta. A página da versão traz os arquivos.",
   "upgrade.help": "Atualizar e voltar à versão anterior",

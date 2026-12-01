@@ -3169,13 +3169,15 @@ export const catalogEn = {
   "overview.release.upgrade": "How to upgrade",
   "upgrade.title": "Upgrade to {version}",
   "upgrade.compose.lead":
-    "Run one of these commands on the computer where equori is installed.",
-  "upgrade.compose.windows": "Windows (PowerShell)",
+    "Run the commands of the system on the computer where equori runs. On Windows, run them in the folder that holds compose.yaml.",
   "upgrade.compose.unix": "macOS and Linux (Terminal)",
-  "upgrade.compose.backup":
+  "upgrade.compose.windows": "Windows with Docker (PowerShell)",
+  "upgrade.managed": "Run the commands of the way this equori was installed.",
+  "upgrade.managed.windows": "Windows (PowerShell)",
+  "upgrade.managed.brew": "Homebrew (Terminal)",
+  "upgrade.managed.container": "One container (Docker)",
+  "upgrade.backup":
     "The data stays. Before it changes the database, equori writes a backup.",
-  "upgrade.managed":
-    "Install the new version the way this one was installed: brew upgrade equori with Homebrew, or the Windows installer of the release page.",
   "upgrade.other":
     "Install the new version the way this one was installed. The release page holds its files.",
   "upgrade.help": "Upgrade and going back",

@@ -1026,7 +1026,7 @@ The scenarios of `docs/specs/2026-11-01-test-release-design.md`, section "Scenar
 
 ### S268–S272 Update flow (A192–A197)
 
-The scenarios of `docs/specs/2026-11-03-update-flow-design.md`, section "Scenarios": `equori version` names the archive version (S268); the notice shows the upgrade command of a compose instance and none of a managed one (S269, S270); the script names the version it replaces (S271); the API reports the distribution (S272).
+The scenarios of `docs/specs/2026-11-03-update-flow-design.md`, section "Scenarios": `equori version` names the archive version (S268); the notice shows the upgrade commands of a compose instance and those of the managed forms (S269, S270); the script names the version it replaces (S271); the API reports the distribution (S272).
 
 ### S289–S294 Bulk actions (A201–A203)
 

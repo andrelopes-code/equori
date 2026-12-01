@@ -42,11 +42,13 @@ const notice = catalogEn["overview.release"]
   .replace("{version}", "v1.0.1")
   .replace("{current}", "v1.0.0");
 
-// A195.2: the commands install the release the notice names.
-const windowsCommand =
-  "irm https://github.com/andrelopes-code/equori/releases/download/v1.0.1/install.ps1 | iex";
-const unixCommand =
-  "curl -fsSL https://github.com/andrelopes-code/equori/releases/download/v1.0.1/install.sh | sh";
+// A195.2, A198: the commands install the release the notice names, one block per form.
+const download = "https://github.com/andrelopes-code/equori/releases/download";
+const unixCommand = `curl -fsSL ${download}/v1.0.1/install.sh | sh`;
+const windowsDockerCommand = `curl.exe -fsSLo compose.yaml ${download}/v1.0.1/compose.yaml`;
+const windowsCommand = `irm ${download}/v1.0.1/install.ps1 | iex`;
+const brewCommand = "brew upgrade equori";
+const image = "ghcr.io/andrelopes-code/equori:1.0.1-standalone";
 
 describe("Release notice on the overview (P13 A159)", () => {
   beforeEach(() => {
@@ -154,18 +156,19 @@ describe("Release notice on the overview (P13 A159)", () => {
       }),
     );
     const dialog = await screen.findByRole("dialog");
+    const unix = codeBlock(dialog, catalogEn["upgrade.compose.unix"]);
     const windows = codeBlock(dialog, catalogEn["upgrade.compose.windows"]);
-    await user.click(within(windows).getByRole("button", { name: /copy/i }));
+    await user.click(within(unix).getByRole("button", { name: /copy/i }));
 
-    expect(windows).toHaveTextContent(windowsCommand);
-    expect(
-      codeBlock(dialog, catalogEn["upgrade.compose.unix"]),
-    ).toHaveTextContent(unixCommand);
-    expect(await navigator.clipboard.readText()).toBe(windowsCommand);
+    expect(unix).toHaveTextContent(unixCommand);
+    expect(windows).toHaveTextContent(windowsDockerCommand);
+    expect(windows).toHaveTextContent("docker compose up -d");
+    expect(dialog).not.toHaveTextContent("install.ps1");
+    expect(await navigator.clipboard.readText()).toBe(unixCommand);
   });
 
-  // S270 (A195.2)
-  it("shows no compose command to a managed instance", async () => {
+  // S270 (A195.2, A198)
+  it("shows the commands of each managed form and no compose command", async () => {
     const a = api("admin", {
       version: "v1.0.0",
       update_check: true,
@@ -183,7 +186,16 @@ describe("Release notice on the overview (P13 A159)", () => {
     const dialog = await screen.findByRole("dialog");
 
     expect(dialog).toHaveTextContent(catalogEn["upgrade.managed"]);
-    expect(dialog).not.toHaveTextContent(/irm |curl /);
+    expect(
+      codeBlock(dialog, catalogEn["upgrade.managed.windows"]),
+    ).toHaveTextContent(windowsCommand);
+    expect(
+      codeBlock(dialog, catalogEn["upgrade.managed.brew"]),
+    ).toHaveTextContent(brewCommand);
+    expect(
+      codeBlock(dialog, catalogEn["upgrade.managed.container"]),
+    ).toHaveTextContent(image);
+    expect(dialog).not.toHaveTextContent(/docker compose|install\.sh/);
   });
 });
 
