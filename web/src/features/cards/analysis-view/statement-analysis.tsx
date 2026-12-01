@@ -34,7 +34,7 @@ export function StatementAnalysis({
     );
   if (analytics.isPending) return <SkeletonText lines={4} />;
   if (analytics.data.categories.length === 0) return null;
-  const paths = new Map(entries.map((e) => [e.id, e.path]));
+  const byId = new Map(entries.map((e) => [e.id, e]));
   return (
     <AnalysisView
       title={t("analysis.statement")}
@@ -44,7 +44,8 @@ export function StatementAnalysis({
       rows={analytics.data.categories.map((c) => ({
         ...c,
         key: c.category_id,
-        name: paths.get(c.category_id) ?? "",
+        name: byId.get(c.category_id)?.path ?? "",
+        leaf: byId.get(c.category_id)?.name,
       }))}
     />
   );

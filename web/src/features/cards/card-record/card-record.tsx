@@ -84,13 +84,17 @@ export function CardRecord({ account, search, scale }: CardRecordProps) {
         loading={statements.isPending}
         scale={scale}
       />
-      <StatementsChart
-        statements={statements.data ?? []}
-        commitments={commitments.months}
-        currency={account.currency}
-        scale={scale(account.currency)}
-        loading={statements.isPending}
-      />
+      {/* A phone's statements list draws each amount already: a bar beside each paid statement
+          and the coming ones folded (spec 2026-12-01-phone-statements-design, PS9). */}
+      {!compact && (
+        <StatementsChart
+          statements={statements.data ?? []}
+          commitments={commitments.months}
+          currency={account.currency}
+          scale={scale(account.currency)}
+          loading={statements.isPending}
+        />
+      )}
       <CardAnalysis accountId={account.id} scale={scale(account.currency)} />
     </>
   );

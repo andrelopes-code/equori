@@ -1,0 +1,151 @@
+@layer app {
+  /* The analysis on a phone (spec 2026-12-01-phone-statements-design, PS10): a legend, then one
+     row per statement or category, its name and total over a bar of its parts on one scale. */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    margin: 0;
+    padding: 0;
+    border: var(--slotted-border-width-thin) solid
+      var(--equori-panel-border-color, var(--slotted-border-subtle));
+    border-radius: var(--slotted-radius-lg);
+    background: var(--equori-panel-surface, var(--slotted-surface-raised));
+    box-shadow: var(--equori-panel-shadow, none);
+    list-style: none;
+  }
+
+  .panel > li + li {
+    border-block-start: var(--slotted-border-width-thin) solid
+      var(--slotted-border-subtle);
+  }
+
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--slotted-space-3) var(--slotted-space-5);
+    padding: var(--slotted-space-5) var(--slotted-space-6);
+  }
+
+  .key {
+    display: flex;
+    align-items: center;
+    gap: var(--slotted-space-3);
+    min-inline-size: 0;
+    font-size: var(--slotted-font-size-md);
+    line-height: var(--slotted-line-height-md);
+    color: var(--slotted-text-muted);
+    white-space: nowrap;
+  }
+
+  .swatch {
+    flex: none;
+    inline-size: 10px; /* literal: an even swatch in whole pixels */
+    block-size: 10px; /* literal: the same */
+    border-radius: 3px; /* literal: a softened corner at 10 px */
+    background: var(--ink);
+  }
+
+  .row {
+    display: grid;
+    grid-template-areas:
+      "name total"
+      "bar bar";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    column-gap: var(--slotted-space-5);
+    row-gap: var(--slotted-space-3);
+    box-sizing: border-box;
+    block-size: 3.75rem; /* literal: a line and a bar, 10 px above and below them */
+    padding-inline: var(--slotted-space-6);
+  }
+
+  .name {
+    grid-area: name;
+    overflow: hidden;
+    min-inline-size: 0;
+    font-size: var(--slotted-font-size-xl);
+    line-height: var(--slotted-line-height-xl);
+    color: var(--slotted-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .total {
+    grid-area: total;
+    font-size: var(--slotted-font-size-xl);
+    font-weight: var(--slotted-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--slotted-line-height-xl);
+    color: var(--slotted-text);
+    white-space: nowrap;
+  }
+
+  .bar {
+    position: relative;
+    display: flex;
+    grid-area: bar;
+    gap: var(--slotted-border-width-thin);
+    block-size: var(--slotted-space-4);
+    border-radius: var(--slotted-radius-full);
+    background: var(--slotted-border-subtle);
+    overflow: clip;
+  }
+
+  .segment {
+    flex: 0 0 var(--share, 0%);
+    background: var(--ink);
+  }
+
+  [data-part-key="purchases"] {
+    --ink: var(--equori-slot-5);
+  }
+
+  [data-part-key="installments"] {
+    --ink: var(--equori-slot-1);
+  }
+
+  [data-part-key="charges"] {
+    --ink: var(--equori-slot-2);
+  }
+
+  /* The credits strike through the end of the bar, so its solid part is the net. */
+  [data-part-key="credits"] {
+    --ink: repeating-linear-gradient(
+      135deg,
+      var(--slotted-text-muted) 0 1.5px,
+      transparent 1.5px 4px
+    ); /* literal: a hatch of 1.5 px lines every 4 px */
+  }
+
+  .swatch[data-part-key="credits"] {
+    background: var(--ink);
+    box-shadow: inset 0 0 0 var(--slotted-border-width-thin)
+      var(--slotted-text-muted);
+  }
+
+  .credit {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--start, 0%);
+    inline-size: var(--share, 0%);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--equori-panel-surface, var(--slotted-surface-raised)) 0 1.5px,
+      transparent 1.5px 4px
+    ); /* literal: the panel's ground in 1.5 px lines every 4 px, cut into the parts */
+  }
+
+  .more {
+    margin-block-start: var(--slotted-space-4);
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .name,
+    .total,
+    .keyText {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+}
