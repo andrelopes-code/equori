@@ -2256,10 +2256,6 @@
       --slotted-table-header-surface: var(--slotted-ground);
     }
 
-    [data-ui="stat-card"]:is([data-loading], [data-status="ready"]) [data-part="message"] {
-      display: none;
-    }
-
     [data-ui="stat-card"]:not([data-status="ready"]) [data-part="delta"],
     [data-ui="stat-card"]:not([data-loading], [data-status="ready"]) [data-part="trend"] {
       display: none;
