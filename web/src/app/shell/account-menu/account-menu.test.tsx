@@ -154,12 +154,13 @@ describe("account menu books", () => {
 
     await openMenu();
 
-    const link = screen.getByRole("menuitem", { name: pt["more.source"] });
+    const link = screen.getByRole("menuitem", { name: pt["more.github"] });
     expect(link).toHaveAttribute(
       "href",
       "https://github.com/andrelopes-code/equori",
     );
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noreferrer");
+    expect(link).toHaveAccessibleDescription(pt["more.githubDescription"]);
   });
 });

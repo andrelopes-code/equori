@@ -15,6 +15,7 @@ import { useApi } from "@/api/api-context";
 import { AccountBooks } from "@/app/shell/account-menu/account-books";
 import { AccountChoice } from "@/app/shell/account-menu/account-choice";
 import { AccountIdentity } from "@/app/shell/account-menu/account-identity";
+import { AccountSource } from "@/app/shell/account-menu/account-source";
 import styles from "@/app/shell/account-menu/account-menu.module.css";
 import { ShellIcon } from "@/app/shell/destinations/shell-icon";
 import { useBooks } from "@/app/shell/books/use-books";
@@ -29,8 +30,6 @@ import type { Density } from "@/theme/density";
 import { schemes, useScheme } from "@/theme/scheme";
 import type { Scheme } from "@/theme/scheme";
 import { UserAvatar } from "@/ui/display/user-avatar";
-
-const sourceURL = "https://github.com/andrelopes-code/equori";
 
 function isScheme(value: string): value is Scheme {
   return (schemes as readonly string[]).includes(value);
@@ -103,18 +102,6 @@ export function AccountMenu({ compact }: { compact: boolean }) {
           >
             {t("more.help")}
           </MenuItem>
-          <MenuItem
-            icon={
-              <Icon size="sm">
-                <ShellIcon name="github" />
-              </Icon>
-            }
-            render={(props) => (
-              <a {...props} href={sourceURL} target="_blank" rel="noreferrer" />
-            )}
-          >
-            {t("more.source")}
-          </MenuItem>
           <AccountBooks
             books={books}
             onNew={() => {
@@ -166,6 +153,8 @@ export function AccountMenu({ compact }: { compact: boolean }) {
               if (isLanguage(next)) chooseLanguage(next);
             }}
           />
+          <MenuSeparator />
+          <AccountSource />
           <MenuSeparator />
           <MenuItem
             tone="danger"
