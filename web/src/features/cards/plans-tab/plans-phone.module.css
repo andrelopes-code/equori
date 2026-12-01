@@ -158,4 +158,16 @@
   .placeholderRow > :last-child {
     inline-size: 8rem; /* literal: the width of the installment line */
   }
+
+  /* Text against a mark and text against text centre on the capitals, whatever the font puts
+     above and below them (the alignment guide, cases 1 and 4). */
+  @supports (text-box: trim-both cap alphabetic) {
+    .heading,
+    .title,
+    .amount,
+    .meta {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
 }
