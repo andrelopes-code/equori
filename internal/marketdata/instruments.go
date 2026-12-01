@@ -12,6 +12,7 @@ import (
 	"github.com/andrelopes-code/equori/internal/marketdata/domain"
 	"github.com/andrelopes-code/equori/internal/marketdata/postgres"
 	"github.com/andrelopes-code/equori/internal/platform/money"
+	platformpg "github.com/andrelopes-code/equori/internal/platform/postgres"
 )
 
 // foreignKeyViolation is the SQLSTATE of a row that another table still references.
@@ -205,13 +206,8 @@ func (m *Module) editInstrument(
 // RM1). A row of another table that references the code makes the delete fail on its foreign key;
 // the transaction then rolls back and the answer is ErrInstrumentInUse (RM3).
 func (m *Module) DeleteInstrument(ctx context.Context, code string) error {
-	in, err := m.Instrument(ctx, code)
-	if err != nil {
+	if err := m.deletable(ctx, code); err != nil {
 		return err
-	}
-
-	if in.Type == domain.TypeCurrency {
-		return &domain.FieldError{Field: "code", Message: "is a currency"}
 	}
 
 	tx, err := m.pool.Begin(ctx)
@@ -228,6 +224,32 @@ func (m *Module) DeleteInstrument(ctx context.Context, code string) error {
 	}
 
 	return tx.Commit(ctx)
+}
+
+// CheckDeleteInstrument returns the refusal DeleteInstrument gives code and deletes nothing: the
+// rows are deleted in a transaction that rolls back (ADR 041 R3).
+func (m *Module) CheckDeleteInstrument(ctx context.Context, code string) error {
+	if err := m.deletable(ctx, code); err != nil {
+		return err
+	}
+
+	return platformpg.DryRun(ctx, m.pool, func(tx pgx.Tx) error {
+		return m.deleteInstrumentRows(ctx, m.q.WithTx(tx), code)
+	})
+}
+
+// deletable refuses an unknown code and a currency.
+func (m *Module) deletable(ctx context.Context, code string) error {
+	in, err := m.Instrument(ctx, code)
+	if err != nil {
+		return err
+	}
+
+	if in.Type == domain.TypeCurrency {
+		return &domain.FieldError{Field: "code", Message: "is a currency"}
+	}
+
+	return nil
 }
 
 func (m *Module) deleteInstrumentRows(ctx context.Context, q *postgres.Queries, code string) error {

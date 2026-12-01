@@ -22,6 +22,10 @@ type Service interface {
 		issuer domain.Issuer,
 	) (domain.Instrument, error)
 	DeleteInstrument(ctx context.Context, code string) error
+	// CheckDeleteInstrument and CheckTerms return the refusal of the call and change nothing
+	// (ADR 041 R3).
+	CheckDeleteInstrument(ctx context.Context, code string) error
+	CheckTerms(ctx context.Context, code string, t domain.Terms) error
 	HideInstrument(ctx context.Context, booksID int64, code string) error
 	ShowInstrument(ctx context.Context, booksID int64, code string) error
 	RecordPrices(ctx context.Context, booksID int64, ps []domain.Price) error

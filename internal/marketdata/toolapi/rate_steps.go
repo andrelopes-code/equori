@@ -50,6 +50,10 @@ func setRateSteps(svc Service) tool.Tool {
 			return tool.Preview{}, err
 		}
 
+		if err := svc.CheckTerms(ctx, in.Code, t); err != nil {
+			return tool.Preview{}, err
+		}
+
 		return tool.Preview{Action: "set_rate_steps", Changes: []tool.Change{{
 			Field:  "terms",
 			Before: tool.TextValue(stepsText(old)),

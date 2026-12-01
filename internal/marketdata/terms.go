@@ -12,6 +12,7 @@ import (
 
 	"github.com/andrelopes-code/equori/internal/marketdata/domain"
 	"github.com/andrelopes-code/equori/internal/marketdata/postgres"
+	platformpg "github.com/andrelopes-code/equori/internal/platform/postgres"
 )
 
 // Terms are the contract of a fixed income security (investments design 4.2).
@@ -24,31 +25,52 @@ const typeFixedIncome = "fixed_income"
 
 // PutTerms stores the terms of a fixed income instrument, replacing any earlier ones.
 func (m *Module) PutTerms(ctx context.Context, code string, t Terms) (Terms, error) {
-	if err := t.Validate(m.businessDays); err != nil {
+	if err := m.checkTerms(ctx, code, t); err != nil {
 		return Terms{}, err
 	}
 
+	err := pgx.BeginFunc(ctx, m.pool, func(tx pgx.Tx) error {
+		return storeTerms(ctx, m.q.WithTx(tx), code, t)
+	})
+
+	return t, businessDaysProblem(err)
+}
+
+// CheckTerms returns the refusal PutTerms gives t for code and stores nothing: the terms are
+// stored in a transaction that rolls back (ADR 041 R3).
+func (m *Module) CheckTerms(ctx context.Context, code string, t Terms) error {
+	if err := m.checkTerms(ctx, code, t); err != nil {
+		return err
+	}
+
+	return businessDaysProblem(platformpg.DryRun(ctx, m.pool, func(tx pgx.Tx) error {
+		return storeTerms(ctx, m.q.WithTx(tx), code, t)
+	}))
+}
+
+// checkTerms validates t and the instrument it belongs to.
+func (m *Module) checkTerms(ctx context.Context, code string, t Terms) error {
+	if err := t.Validate(m.businessDays); err != nil {
+		return err
+	}
+
 	if err := m.checkCalendar(t.CalendarID); err != nil {
-		return Terms{}, err
+		return err
 	}
 
 	in, err := m.Instrument(ctx, code)
 	if err != nil {
-		return Terms{}, err
+		return err
 	}
 
 	if in.Type != typeFixedIncome {
-		return Terms{}, &domain.FieldError{
+		return &domain.FieldError{
 			Field:   "code",
 			Message: "terms belong to a fixed_income instrument",
 		}
 	}
 
-	err = pgx.BeginFunc(ctx, m.pool, func(tx pgx.Tx) error {
-		return storeTerms(ctx, m.q.WithTx(tx), code, t)
-	})
-
-	return t, businessDaysProblem(err)
+	return nil
 }
 
 // businessDaysProblem reports the refusal of the stored terms to count bus252 for an index other

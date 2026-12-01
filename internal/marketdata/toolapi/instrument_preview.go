@@ -193,8 +193,8 @@ func previewDelete(
 		return tool.Preview{}, err
 	}
 
-	if inst.Type == domain.TypeCurrency {
-		return tool.Preview{}, &domain.FieldError{Field: "code", Message: "is a currency"}
+	if err := svc.CheckDeleteInstrument(ctx, in.Code); err != nil {
+		return tool.Preview{}, err
 	}
 
 	p.Destructive = true
@@ -249,15 +249,8 @@ func previewSetTerms(
 		return tool.Preview{}, err
 	}
 
-	if err := t.Validate(svc.BusinessDayIndexes()); err != nil {
+	if err := svc.CheckTerms(ctx, in.Code, t); err != nil {
 		return tool.Preview{}, err
-	}
-
-	if inst.Type != "fixed_income" {
-		return tool.Preview{}, &domain.FieldError{
-			Field:   "code",
-			Message: "terms belong to a fixed_income instrument",
-		}
 	}
 
 	change := tool.Change{Field: "terms", After: tool.TextValue(
