@@ -36,10 +36,26 @@ func TestPreviewMeetsTheRefusalsOfTheCall(t *testing.T) {
 		"calendar_id": "br_banking",
 	}, &struct{}{})
 
+	r := h.Upload(
+		"/api/v1/assistant/files",
+		"precos.csv",
+		[]byte("instrument,quote_instrument,date,value\nZZZZ11,BRL,2026-11-02,9.00\n"),
+	)
+	if r.Status != http.StatusCreated {
+		t.Fatalf("upload status %d: %s", r.Status, r.Body)
+	}
+
+	var file struct {
+		ID string `json:"id"`
+	}
+	r.Decode(t, &file)
+
 	cases := []struct {
 		name, tool string
 		args       map[string]any
 	}{
+		{"a price of an unknown security", "import_price_file",
+			map[string]any{"file_id": file.ID}},
 		{"delete a security in use", "manage_instrument",
 			map[string]any{"action": "delete", "code": "MXRF11"}},
 		{"a payment after maturity", "set_payment_schedule",

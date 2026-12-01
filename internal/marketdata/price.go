@@ -33,9 +33,22 @@ func (m *Module) RecordPrices(ctx context.Context, booksID int64, ps []Price) er
 func (m *Module) ImportPrices(
 	ctx context.Context, booksID int64, content []byte,
 ) (int, error) {
-	ps, err := domain.ParsePriceCSV(content)
+	ps, err := m.CheckPriceFile(ctx, booksID, content)
 	if err != nil {
 		return 0, err
+	}
+
+	return len(ps), m.upsert(ctx, ps)
+}
+
+// CheckPriceFile returns the prices of a CSV file after the checks ImportPrices runs before it
+// records them, so a preview meets its refusals (ADR 041 R3).
+func (m *Module) CheckPriceFile(
+	ctx context.Context, booksID int64, content []byte,
+) ([]domain.Price, error) {
+	ps, err := domain.ParsePriceCSV(content)
+	if err != nil {
+		return nil, err
 	}
 
 	checked := map[money.Currency]Instrument{}
@@ -43,17 +56,17 @@ func (m *Module) ImportPrices(
 		if err := m.validatePrice(ctx, booksID, p, checked); err != nil {
 			var fe *domain.FieldError
 			if errors.As(err, &fe) {
-				return 0, &domain.FieldError{
+				return nil, &domain.FieldError{
 					Field:   fmt.Sprintf("line %d", i+2),
 					Message: fe.Field + " " + fe.Message,
 				}
 			}
 
-			return 0, err
+			return nil, err
 		}
 	}
 
-	return len(ps), m.upsert(ctx, ps)
+	return ps, nil
 }
 
 // RecordInstrumentPrices records a series of one instrument as source csv, all or nothing, or

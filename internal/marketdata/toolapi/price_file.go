@@ -42,7 +42,7 @@ func importPriceFile(svc Service, files ConversationFile) tool.Tool {
 			return tool.Preview{}, err
 		}
 
-		prices, err := domain.ParsePriceCSV(content)
+		prices, err := svc.CheckPriceFile(ctx, booksID, content)
 		if err != nil {
 			return tool.Preview{}, err
 		}

@@ -14,6 +14,7 @@ import (
 // Service is the part of the module the tools use.
 type Service interface {
 	ImportPrices(ctx context.Context, booksID int64, content []byte) (int, error)
+	CheckPriceFile(ctx context.Context, booksID int64, content []byte) ([]domain.Price, error)
 	Instrument(ctx context.Context, code string) (domain.Instrument, error)
 	ListInstruments(ctx context.Context, typ string) ([]domain.Instrument, error)
 	DefineInstrument(ctx context.Context, in domain.Instrument) (domain.Instrument, error)
