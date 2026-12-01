@@ -160,6 +160,7 @@ export const catalogPtBR: Catalog = {
   "help.fix.steps": "Como resolver",
   "help.fix.more": "Mais detalhes",
   "more.help": "Ajuda",
+  "more.source": "Código-fonte",
   "more.settings": "Configurações",
   "more.scheme": "Modo",
   "more.density": "Densidade",

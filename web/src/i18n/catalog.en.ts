@@ -158,6 +158,7 @@ export const catalogEn = {
   "help.fix.steps": "How to fix",
   "help.fix.more": "More",
   "more.help": "Help",
+  "more.source": "Source code",
   "more.settings": "Settings",
   "more.scheme": "Mode",
   "more.density": "Density",

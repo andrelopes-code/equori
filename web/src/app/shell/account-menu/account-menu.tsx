@@ -30,6 +30,8 @@ import { schemes, useScheme } from "@/theme/scheme";
 import type { Scheme } from "@/theme/scheme";
 import { UserAvatar } from "@/ui/display/user-avatar";
 
+const sourceURL = "https://github.com/andrelopes-code/equori";
+
 function isScheme(value: string): value is Scheme {
   return (schemes as readonly string[]).includes(value);
 }
@@ -100,6 +102,18 @@ export function AccountMenu({ compact }: { compact: boolean }) {
             onSelect={() => void navigate({ to: "/help" })}
           >
             {t("more.help")}
+          </MenuItem>
+          <MenuItem
+            icon={
+              <Icon size="sm">
+                <ShellIcon name="github" />
+              </Icon>
+            }
+            render={(props) => (
+              <a {...props} href={sourceURL} target="_blank" rel="noreferrer" />
+            )}
+          >
+            {t("more.source")}
           </MenuItem>
           <AccountBooks
             books={books}

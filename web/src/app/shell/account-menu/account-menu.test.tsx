@@ -148,4 +148,18 @@ describe("account menu books", () => {
     );
     expect(reloadHome).not.toHaveBeenCalled();
   });
+
+  it("links to the source code in a new tab", async () => {
+    await renderApp("/help", { fetch: api([casal], []) });
+
+    await openMenu();
+
+    const link = screen.getByRole("menuitem", { name: pt["more.source"] });
+    expect(link).toHaveAttribute(
+      "href",
+      "https://github.com/andrelopes-code/equori",
+    );
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noreferrer");
+  });
 });
