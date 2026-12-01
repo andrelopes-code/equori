@@ -1,7 +1,6 @@
 @layer app {
-  /* Android's modal sheet: 28 px upper corners and no rule under its header. */
+  /* Android's modal sheet: no rule under its header. The corners are the theme's drawer radius. */
   .sheet {
-    --slotted-drawer-radius: 1.75rem;
     --slotted-drawer-rule-color: transparent;
   }
 
