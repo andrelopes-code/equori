@@ -14,6 +14,7 @@ export interface PlanRowProps {
 
 // One plan on a phone: the purchase and its installment, then where it stands; the row opens the
 // plan's drawer (spec 2026-12-01-phone-plans-design, PP3, PP4).
+// Workaround for Slotted issue #251: a ListItem keeps its descriptions in the title's column.
 export function PlanRow({
   title,
   amount,
