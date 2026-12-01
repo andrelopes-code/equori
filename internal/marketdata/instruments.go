@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -122,84 +121,6 @@ func (m *Module) DefineOwnInstrument(
 	in.BooksID = booksID
 
 	return m.DefineInstrument(ctx, in)
-}
-
-// EditInstrument replaces the name, exchange, subtype and issuer of a security, and its type among the
-// ReclassifiableTypes; the other fields are immutable (A59, A134, A224). An empty typ keeps the
-// stored type. symbols nil keeps the stored symbols; an empty map clears them (plan 2 D19). After
-// a change that alters the tax class, or a request that carries typ, the reclassified hook runs.
-func (m *Module) EditInstrument(
-	ctx context.Context, code, typ, name, exchange, subtype string, symbols map[string]string,
-	issuer domain.Issuer,
-) (Instrument, error) {
-	in, derived, err := m.editInstrument(
-		ctx, code, typ, name, exchange, subtype, symbols, issuer,
-	)
-	if err != nil {
-		return Instrument{}, err
-	}
-
-	if derived {
-		if err := m.reclassified(ctx); err != nil {
-			return Instrument{}, fmt.Errorf("rebuild derived rows: %w", err)
-		}
-	}
-
-	return in, nil
-}
-
-// editInstrument stores an edit and reports whether it changed what other modules derive from the
-// instrument, so that the caller runs the reclassified hook once.
-func (m *Module) editInstrument(
-	ctx context.Context, code, typ, name, exchange, subtype string, symbols map[string]string,
-	issuer domain.Issuer,
-) (Instrument, bool, error) {
-	in, err := m.Instrument(ctx, code)
-	if err != nil {
-		return Instrument{}, false, err
-	}
-
-	if in.Type == domain.TypeCurrency {
-		return Instrument{}, false, &domain.FieldError{Field: "code", Message: "is a currency"}
-	}
-
-	old := in
-
-	if in.BooksID != 0 && typ != "" && typ != domain.TypeFixedIncome {
-		return Instrument{}, false, &domain.FieldError{
-			Field:   "type",
-			Message: "a book's instrument stays fixed_income",
-		}
-	}
-
-	if in, err = in.Reclassify(typ); err != nil {
-		return Instrument{}, false, err
-	}
-
-	in.Name, in.Exchange, in.Subtype, in.Issuer = name, exchange, subtype, issuer
-	if symbols != nil {
-		in.Symbols = symbols
-	}
-
-	if in, err = in.Validate(); err != nil {
-		return Instrument{}, false, err
-	}
-
-	if err := m.checkSymbolSources(symbols); err != nil {
-		return Instrument{}, false, err
-	}
-
-	if err := m.updateInstrument(ctx, in, symbols != nil); err != nil {
-		return Instrument{}, false, err
-	}
-
-	if in.Exchange != old.Exchange || (symbols != nil && !maps.Equal(symbols, old.Symbols)) {
-		m.requestDefaultHistory(ctx, in)
-	}
-
-	derived := typ != "" || in.Subtype != old.Subtype || in.Exchange != old.Exchange
-
-	return in, derived, nil
 }
 
 // DeleteInstrument removes a security with its prices, terms, history requests and symbols (A223
@@ -328,45 +249,6 @@ func (m *Module) insertInstrument(ctx context.Context, in Instrument) error {
 
 // updateInstrument replaces the name, exchange and subtype, and the symbols when replaceSymbols is
 // set, in one transaction.
-func (m *Module) updateInstrument(ctx context.Context, in Instrument, replaceSymbols bool) error {
-	tx, err := m.pool.Begin(ctx)
-	if err != nil {
-		return err
-	}
-
-	defer func() { _ = tx.Rollback(ctx) }()
-
-	q := m.q.WithTx(tx)
-
-	n, err := q.UpdateInstrument(ctx, postgres.UpdateInstrumentParams{
-		Code: string(
-			in.Code,
-		),
-		InstrumentType: in.Type,
-		Name:           in.Name,
-		Exchange:       optional(in.Exchange),
-		Subtype:        optional(in.Subtype),
-		Issuer:         optional(in.Issuer.Name),
-		IssuerScheme:   optional(in.Issuer.Scheme),
-		IssuerID:       optional(in.Issuer.ID),
-	})
-	if err != nil {
-		return fmt.Errorf("update instrument: %w", err)
-	}
-
-	if n == 0 {
-		return ErrUnknownInstrument
-	}
-
-	if replaceSymbols {
-		if err := storeSymbols(ctx, q, in.Code, in.Symbols); err != nil {
-			return err
-		}
-	}
-
-	return tx.Commit(ctx)
-}
-
 func toInstrument(r postgres.MarketdataInstrument) Instrument {
 	in := Instrument{
 		Code:  money.Currency(r.Code),

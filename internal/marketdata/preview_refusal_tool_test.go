@@ -56,6 +56,8 @@ func TestPreviewMeetsTheRefusalsOfTheCall(t *testing.T) {
 	}{
 		{"a price of an unknown security", "import_price_file",
 			map[string]any{"file_id": file.ID}},
+		{"a symbol of no source", "manage_instrument",
+			map[string]any{"action": "edit", "code": "MXRF11", "symbols": []any{"nope=X"}}},
 		{"delete a security in use", "manage_instrument",
 			map[string]any{"action": "delete", "code": "MXRF11"}},
 		{"a payment after maturity", "set_payment_schedule",

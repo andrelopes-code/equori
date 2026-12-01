@@ -115,6 +115,20 @@ func previewRename(
 
 	before := inst.Name
 
+	err = svc.CheckEditInstrument(
+		ctx,
+		in.Code,
+		"",
+		in.Name,
+		inst.Exchange,
+		inst.Subtype,
+		nil,
+		inst.Issuer,
+	)
+	if err != nil {
+		return tool.Preview{}, err
+	}
+
 	inst.Name = in.Name
 	if inst, err = inst.Validate(); err != nil {
 		return tool.Preview{}, err
@@ -143,6 +157,20 @@ func previewEdit(
 	}
 
 	after, err := in.edited(inst)
+	if err != nil {
+		return tool.Preview{}, err
+	}
+
+	err = svc.CheckEditInstrument(
+		ctx,
+		in.Code,
+		string(in.Type),
+		after.Name,
+		after.Exchange,
+		after.Subtype,
+		in.symbolsForEdit(after),
+		after.Issuer,
+	)
 	if err != nil {
 		return tool.Preview{}, err
 	}

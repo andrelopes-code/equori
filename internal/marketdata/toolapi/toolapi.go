@@ -26,6 +26,10 @@ type Service interface {
 	// CheckDeleteInstrument and CheckTerms return the refusal of the call and change nothing
 	// (ADR 041 R3).
 	CheckDeleteInstrument(ctx context.Context, code string) error
+	CheckEditInstrument(
+		ctx context.Context, code, typ, name, exchange, subtype string, symbols map[string]string,
+		issuer domain.Issuer,
+	) error
 	CheckTerms(ctx context.Context, code string, t domain.Terms) error
 	HideInstrument(ctx context.Context, booksID int64, code string) error
 	ShowInstrument(ctx context.Context, booksID int64, code string) error
