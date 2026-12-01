@@ -15,6 +15,7 @@ Approved mock: `docs/superpowers/mocks/2026-12-01-phone-statements-design/` (con
 | PS5 | The statements after the open one are one row that folds them: "{count} próximas faturas", "Parcelas até {month}", the sum of their open amounts, and a chevron under the sum. It opens in place into one row per statement. |
 | PS6 | "Anteriores" lists the other statements, newest first. A paid statement is one line of 3.25rem: the month, a bar of its amount against the largest amount of the list, and the amount. The rows share their columns (`subgrid`): the bars stand in one column and the amounts end on one line, whatever their width. A financed statement or one whose institution reports another amount takes a second line in its tone. |
 | PS7 | Every row and the lead open the statement. Amounts end on one vertical line. No text wraps; at 320 px no text truncates with five-digit amounts. |
+| PS8 | On a phone the card's figures keep "Limite livre" and "Comprometido": the lead already holds the open statement or the one to pay, and each amount appears once (owner, 2026-12-01). |
 
 ## Cross-cutting questions
 

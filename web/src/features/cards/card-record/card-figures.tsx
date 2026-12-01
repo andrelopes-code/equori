@@ -1,3 +1,4 @@
+import { usePageSizeClass } from "@slotted/react/page";
 import { memo } from "react";
 
 import type { components } from "@/api/schema.gen";
@@ -14,7 +15,9 @@ type Money = components["schemas"]["Money"];
 type Statement = components["schemas"]["StatementSummary"];
 
 // RP-02: the statement purchases go on now, the next one to pay, the free limit and the
-// installments already committed to the coming statements.
+// installments already committed to the coming statements. On a phone the statements tab leads
+// with the open statement or the one to pay, so those two figures stay off (spec
+// 2026-12-01-phone-statements-design, PS8).
 export const CardFigures = memo(function CardFigures({
   account,
   current,
@@ -33,6 +36,8 @@ export const CardFigures = memo(function CardFigures({
   const t = useT();
   const [locale] = useAppLocale();
   const fmt = useMoneyFormat();
+  const compact = usePageSizeClass() === "compact";
+
   const money = (m: Money) => fmt.money(m, scale(m.currency));
   const figure = (m: Money): MoneyAmount => ({
     money: m,
@@ -55,31 +60,38 @@ export const CardFigures = memo(function CardFigures({
     : limitNote;
   return (
     <FigureGrid label={t("card.figures")}>
-      <FigureCard
-        label={t("card.figure.current")}
-        value={current === undefined ? undefined : figure(current.open_amount)}
-        note={
-          current === undefined
-            ? t("cards.noStatement")
-            : t("card.closesOn", {
-                date: formatDate(current.closing_date, locale),
-              })
-        }
-        loading={loading}
-      />
-      <FigureCard
-        label={t("card.figure.next")}
-        value={
-          oldest === undefined
-            ? loading
-              ? undefined
-              : t("card.nothing")
-            : figure({ amount: owed, currency: oldest.unpaid.currency })
-        }
-        note={owedNoteOf(unpaid, t, locale)}
-        attention={overdue === undefined ? undefined : "danger"}
-        loading={loading}
-      />
+      {!compact && (
+        <>
+          <FigureCard
+            label={t("card.figure.current")}
+            value={
+              current === undefined ? undefined : figure(current.open_amount)
+            }
+            note={
+              current === undefined
+                ? t("cards.noStatement")
+                : t("card.closesOn", {
+                    date: formatDate(current.closing_date, locale),
+                  })
+            }
+            loading={loading}
+          />
+          <FigureCard
+            label={t("card.figure.next")}
+            value={
+              oldest === undefined
+                ? loading
+                  ? undefined
+                  : t("card.nothing")
+                : figure({ amount: owed, currency: oldest.unpaid.currency })
+            }
+            note={owedNoteOf(unpaid, t, locale)}
+            attention={overdue === undefined ? undefined : "danger"}
+            loading={loading}
+          />
+        </>
+      )}
+
       <FigureCard
         label={t("cards.figure.available")}
         value={available === undefined ? undefined : figure(available)}
