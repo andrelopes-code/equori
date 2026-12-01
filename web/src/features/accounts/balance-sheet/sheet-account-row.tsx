@@ -12,9 +12,12 @@ import { Text } from "@slotted/react/typography";
 import { AccountAvatar } from "@/features/accounts/account-mark/account-avatar";
 import { AccountLink } from "@/features/accounts/account-mark/account-link";
 import { AccountRowStatus } from "@/features/accounts/account-mark/account-row-status";
+import { PendingSettlementsPopover } from "@/features/accounts/account-record/pending-settlements-popover";
 import { AccountTrend } from "@/features/accounts/balance-sheet/account-trend";
+import { RowSettlementNote } from "@/features/accounts/balance-sheet/row-settlement-note";
 import type { SheetLine } from "@/features/accounts/balance-sheet/sheet-lines";
 import styles from "@/features/accounts/balance-sheet/sheet-tree.module.css";
+import { useRowSettlement } from "@/features/accounts/balance-sheet/use-row-settlement";
 import { LoanLine } from "@/features/accounts/kind-figures/loan-line";
 import { PropertyChangeNote } from "@/features/accounts/kind-figures/property-change-note";
 import { recordShape } from "@/features/accounts/kind-figures/record-shape";
@@ -51,8 +54,10 @@ export function SheetAccountRow({
   const { row } = line;
   const { account } = row;
   const parent = row.hasChildren;
+  const settlement = useRowSettlement(account, date, parent);
+
   const child = row.depth > 0;
-  const amount = parent ? row.subtree : row.balance;
+  const amount = settlement?.settled ?? (parent ? row.subtree : row.balance);
   const shape = recordShape(account);
   // A position is a quantity under its parent: the kind of its parent says nothing new.
   const caption = [
@@ -137,6 +142,14 @@ export function SheetAccountRow({
               scale={scale(amount.currency)}
             />
           )}
+          {settlement !== undefined && (
+            <PendingSettlementsPopover
+              groups={settlement.groups}
+              currency={amount.currency}
+              scale={scale(amount.currency)}
+              more={settlement.more}
+            />
+          )}
           <Stack gap={0} align="end">
             <Text size="sm" weight={parent ? "semibold" : "regular"}>
               <MoneyFigure
@@ -145,6 +158,9 @@ export function SheetAccountRow({
                 scale={scale(amount.currency)}
               />
             </Text>
+            {settlement !== undefined && (
+              <RowSettlementNote after={settlement.after} scale={scale} />
+            )}
             {parent && (
               <Text size="xs" tone="muted">
                 {t("balanceSheet.sumOfSubAccounts")}

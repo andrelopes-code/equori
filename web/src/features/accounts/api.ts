@@ -428,9 +428,11 @@ export function batchRecordsQuery(
 
 // The transactions of the account booked by date whose posting settles after it (A275 PS2), in one
 // page; next_cursor says that more exist (PS5).
+// The transactions with a posting that settles after date (A275 PS2), of one account and its
+// sub-accounts, or of the whole book when id is undefined.
 export function pendingSettlementsQuery(
   api: Client<paths>,
-  id: string,
+  id: string | undefined,
   date: string,
 ) {
   return queryOptions({
@@ -443,7 +445,11 @@ export function pendingSettlementsQuery(
       unwrap(
         await api.GET("/transactions", {
           params: {
-            query: { account_id: id, unsettled_on: date, limit: pageLimit },
+            query: {
+              ...(id === undefined ? {} : { account_id: id }),
+              unsettled_on: date,
+              limit: pageLimit,
+            },
           },
         }),
       ),

@@ -14,7 +14,9 @@ import { AccountAvatar } from "@/features/accounts/account-mark/account-avatar";
 import { AccountRowStatus } from "@/features/accounts/account-mark/account-row-status";
 import styles from "@/features/accounts/balance-sheet/balance-group-list.module.css";
 import { listRailClass } from "@/features/accounts/balance-sheet/rail-class";
+import { RowSettlementNote } from "@/features/accounts/balance-sheet/row-settlement-note";
 import type { SheetLine } from "@/features/accounts/balance-sheet/sheet-lines";
+import { useRowSettlement } from "@/features/accounts/balance-sheet/use-row-settlement";
 import { LoanLine } from "@/features/accounts/kind-figures/loan-line";
 import { PropertyChangeNote } from "@/features/accounts/kind-figures/property-change-note";
 import { recordShape } from "@/features/accounts/kind-figures/record-shape";
@@ -47,8 +49,10 @@ export function SheetAccountListItem({
   const { row } = line;
   const { account } = row;
   const parent = row.hasChildren;
+  const settlement = useRowSettlement(account, date, parent);
+
   const child = row.depth > 0;
-  const amount = parent ? row.subtree : row.balance;
+  const amount = settlement?.settled ?? (parent ? row.subtree : row.balance);
   const shape = recordShape(account);
   const caption = [
     account.kind === undefined || row.position
@@ -92,6 +96,9 @@ export function SheetAccountListItem({
                 scale={scale(amount.currency)}
               />
             </Text>
+            {settlement !== undefined && (
+              <RowSettlementNote after={settlement.after} scale={scale} />
+            )}
             {parent ? (
               <Text size="xs" tone="muted">
                 {t("balanceSheet.sumOfSubAccounts")}
