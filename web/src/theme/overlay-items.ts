@@ -56,11 +56,18 @@ export const overlayItemRules: readonly string[] = [
   ),
   block('[data-ui="section"]', ["--slotted-section-surface"], []),
   block(
-    '[data-ui="table"]',
+    '[data-ui="table"]:not([data-variant="plain"])',
     ["--slotted-table-header-surface"],
     ["--slotted-table-border-color"],
     ["--slotted-table-sticky-surface"],
     "--slotted-table-surface",
+  ),
+  // A plain table is lines on the panel: it takes the ring for its rules and no ground of its own.
+  block(
+    '[data-ui="table"][data-variant="plain"]',
+    [],
+    ["--slotted-table-border-color"],
+    ["--slotted-table-sticky-surface"],
   ),
   block(
     '[data-ui="list"][data-variant="framed"]',
@@ -81,6 +88,6 @@ export const overlayItemRules: readonly string[] = [
   `${overlays} ${family("table")} [data-sticky] {\n  --slotted-table-sticky-surface: ${pinned};\n}`,
   // The caption of a framed table stands above the header: it takes what the header takes, the wash
   // over the frame's, or the opaque value of a pinned header.
-  `${overlays} ${family("table")} {\n  --slotted-table-caption-surface: ${wash};\n}`,
+  `${overlays} ${family("table")}:not([data-variant="plain"]) {\n  --slotted-table-caption-surface: ${wash};\n}`,
   `${overlays} ${family("table")}[data-sticky-header] {\n  --slotted-table-caption-surface: ${pinned};\n}`,
 ];

@@ -2323,10 +2323,15 @@
       --slotted-section-surface: color-mix(in oklab, var(--slotted-text) 3%, transparent);
     }
 
-    :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="table"] {
+    :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="table"]:not([data-variant="plain"]) {
       --slotted-table-surface: transparent;
       background-color: color-mix(in oklab, var(--slotted-text) 3%, transparent);
       --slotted-table-header-surface: color-mix(in oklab, var(--slotted-text) 3%, transparent);
+      --slotted-table-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);
+      --slotted-table-sticky-surface: color-mix(in oklab, var(--slotted-text) 6%, var(--slotted-surface-raised));
+    }
+
+    :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="table"][data-variant="plain"] {
       --slotted-table-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);
       --slotted-table-sticky-surface: color-mix(in oklab, var(--slotted-text) 6%, var(--slotted-surface-raised));
     }
@@ -2355,7 +2360,7 @@
       --slotted-table-sticky-surface: color-mix(in oklab, var(--slotted-text) 6%, var(--slotted-surface-raised));
     }
 
-    :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="table"] {
+    :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="table"]:not([data-variant="plain"]) {
       --slotted-table-caption-surface: color-mix(in oklab, var(--slotted-text) 3%, transparent);
     }
 

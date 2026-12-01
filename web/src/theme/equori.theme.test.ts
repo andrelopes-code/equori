@@ -321,8 +321,13 @@ const overlayItems: readonly (readonly [string, string, readonly string[]])[] =
     ["section", '[data-ui="section"]', ["--slotted-section-surface"]],
     [
       "table",
-      '[data-ui="table"]',
+      '[data-ui="table"]:not([data-variant="plain"])',
       ["--slotted-table-border-color", "--slotted-table-header-surface"],
+    ],
+    [
+      "plain table",
+      '[data-ui="table"][data-variant="plain"]',
+      ["--slotted-table-border-color"],
     ],
     [
       "framed list",
@@ -354,9 +359,29 @@ for (const [name, selector, tokens] of overlayItems) {
   });
 }
 
+// A plain table is lines on the panel: the wash of a framed table gave it a ground of its own that
+// differed from the sheet around it.
+test("a plain table inside a dialog or a drawer keeps the panel's ground", () => {
+  const block =
+    /:is\([^{]*data-mode="overlay"[^{]*\) \[data-ui="table"\]\[data-variant="plain"\] \{([^}]*)\}/.exec(
+      css,
+    );
+  assert.ok(block, "no overlay rule for a plain table");
+  assert.doesNotMatch(
+    block[1] ?? "",
+    /background-color|--slotted-table-surface|header-surface/,
+  );
+  assert.doesNotMatch(
+    css,
+    /data-mode="overlay"[^{]*\) \[data-ui="table"\] \{[^}]*caption-surface/,
+  );
+});
+
 test("the overlay rules name no scheme, so they hold in the light and the dark scheme", () => {
   const rule =
-    /:is\([^{]*data-part="content"[^{]*\) \[data-ui="table"\] \{/.exec(css);
+    /:is\([^{]*data-part="content"[^{]*\) \[data-ui="table"\]:not\(\[data-variant="plain"\]\) \{/.exec(
+      css,
+    );
   assert.ok(rule);
   assert.equal(rule[0].includes("data-slotted-scheme"), false);
 });
@@ -367,7 +392,12 @@ test("the overlay rules name no scheme, so they hold in the light and the dark s
 const pinned: readonly (readonly [string, string, string])[] = [
   [
     "a table's pinned header and column",
-    '[data-ui="table"]',
+    '[data-ui="table"]:not([data-variant="plain"])',
+    "--slotted-table-sticky-surface",
+  ],
+  [
+    "a plain table's pinned header and column",
+    '[data-ui="table"][data-variant="plain"]',
     "--slotted-table-sticky-surface",
   ],
   [
@@ -433,7 +463,7 @@ for (const [name, selector, property] of pinnedCells) {
 // band over a header at 6% (owner review of 2026-11-21).
 test("a table caption inside a dialog or a drawer takes the header's tone", () => {
   const block =
-    /:is\([^{]*data-part="content"[^{]*data-mode="overlay"[^{]*\) \[data-ui="table"\] \{([^}]*--slotted-table-caption-surface[^}]*)\}/.exec(
+    /:is\([^{]*data-part="content"[^{]*data-mode="overlay"[^{]*\) \[data-ui="table"\]:not\(\[data-variant="plain"\]\) \{([^}]*--slotted-table-caption-surface[^}]*)\}/.exec(
       css,
     );
   assert.ok(block, "no overlay rule for the caption");
@@ -461,7 +491,11 @@ test("a table caption above a pinned header takes the header's value", () => {
 // body read at 6% beside a card at 3%. The frame paints its wash on its own root and the token the
 // rows read is clear.
 const frames: readonly (readonly [string, string, string])[] = [
-  ["table", '[data-ui="table"]', "--slotted-table-surface"],
+  [
+    "table",
+    '[data-ui="table"]:not([data-variant="plain"])',
+    "--slotted-table-surface",
+  ],
   [
     "framed data-grid",
     '[data-ui="data-grid"][data-variant="framed"]',
