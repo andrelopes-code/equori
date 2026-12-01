@@ -74,17 +74,6 @@
     --slotted-app-shell-scrollbar-thumb-color: transparent;
   }
 
-  /* Workaround for Slotted issue #221: the space under nav-pinned is the scrolling body's own
-     padding, so the list scrolled up to the last command. The space moves to the pinned block;
-     the body keeps room for a row's focus ring at its top. */
-  .pinned {
-    padding-block-end: var(--slotted-space-6);
-  }
-
-  .pinned + .body {
-    padding-block-start: var(--slotted-app-shell-row-ring-inset);
-  }
-
   .foot {
     box-sizing: border-box;
     inline-size: 100%;

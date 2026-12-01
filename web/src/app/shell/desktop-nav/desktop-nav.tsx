@@ -85,7 +85,7 @@ export function DesktopNav({
           />
         </div>
       </AppShellNavHeader>
-      <AppShellNavPinned className={styles.pinned}>
+      <AppShellNavPinned>
         <NavCommand
           open={open}
           primary
