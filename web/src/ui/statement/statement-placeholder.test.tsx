@@ -26,8 +26,8 @@ describe("StatementPlaceholder", () => {
     expect(parts).toEqual(Array.from({ length: 8 }, () => ["content"]));
   });
 
-  // A placeholder that covers a word takes the word's whole line box: a one-word bar, and the
-  // title and the subtitle touch. A bare text placeholder is one cap tall inside its line.
+  // Bars of stated lengths vary from row to row; bars over the same words would repeat one
+  // stamp down the list.
   it("draws each line as a bar of a stated length, under a square mark", () => {
     renderWithProviders(<StatementPlaceholder label="Statement" />, {
       fetch: fakeApi({}),

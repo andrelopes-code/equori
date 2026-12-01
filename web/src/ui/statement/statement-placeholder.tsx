@@ -53,8 +53,6 @@ export function StatementPlaceholder({ label }: StatementPlaceholderProps) {
                 <Skeleton loading shape="square" size="lg" />
               </ListItemStart>
 
-              {/* Workaround for Slotted issue #223: a placeholder that covers a word paints its
-                  whole line box, so the lines are bare bars, one cap tall inside the line. */}
               <ListItemBody className={styles.body}>
                 <ListItemLabel>
                   <Skeleton loading shape="text" inlineSize={row.title} />
