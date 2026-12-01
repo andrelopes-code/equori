@@ -52,6 +52,12 @@ func (s *Service) WithRepository(repo Repository) *Service {
 	return &c
 }
 
+// DryRun runs fn on the service over a repository whose writes are rolled back, so a preview
+// meets every refusal of the call it shows (ADR 041).
+func (s *Service) DryRun(ctx context.Context, fn func(*Service) error) error {
+	return s.repo.DryRun(ctx, func(r Repository) error { return fn(s.WithRepository(r)) })
+}
+
 type ScheduleInput struct {
 	Kind                     domain.Kind
 	AccountID, CounterpartID uuid.UUID

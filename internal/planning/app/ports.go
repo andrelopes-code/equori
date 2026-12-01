@@ -223,6 +223,8 @@ type Repository interface {
 	// MergePayee moves the schedules of a payee to another (A82).
 	MergePayee(ctx context.Context, booksID int64, from, into uuid.UUID) error
 	InTx(ctx context.Context, fn func(Repository) error) error
+	// DryRun runs fn on a repository whose writes are rolled back (ADR 041).
+	DryRun(ctx context.Context, fn func(Repository) error) error
 	// InsertSchedule stores s with its terms and returns it with its id.
 	InsertSchedule(ctx context.Context, booksID int64, s domain.Schedule) (domain.Schedule, error)
 	Schedule(ctx context.Context, booksID int64, id uuid.UUID) (domain.Schedule, error)

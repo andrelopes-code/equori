@@ -46,11 +46,22 @@ type Transaction struct {
 func Tools(svc *app.Service, l Ledger, clk clock.Clock) []tool.Tool {
 	return []tool.Tool{
 		listSchedules(svc, l, clk), getBudgetsAndGoals(svc, l, clk), projectBalance(svc, l),
-		manageSchedule(svc, l, clk),
-		tool.WithUndo(manageOccurrence(svc), undoOccurrence),
-		tool.WithUndo(manageBudgetOrGoal(svc, l, clk), undoBudgetOrGoal),
+		rehearsed(svc, func(s *app.Service) tool.Tool { return manageSchedule(s, l, clk) }),
+		tool.WithUndo(rehearsed(svc, manageOccurrence), undoOccurrence),
+		tool.WithUndo(
+			rehearsed(svc, func(s *app.Service) tool.Tool { return manageBudgetOrGoal(s, l, clk) }),
+			undoBudgetOrGoal,
+		),
 		findRecurring(svc, l),
 	}
+}
+
+// rehearsed builds a write tool whose preview runs its call on a copy of the planning data that
+// is rolled back (ADR 041).
+func rehearsed(svc *app.Service, build func(*app.Service) tool.Tool) tool.Tool {
+	return tool.Rehearsed(build(svc), func(ctx context.Context, fn func(tool.Tool) error) error {
+		return svc.DryRun(ctx, func(dry *app.Service) error { return fn(build(dry)) })
+	})
 }
 
 func optionalID(s, field string) (uuid.UUID, error) {
