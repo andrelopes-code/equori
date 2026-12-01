@@ -226,8 +226,8 @@ const chartActionsRowRule = `
 `;
 
 // A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
-// The sheet of a popover, menu, select or picker reads the drawer's slide tokens too, so every
-// sheet of the app moves alike.
+// Workaround for Slotted issue #262: the sheet of a popover, menu, select or picker reads the
+// drawer's slide tokens and no sheet token exists, so the rule names every sheet presentation.
 const sheetSlideRule = `
 [data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag],
 [data-presentation="sheet"] {
