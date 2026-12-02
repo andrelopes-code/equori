@@ -5,46 +5,69 @@ import { AssistantIcon } from "@/features/assistant/panel/assistant-icon";
 import styles from "@/features/assistant/panel/assistant-panel.module.css";
 import { useT } from "@/i18n/i18n-provider";
 
-// The pane's and the sheet's header actions; the close is the group's last button in both.
-export function HeaderActions({
-  listing,
-  onBack,
-  onHistory,
-  onNew,
-  onClose,
-}: {
+interface HeaderActionsProps {
   listing: boolean;
+  phone: boolean;
   onBack: () => void;
   onHistory: () => void;
   onNew: () => void;
   onClose: () => void;
-}) {
+}
+
+// The pane's and the sheet's header actions; the close is the group's last button. A phone's sheet
+// closes by a drag down, the scrim or the back gesture, so it draws no close, and its buttons take
+// the large step of the top app bar: DrawerActions sets the small one, 24 px.
+export function HeaderActions({
+  listing,
+  phone,
+  onBack,
+  onHistory,
+  onNew,
+  onClose,
+}: HeaderActionsProps) {
   const t = useT();
+
+  const size = phone ? "lg" : undefined;
+
   return (
     <div className={styles.headerActions}>
       {listing ? (
-        <IconButton aria-label={t("assistant.back")} onClick={onBack}>
+        <IconButton
+          aria-label={t("assistant.back")}
+          size={size}
+          onClick={onBack}
+        >
           <Icon directional>
             <Glyph name="arrow-left" />
           </Icon>
         </IconButton>
       ) : (
-        <IconButton aria-label={t("assistant.history")} onClick={onHistory}>
+        <IconButton
+          aria-label={t("assistant.history")}
+          size={size}
+          onClick={onHistory}
+        >
           <Icon>
             <AssistantIcon name="history" />
           </Icon>
         </IconButton>
       )}
-      <IconButton aria-label={t("assistant.new_conversation")} onClick={onNew}>
+      <IconButton
+        aria-label={t("assistant.new_conversation")}
+        size={size}
+        onClick={onNew}
+      >
         <Icon>
           <AssistantIcon name="new" />
         </Icon>
       </IconButton>
-      <IconButton aria-label={t("detail.close")} onClick={onClose}>
-        <Icon>
-          <Glyph name="x" />
-        </Icon>
-      </IconButton>
+      {!phone && (
+        <IconButton aria-label={t("detail.close")} onClick={onClose}>
+          <Icon>
+            <Glyph name="x" />
+          </Icon>
+        </IconButton>
+      )}
     </div>
   );
 }

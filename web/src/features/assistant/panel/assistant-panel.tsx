@@ -147,6 +147,7 @@ export function AssistantPanel({
   const actions = (
     <HeaderActions
       listing={listing}
+      phone={phone}
       onBack={() => {
         setListing(false);
       }}

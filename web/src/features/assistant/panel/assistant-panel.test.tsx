@@ -344,7 +344,7 @@ describe("AssistantPanel", () => {
   });
 
   // The close is the last button of the header's actions, drawn at their size and on their row.
-  it.each([1280, 390])(
+  it.each([1280])(
     "closes the drawer at %i px through the last of its header actions",
     async (width) => {
       const { onOpenChange } = setup({}, "/overview", width);
@@ -367,6 +367,30 @@ describe("AssistantPanel", () => {
       expect(onOpenChange.mock.calls[0]?.[0]).toBe(false);
     },
   );
+
+  // A phone's sheet closes by a drag down, a press on the scrim or the back gesture: no ✕, and
+  // its header actions take the large step of the top app bar.
+  it("draws the sheet at 390 px without a close and with large header actions", async () => {
+    const { onOpenChange } = setup({}, "/overview", 390);
+    const header = await screen.findByText(catalogEn["assistant.title"]);
+    const drawer = header.closest<HTMLElement>('[data-ui="drawer"]');
+    if (drawer === null) throw new Error("no drawer");
+
+    expect(
+      within(drawer).queryByRole("button", { name: catalogEn["detail.close"] }),
+    ).toBeNull();
+    const actions = drawer.querySelector<HTMLElement>('[data-part="actions"]');
+    for (const button of within(actions ?? drawer).getAllByRole("button"))
+      expect(button).toHaveAttribute("data-size", "lg");
+
+    const backdrop = drawer.querySelector<HTMLElement>(
+      '[data-part="backdrop"]',
+    );
+    if (backdrop === null) throw new Error("no backdrop");
+    await userEvent.click(backdrop);
+
+    expect(onOpenChange.mock.calls[0]?.[0]).toBe(false);
+  });
 
   it("names the conversation after the question while the first turn runs (U13)", async () => {
     const stream = turnStream();

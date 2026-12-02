@@ -66,7 +66,7 @@ export function AssistantDrawer({
       modal={phone}
       // P9: from 600 px the overlay paints no scrim and leaves the page usable.
       scrimFrom={phone ? 0 : 1}
-      outsidePress="none"
+      outsidePress={phone ? "close" : "none"}
       initialFocus={initialFocus()}
       {...(returnFocus === undefined ? {} : { finalFocus: returnFocus })}
     >
