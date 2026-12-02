@@ -76,7 +76,7 @@ export const holdingsPtBR: Record<keyof typeof holdingsEn, string> = {
   "holdings.list.note":
     "Do maior para o menor. Quantidade, preço médio e outros dados ficam em Colunas.",
   "holdings.quote.partial": "{time} · parcial ->",
-  "holdings.quote.at": "Cotação de {time}",
+  "holdings.quote.at": "Cotação de {time} ->",
   "holdings.quotes.current.one": "1 ativo com cotação de {time}",
   "holdings.quotes.current.other": "{count} ativos com cotação desde {time}",
   "holdings.quotes.close.one": "1 no último fechamento",

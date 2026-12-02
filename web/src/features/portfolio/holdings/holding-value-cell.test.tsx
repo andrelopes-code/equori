@@ -48,7 +48,12 @@ describe("HoldingValueCell", () => {
   it("states the hour of a closed-session quote", async () => {
     renderCell([{ date: "2026-11-03", at, open: false }]);
 
-    expect(await screen.findByText(/^Cotação de \d{2}:\d{2}$/)).toBeTruthy();
+    const closed = catalogPtBR["holdings.quote.at"].replace(
+      "{time}",
+      String.raw`\d{2}:\d{2}`,
+    );
+
+    expect(await screen.findByText(new RegExp(`^${closed}$`))).toBeTruthy();
   });
 
   it("states no quote for a close", async () => {

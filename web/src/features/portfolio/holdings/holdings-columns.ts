@@ -173,7 +173,7 @@ export function holdingsColumns({
       accessor: (h) => h.value ?? null,
       kind: "number",
       numeric: true,
-      width: 220,
+      width: 240,
       aggregate: sum,
       format: money,
     },
