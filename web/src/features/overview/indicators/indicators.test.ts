@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  indicatorMonth,
   indicatorSeries,
   lastMonth,
   showsDebt,
@@ -12,6 +13,23 @@ describe("indicators", () => {
   it("reads the last month", () => {
     const report = indicatorsFixture();
     expect(lastMonth(report).month).toBe("2026-10");
+  });
+  it("reads the savings rate of the month of today from the month before it", () => {
+    expect(indicatorMonth("savings_rate", "2026-12", "2026-12-01")).toBe(
+      "2026-11",
+    );
+    expect(indicatorMonth("savings_rate", "2026-01", "2026-01-31")).toBe(
+      "2025-12",
+    );
+    expect(indicatorMonth("savings_rate", "2026-11", "2026-12-01")).toBe(
+      "2026-11",
+    );
+    expect(indicatorMonth("liquidity", "2026-12", "2026-12-01")).toBe(
+      "2026-12",
+    );
+    expect(indicatorMonth("committed_share", "2026-12", "2026-12-01")).toBe(
+      "2026-12",
+    );
   });
   it("writes liquidity in months with one decimal", () => {
     expect(formatMonths(66915, "en-US")).toBe("6.7");

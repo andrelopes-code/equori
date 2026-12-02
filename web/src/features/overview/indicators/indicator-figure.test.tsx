@@ -43,10 +43,9 @@ describe("indicator figures", () => {
     expect(screen.getByText("25.00%")).toBeInTheDocument();
     expect(
       screen.getAllByText(
-        catalogEn["overview.indicators.savingsNote"].replace(
-          "{mean}",
-          "46.50%",
-        ),
+        catalogEn["overview.indicators.savingsNote"]
+          .replace("{month}", "September")
+          .replace("{mean}", "46.50%"),
       ).length,
     ).toBeGreaterThan(0);
   });
@@ -60,13 +59,41 @@ describe("indicator figures", () => {
       name: catalogEn["overview.indicators.open"],
     });
 
-    expect(links).toHaveLength(4);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "/reports?tab=indicators&month=2026-09",
+      "/reports?tab=indicators&month=2026-10",
+      "/reports?tab=indicators&month=2026-10",
+      "/reports?tab=indicators&month=2026-10",
+    ]);
+  });
 
-    for (const link of links)
-      expect(link).toHaveAttribute(
-        "href",
-        "/reports?tab=indicators&month=2026-10",
-      );
+  it("reads the savings rate of the last complete month and names it", async () => {
+    const asked: string[] = [];
+    renderWithRouter(<Indicators />, {
+      path: "/",
+      fetch: fakeApi({
+        ...reportApiRoutes(),
+        "GET /api/v1/reports/indicators": (req) => {
+          const month = new URL(req.url).searchParams.get("month") ?? "";
+          asked.push(month);
+          return json(
+            200,
+            month === "2026-09"
+              ? indicatorsFixture({ savings_rate: { bp: 5569 } })
+              : indicatorsFixture({ savings_rate: { bp: 10000 } }),
+          );
+        },
+      }),
+    });
+
+    const savings = await screen.findByRole("article", {
+      name: "Savings rate",
+    });
+
+    expect(await within(savings).findByText("55.69%")).toBeInTheDocument();
+    expect(savings).toHaveTextContent("September · 12-month mean: 46.50%");
+    expect(screen.queryByText("100.00%")).toBeNull();
+    expect(asked).toEqual(expect.arrayContaining(["2026-09", "2026-10"]));
   });
 
   it("names each indicator widget by the ratio it shows", async () => {

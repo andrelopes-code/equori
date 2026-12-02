@@ -1,4 +1,5 @@
 import type { components } from "@/api/schema.gen";
+import { shiftMonth } from "@/features/overview/model/forecast";
 
 export type Indicators = components["schemas"]["Indicators"];
 export type IndicatorMonth = components["schemas"]["IndicatorMonth"];
@@ -14,6 +15,18 @@ export function lastMonth(report: Indicators): IndicatorMonth {
   const last = report.months.at(-1);
   if (last === undefined) throw new Error("indicators without months");
   return last;
+}
+
+// The savings rate divides the flows of one month, so the month of today, still running, reads
+// the month before it, the last complete one (analytics design 5.1, amended on 2026-12-02).
+export function indicatorMonth(
+  kind: RatioKey,
+  month: string,
+  today: string,
+): string {
+  if (kind !== "savings_rate" || month !== today.slice(0, 7)) return month;
+
+  return shiftMonth(month, -1);
 }
 
 // Debt payments show only for books that hold or pay a debt (analytics design 5.1).

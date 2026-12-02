@@ -3271,8 +3271,8 @@ export const catalogPtBR: Catalog = {
   "overview.indicators.noDebt":
     "Nenhum empréstimo ou financiamento nos seus registros",
   "overview.indicators.months": "{months} meses",
-  "overview.indicators.savingsNote": "Média de 12 meses: {mean}",
-  "overview.indicators.savingsNoMean": "Ainda sem média de 12 meses",
+  "overview.indicators.savingsNote": "{month} · média de 12 meses: {mean}",
+  "overview.indicators.savingsNoMean": "{month} · ainda sem média de 12 meses",
   "overview.indicators.reserveNote":
     "{liquid} para um gasto médio de {expense}",
   "overview.indicators.committedNote": "{committed} da renda média de {income}",

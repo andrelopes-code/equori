@@ -3237,8 +3237,8 @@ export const catalogEn = {
   "overview.indicators.debt": "Debt to income",
   "overview.indicators.noDebt": "No loan or financing in your records",
   "overview.indicators.months": "{months} months",
-  "overview.indicators.savingsNote": "12-month mean: {mean}",
-  "overview.indicators.savingsNoMean": "No 12-month mean yet",
+  "overview.indicators.savingsNote": "{month} · 12-month mean: {mean}",
+  "overview.indicators.savingsNoMean": "{month} · no 12-month mean yet",
   "overview.indicators.reserveNote": "{liquid} for a mean spend of {expense}",
   "overview.indicators.committedNote":
     "{committed} of a mean income of {income}",

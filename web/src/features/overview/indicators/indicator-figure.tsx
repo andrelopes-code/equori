@@ -6,6 +6,7 @@ import { indicatorsQuery } from "@/features/overview/api";
 import { FigureWidget } from "@/features/overview/figure/figure-widget";
 import { IndicatorHelp } from "@/features/overview/indicators/indicator-help";
 import {
+  indicatorMonth,
   indicatorSeries,
   lastMonth,
   showsDebt,
@@ -13,8 +14,13 @@ import {
 } from "@/features/overview/indicators/indicators";
 import type { Placement } from "@/features/overview/overview-block/overview-block";
 import { useBase } from "@/features/overview/model/use-base";
-import { formatBasisPoints, formatMonths } from "@/i18n/format";
+import {
+  formatBasisPoints,
+  formatMonthName,
+  formatMonths,
+} from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
+import { useToday } from "@/i18n/today";
 import { useMoneyFormat } from "@/privacy/use-money-format";
 
 export type IndicatorKind =
@@ -32,7 +38,9 @@ export function IndicatorFigure({
   const fmt = useMoneyFormat();
   const [locale] = useAppLocale();
   const { scale } = useBase();
-  const query = useQuery(indicatorsQuery(api, month));
+  const today = useToday();
+  const asked = indicatorMonth(kind, month, today);
+  const query = useQuery(indicatorsQuery(api, asked));
   const report = query.data;
   const percent = (bp: number) => formatBasisPoints(bp, locale);
   const months = (bp: number) =>
@@ -46,8 +54,11 @@ export function IndicatorFigure({
     switch (kind) {
       case "savings_rate":
         return m.trailing_savings_rate.bp === undefined
-          ? t("overview.indicators.savingsNoMean")
+          ? t("overview.indicators.savingsNoMean", {
+              month: formatMonthName(asked, locale),
+            })
           : t("overview.indicators.savingsNote", {
+              month: formatMonthName(asked, locale),
               mean: percent(m.trailing_savings_rate.bp),
             });
       case "liquidity":
@@ -89,7 +100,10 @@ export function IndicatorFigure({
       help={<IndicatorHelp kind={kind} />}
       link={{
         label: t("overview.indicators.open"),
-        options: { to: "/reports", search: { tab: "indicators", month } },
+        options: {
+          to: "/reports",
+          search: { tab: "indicators", month: asked },
+        },
       }}
       error={query.error}
       onRetry={() => void query.refetch()}

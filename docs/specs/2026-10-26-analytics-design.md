@@ -91,6 +91,8 @@ Placed after net worth in the default order, one widget per figure (5.2): I1 wit
 - one line that names its inputs, and behind the information control beside the widget's title a definition in plain words, its formula and a worked example without a currency symbol (V10, amended on 2026-11-04: Slotted's `DashboardWidget` draws the control, so the definition no longer takes a line of the widget);
 - the reason in words when the value is null.
 
+Amended on 2026-12-02 (overview at the start of a month): in the month of today, I1 reads the month before it, the last complete month, since a month a few days old divides a partial income by a partial expense (2026-12-01: 4.55 against 0.00 read 100%). Its note names that month beside I2, and its link opens the indicators tab on that month, so the figure equals the tab. I3, I4 and I5 read the month of today.
+
 Each indicator figure draws a sparkline of its ratio beside the value, from the first month with a value; a later month without one is a gap, and fewer than 3 values draw no line. The full 12-month series, with axes and a table view, is the indicators tab of `/reports` (section 6), which each widget header links to. Amended on 2026-11-04 by the owner: the trend of the indicator stays in the widget, and the amendment of 2026-10-27 that removed it no longer holds. No figure carries a judgment color, a delta tone or a threshold.
 
 ### 5.2 Layout
