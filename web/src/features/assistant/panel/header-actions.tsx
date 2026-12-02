@@ -26,8 +26,8 @@ export function HeaderActions({
 }: HeaderActionsProps) {
   const t = useT();
 
-  // Workaround for Slotted issue #264: DrawerActions draws its buttons at the 24 px close step;
-  // the sheet takes the large step of the top app bar.
+  // DrawerActions draws its buttons at the close's 24 px box so they align with the close. The
+  // phone's sheet draws no close, so its buttons state the large step of the top app bar.
   const size = phone ? "lg" : undefined;
 
   return (
