@@ -280,8 +280,8 @@ WHERE
 
 -- name: CommittedInstallments :one
 -- A135: the installment charges and anticipation charges (o is their purchase) of statement M,
--- less the installments a cancellation or an anticipation credited on M. PriorInstallments
--- repeats this filter.
+-- less the installments a cancellation or an anticipation credited on M, when M closes after
+-- closing_after. PriorInstallments repeats this filter.
 SELECT
     coalesce(- sum(p.amount), 0)::bigint
 FROM
@@ -326,7 +326,7 @@ WHERE
                 )
             )
     )
-    AND s.closing_date > @today;
+    AND s.closing_date > @closing_after;
 
 -- name: PriorInstallments :many
 -- Budget plan amendment A129: installments billed on statement M of purchases booked before M,

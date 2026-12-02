@@ -20,12 +20,12 @@ type priced struct {
 	v Valuations
 }
 
-func (p priced) CommittedTotal(
+func (p priced) FixedCommitments(
 	ctx context.Context,
 	booksID int64,
 	month time.Time,
 ) (money.Money, error) {
-	c, err := p.c.CommittedTotal(ctx, booksID, month)
+	c, err := p.c.FixedCommitments(ctx, booksID, month)
 	return c, priceMissing(err)
 }
 

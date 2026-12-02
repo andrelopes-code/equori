@@ -165,6 +165,16 @@ func (p ledgerPort) Commitment(
 	return m.Amount(), err
 }
 
+func (p ledgerPort) Installments(
+	ctx context.Context,
+	booksID int64,
+	cardID uuid.UUID,
+	month time.Time,
+) (int64, error) {
+	m, err := p.l.Installments(ctx, booksID, cardID, month)
+	return m.Amount(), err
+}
+
 func (p ledgerPort) PriorInstallments(
 	ctx context.Context,
 	booksID int64,

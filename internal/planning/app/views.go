@@ -127,6 +127,27 @@ func (s *Service) Committed(
 	booksID int64,
 	month time.Time,
 ) (Committed, error) {
+	return s.committed(ctx, booksID, month, false)
+}
+
+// FixedCommitments returns the commitments of month whatever their state: the installments of the
+// statement of month, open or closed, and the occurrences of the committed kinds that are not
+// skipped (analytics design I4, amended on 2026-12-02).
+func (s *Service) FixedCommitments(
+	ctx context.Context,
+	booksID int64,
+	month time.Time,
+) (Committed, error) {
+	return s.committed(ctx, booksID, month, true)
+}
+
+// committed reads what is still open in month (A57), or with whole every commitment of month.
+func (s *Service) committed(
+	ctx context.Context,
+	booksID int64,
+	month time.Time,
+	whole bool,
+) (Committed, error) {
 	month = domain.MonthOf(month)
 
 	base, err := s.ledger.BaseCurrency(ctx, booksID)
@@ -141,7 +162,7 @@ func (s *Service) Committed(
 		return Committed{}, err
 	}
 
-	installments, err := s.cardInstallments(ctx, booksID, month, base, facts)
+	installments, err := s.cardInstallments(ctx, booksID, month, base, facts, whole)
 	if err != nil {
 		return Committed{}, err
 	}
@@ -158,7 +179,8 @@ func (s *Service) Committed(
 		return Committed{}, err
 	}
 
-	if err := s.committedOccurrences(ctx, &out, os, indexSchedules(schedules)); err != nil {
+	err = s.committedOccurrences(ctx, &out, os, indexSchedules(schedules), whole)
+	if err != nil {
 		return Committed{}, err
 	}
 
@@ -256,21 +278,28 @@ func runBalances(points []Point, opening, closing int64) int64 {
 	return closing
 }
 
-// cardInstallments adds the commitments of month of the credit cards in the base currency.
+// cardInstallments adds the installments of month of the credit cards in the base currency: of
+// the open statement, or with whole of the statement closed or not.
 func (s *Service) cardInstallments(
 	ctx context.Context,
 	booksID int64,
 	month time.Time,
 	base money.Currency,
 	facts []Account,
+	whole bool,
 ) (int64, error) {
+	read := s.ledger.Commitment
+	if whole {
+		read = s.ledger.Installments
+	}
+
 	var total int64
 	for _, a := range facts {
 		if a.Kind != "credit_card" || a.Instrument != base {
 			continue
 		}
 
-		c, err := s.ledger.Commitment(ctx, booksID, a.ID, month)
+		c, err := read(ctx, booksID, a.ID, month)
 		if err != nil {
 			return 0, err
 		}
@@ -281,18 +310,20 @@ func (s *Service) cardInstallments(
 	return total, nil
 }
 
-// committedOccurrences adds to out the expected occurrences of the committed kinds, valued in
-// the base currency at today's prices (A72).
+// committedOccurrences adds to out the expected occurrences of the committed kinds, or with whole
+// the ones not skipped, valued in the base currency at today's prices (A72).
 func (s *Service) committedOccurrences(
 	ctx context.Context,
 	out *Committed,
 	os []domain.Occurrence,
 	byID map[uuid.UUID]domain.Schedule,
+	whole bool,
 ) error {
 	today := s.clk.Today(ctx)
 	for _, o := range os {
 		sch := byID[o.ScheduleID]
-		if o.State != domain.Expected || !committedKinds[sch.Kind] {
+		counted := o.State == domain.Expected || whole && o.State != domain.Skipped
+		if !counted || !committedKinds[sch.Kind] {
 			continue
 		}
 

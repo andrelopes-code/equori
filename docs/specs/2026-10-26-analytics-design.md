@@ -63,9 +63,11 @@ Minimum history: a trailing value needs at least 3 complete months in the traili
 | I1 | Savings rate of the month | (income − expense) ÷ income of `m`, basis points, truncated toward zero | `no_income` when income ≤ 0 | §1.1 FHN "spend less than income"; §1.2 savings ratio |
 | I2 | Trailing savings rate | (income − expense) ÷ income over the trailing window | `no_income`, `insufficient_history` | same |
 | I3 | Liquidity ratio | liquid balance at the end of `m` (today for the current month) ÷ mean monthly expense; basis points, 10000 = one month of expenses | `no_expense`, `insufficient_history` | §1.2 liquidity; §1.1 CFPB "absorb a shock" |
-| I4 | Committed share | total of `planning` `Committed` for `m` ÷ mean monthly income | `no_income`, `insufficient_history` | §1.1 CFPB "control"; vision G2 |
+| I4 | Committed share | fixed commitments of `m` ÷ mean monthly income | `no_income`, `insufficient_history` | §1.1 CFPB "control"; vision G2 |
 | I5 | Debt service share | debt service of `m` ÷ mean monthly income | `no_income`, `insufficient_history` | §1.2 debt service |
 | I6 | Liabilities | liabilities of `getNetWorth` at the end of `m` | none | §1.2 net worth; S129 |
+
+Fixed commitments of a month (amended on 2026-12-02; the rule read `planning` `Committed`, A57, which keeps only what is still open, so every closed month read 0 and the current month fell to 0 as its bills were paid): the installments billed on the statement of `m`, open or closed, and the occurrences of kinds `bill`, `subscription` and `savings` expected in `m` that are expected or realized, at their expected amount; a skipped occurrence is left out. An occurrence in another currency is valued at today's prices (P8 A72). S800.
 
 Debt service of a month: principal paid into accounts of class `liability` and kind `loan`, from balance accounts, plus the cash-view total of the category with system role `interest` (`docs/domain/05-domain-model.md`, `systemRole`). The roles `fees` and `taxes` are left out: they hold account fees and taxes that are not debt payments. In S20 an installment of 1,250.00 gives 900.00 of principal and 350.00 of interest: debt service 1,250.00. Known limit: the principal share of a financed card statement (S149) is distributed to its purchase categories by the cash view and is not counted as principal; its interest is counted through the `interest` role.
 
@@ -79,7 +81,7 @@ A ledger account attribute `excluded_from_liquidity` (boolean, default false) re
 
 `GET /reports/indicators?month=YYYY-MM`, owned by `reporting`, tag of `reporting`. The response carries the base currency and 12 month entries, oldest first; the last entry is `m`. Each entry carries the amounts of its month (income, expense, committed, debt service, liquid balance, liabilities, and the mean monthly income and expense when the trailing window has at least 3 months) and the five ratios. A ratio is an object with either `bp` (integer basis points) or `reason`. A month after the current month is rejected with a problem (ADR 004). The operation is a read-only tool of the assistant.
 
-`reporting` reads `Committed` through the root package of `planning`. All other inputs come from `ledger` tables and from existing `reporting` queries.
+`reporting` reads the fixed commitments through the root package of `planning`. All other inputs come from `ledger` tables and from existing `reporting` queries.
 
 ## 5. Overview
 

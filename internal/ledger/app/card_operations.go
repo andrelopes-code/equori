@@ -298,52 +298,6 @@ func firstCardStatement(t domain.Transaction, cardID uuid.UUID) uuid.UUID {
 	return uuid.Nil
 }
 
-// Commitment is the sum of installments billed on the statement of month that has not closed yet.
-func (s *Service) Commitment(
-	ctx context.Context,
-	booksID int64,
-	accountID uuid.UUID,
-	month domain.ReferenceMonth,
-) (money.Money, error) {
-	a, err := s.card(ctx, booksID, accountID)
-	if err != nil {
-		return money.Money{}, err
-	}
-
-	total, err := s.repo.CommittedInstallments(ctx, booksID, accountID, month, s.clock.Today(ctx))
-	if err != nil {
-		return money.Money{}, err
-	}
-
-	return money.New(total, a.Instrument)
-}
-
-// PriorInstallment is one charge of PriorInstallments on the purchase TransactionID: installment
-// Number of Count, or the charge of an anticipation when Number is zero. Amount is in minor units
-// of the card's currency.
-type PriorInstallment struct {
-	TransactionID uuid.UUID
-	Description   string
-	Number, Count int
-	Amount        int64
-}
-
-// PriorInstallments returns the installments billed on the statement of month of purchases
-// booked before month, one per charge: the accrual view counted them in an earlier month (budget
-// plan amendment A129).
-func (s *Service) PriorInstallments(
-	ctx context.Context,
-	booksID int64,
-	accountID uuid.UUID,
-	month domain.ReferenceMonth,
-) ([]PriorInstallment, error) {
-	if _, err := s.card(ctx, booksID, accountID); err != nil {
-		return nil, err
-	}
-
-	return s.repo.PriorInstallments(ctx, booksID, accountID, month)
-}
-
 func (s *Service) insertPurchase(
 	ctx context.Context,
 	r Repository,

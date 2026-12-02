@@ -75,13 +75,14 @@ func (m *Module) Tools() tool.Group {
 
 func (m *Module) RegisterRoutes(mux *http.ServeMux) { m.http.Register(mux) }
 
-// CommittedTotal is the committed amount of month (A57), in the base currency.
-func (m *Module) CommittedTotal(
+// FixedCommitments is the total of the commitments of month whatever their state, in the base
+// currency (analytics design I4).
+func (m *Module) FixedCommitments(
 	ctx context.Context,
 	booksID int64,
 	month time.Time,
 ) (money.Money, error) {
-	c, err := m.svc.Committed(ctx, booksID, month)
+	c, err := m.svc.FixedCommitments(ctx, booksID, month)
 	if err != nil {
 		return money.Money{}, err
 	}

@@ -255,7 +255,7 @@ func (s *Service) indicatorBalances(
 		}
 	}
 
-	c, err := s.commitments.CommittedTotal(ctx, booksID, m)
+	c, err := s.commitments.FixedCommitments(ctx, booksID, m)
 	if err != nil {
 		return err
 	}

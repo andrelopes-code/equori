@@ -84,9 +84,9 @@ type ImportRepository interface {
 	) ([]TableCount, RestoredCredentials, error)
 }
 
-// Commitments is the committed amount of a month (planning, A57).
+// Commitments is the total of the fixed commitments of a month (planning, analytics design I4).
 type Commitments interface {
-	CommittedTotal(ctx context.Context, booksID int64, month time.Time) (money.Money, error)
+	FixedCommitments(ctx context.Context, booksID int64, month time.Time) (money.Money, error)
 }
 
 // Valuations values each account's own balance at the end of a date in the base currency.

@@ -2892,6 +2892,7 @@
                     "description": "currency or instrument code"
                   }
                 },
+                "description": "bills, subscriptions, savings and card installments of the month, paid or not; skipped ones left out",
                 "required": [
                   "amount",
                   "currency"
@@ -3002,6 +3003,7 @@
                     "description": "present when the ratio has no value: no_income, no_expense or insufficient_history"
                   }
                 },
+                "description": "of the current month, flows up to today only",
                 "required": [
                   "bp"
                 ],

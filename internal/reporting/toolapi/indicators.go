@@ -23,13 +23,13 @@ type indicatorView struct {
 	Month               string     `json:"month"`
 	Income              tool.Money `json:"income"`
 	Expense             tool.Money `json:"expense"`
-	Committed           tool.Money `json:"committed"`
+	Committed           tool.Money `json:"committed"             jsonschema:"bills, subscriptions, savings and card installments of the month, paid or not; skipped ones left out"`
 	DebtService         tool.Money `json:"debt_service"`
 	LiquidBalance       tool.Money `json:"liquid_balance"`
 	Liabilities         tool.Money `json:"liabilities"`
 	MeanIncome          tool.Money `json:"mean_income,omitzero"  jsonschema:"absent when the trailing window holds fewer than 3 months"`
 	MeanExpense         tool.Money `json:"mean_expense,omitzero" jsonschema:"absent when the trailing window holds fewer than 3 months"`
-	SavingsRate         ratioView  `json:"savings_rate"`
+	SavingsRate         ratioView  `json:"savings_rate"          jsonschema:"of the current month, flows up to today only"`
 	TrailingSavingsRate ratioView  `json:"trailing_savings_rate"`
 	Liquidity           ratioView  `json:"liquidity"`
 	CommittedShare      ratioView  `json:"committed_share"`

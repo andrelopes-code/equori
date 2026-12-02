@@ -413,3 +413,138 @@ func TestIndicatorsPriceMissing(t *testing.T) {
 		"",
 	)
 }
+
+// S800: committed income counts the fixed commitments of a month whatever their state: a paid
+// bill and the installment of a closed statement stay committed; a skipped bill does not.
+func TestS800(t *testing.T) {
+	t.Parallel()
+	h := apitest.New(t, apitest.Today("2026-07-20"))
+	checking := h.Account("Checking", "asset", "checking", opened(nil))
+	salary := h.Account("Salary", "income", "", opened(nil))
+	rent := h.Account("Rent", "expense", "", opened(nil))
+	electronics := h.Account("Electronics", "expense", "", opened(nil))
+	card := h.Card("Visa", 3, 10, "next")
+
+	var landlord, schedule struct {
+		ID string `json:"id"`
+	}
+	h.MustDo(
+		http.MethodPost,
+		"/api/v1/payees",
+		map[string]string{"name": "Landlord"},
+		http.StatusCreated,
+		&landlord,
+	)
+	h.MustDo(http.MethodPost, "/api/v1/schedules", map[string]any{
+		"kind":           "bill",
+		"account_id":     checking,
+		"counterpart_id": rent,
+		"payee_id":       landlord.ID,
+		"description":    "Rent",
+		"amount":         apitest.BRL(150000),
+		"recurrence": map[string]any{
+			"frequency": "monthly", "interval": 1, "day_of_month": 10, "start": "2026-08-10",
+		},
+	}, http.StatusCreated, &schedule)
+	h.MustDo(http.MethodPost, "/api/v1/installment-purchases", map[string]any{
+		"card_account_id": card,
+		"date":            "2026-07-20",
+		"description":     "Laptop",
+		"splits": []map[string]any{
+			{"account_id": electronics, "amount": apitest.BRL(90000)},
+		},
+		"installment_count": 3,
+	}, http.StatusCreated, nil)
+
+	h.Restart(apitest.Today("2026-08-10"))
+	payRent(h, checking, rent, landlord.ID, "2026-08-10")
+
+	h.Restart(apitest.Today("2026-09-10"))
+	skipOccurrence(t, h, schedule.ID, "2026-09-10")
+
+	h.Restart(apitest.Today("2026-10-20"))
+	payRent(h, checking, rent, landlord.ID, "2026-10-10")
+
+	for _, m := range months(7, 10) {
+		h.Record(m+"-05", apitest.Posting(checking, 500000), apitest.Posting(salary, -500000))
+	}
+
+	var occurrences struct {
+		Items []struct {
+			State string `json:"state"`
+		} `json:"items"`
+	}
+	h.MustDo(
+		http.MethodGet,
+		"/api/v1/occurrences?from=2026-08-01&to=2026-10-31&schedule_id="+schedule.ID,
+		nil,
+		http.StatusOK,
+		&occurrences,
+	)
+
+	var states []string
+	for _, o := range occurrences.Items {
+		states = append(states, o.State)
+	}
+
+	if want := []string{"realized", "skipped", "realized"}; !slices.Equal(states, want) {
+		t.Fatalf("rent occurrences = %v, want %v", states, want)
+	}
+
+	report := indicators(t, h, "2026-10")
+	for i, want := range []int64{9: 180000, 10: 30000, 11: 180000} {
+		if i < 9 {
+			continue
+		}
+
+		if got := report.Months[i].Committed; got != (amount{Amount: want, Currency: "BRL"}) {
+			t.Errorf("committed of %s = %+v, want %d", report.Months[i].Month, got, want)
+		}
+	}
+
+	if got := report.Months[11].CommittedShare.String(); got != "3600" {
+		t.Errorf("committed_share of 2026-10 = %s, want 3600", got)
+	}
+}
+
+func payRent(h *apitest.Harness, checking, rent, payee, date string) {
+	h.MustDo(http.MethodPost, "/api/v1/transactions", map[string]any{
+		"date":        date,
+		"description": "Rent",
+		"payee_id":    payee,
+		"postings": []any{
+			apitest.Posting(checking, -150000),
+			apitest.Posting(rent, 150000),
+		},
+	}, http.StatusCreated, nil)
+	h.Dispatch()
+}
+
+func skipOccurrence(t *testing.T, h *apitest.Harness, scheduleID, date string) {
+	t.Helper()
+
+	var out struct {
+		Items []struct {
+			ID string `json:"id"`
+		} `json:"items"`
+	}
+	h.MustDo(
+		http.MethodGet,
+		"/api/v1/occurrences?from="+date+"&to="+date+"&schedule_id="+scheduleID,
+		nil,
+		http.StatusOK,
+		&out,
+	)
+
+	if len(out.Items) != 1 {
+		t.Fatalf("occurrences on %s = %+v", date, out.Items)
+	}
+
+	h.MustDo(
+		http.MethodPost,
+		"/api/v1/occurrences/"+out.Items[0].ID+"/skip",
+		map[string]string{},
+		http.StatusOK,
+		nil,
+	)
+}

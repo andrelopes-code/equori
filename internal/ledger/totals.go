@@ -23,6 +23,16 @@ func (m *Module) Commitment(
 	return m.svc.Commitment(ctx, booksID, accountID, domain.MonthOf(month))
 }
 
+// Installments returns the installments billed on the statement of month, open or closed.
+func (m *Module) Installments(
+	ctx context.Context,
+	booksID int64,
+	accountID uuid.UUID,
+	month time.Time,
+) (money.Money, error) {
+	return m.svc.Installments(ctx, booksID, accountID, domain.MonthOf(month))
+}
+
 // PriorInstallments returns the installments billed on the statement of month of purchases
 // booked before month, one per charge (budget plan amendment A129).
 func (m *Module) PriorInstallments(

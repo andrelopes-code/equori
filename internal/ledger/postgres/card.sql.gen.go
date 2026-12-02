@@ -142,18 +142,18 @@ type CommittedInstallmentsParams struct {
 	BooksID        int64
 	AccountID      uuid.UUID
 	ReferenceMonth time.Time
-	Today          time.Time
+	ClosingAfter   time.Time
 }
 
 // A135: the installment charges and anticipation charges (o is their purchase) of statement M,
-// less the installments a cancellation or an anticipation credited on M. PriorInstallments
-// repeats this filter.
+// less the installments a cancellation or an anticipation credited on M, when M closes after
+// closing_after. PriorInstallments repeats this filter.
 func (q *Queries) CommittedInstallments(ctx context.Context, arg CommittedInstallmentsParams) (int64, error) {
 	row := q.db.QueryRow(ctx, committedInstallments,
 		arg.BooksID,
 		arg.AccountID,
 		arg.ReferenceMonth,
-		arg.Today,
+		arg.ClosingAfter,
 	)
 	var column_1 int64
 	err := row.Scan(&column_1)

@@ -67,7 +67,7 @@ func (r *Repository) CommittedInstallments(
 	booksID int64,
 	accountID uuid.UUID,
 	month domain.ReferenceMonth,
-	today time.Time,
+	closingAfter time.Time,
 ) (int64, error) {
 	return r.q.CommittedInstallments(
 		ctx,
@@ -75,7 +75,7 @@ func (r *Repository) CommittedInstallments(
 			BooksID:        booksID,
 			AccountID:      accountID,
 			ReferenceMonth: month.FirstDay(),
-			Today:          today,
+			ClosingAfter:   closingAfter,
 		},
 	)
 }

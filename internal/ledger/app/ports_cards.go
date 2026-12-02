@@ -121,12 +121,14 @@ type cardStore interface {
 		booksID int64,
 		role domain.SystemRole,
 	) (domain.Account, error)
+	// CommittedInstallments sums the installments billed on statement month when it closes
+	// after closingAfter.
 	CommittedInstallments(
 		ctx context.Context,
 		booksID int64,
 		accountID uuid.UUID,
 		month domain.ReferenceMonth,
-		today time.Time,
+		closingAfter time.Time,
 	) (int64, error)
 	// PriorInstallments returns the installments billed on statement month of purchases booked
 	// before it, one per charge.

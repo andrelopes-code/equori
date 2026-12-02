@@ -26,9 +26,9 @@ var (
 	ErrCredentialsUnavailable = app.ErrCredentialsUnavailable
 )
 
-// Commitments is the committed amount of a month, lent by planning.
+// Commitments is the total of the fixed commitments of a month, lent by planning.
 type Commitments interface {
-	CommittedTotal(ctx context.Context, booksID int64, month time.Time) (money.Money, error)
+	FixedCommitments(ctx context.Context, booksID int64, month time.Time) (money.Money, error)
 }
 
 // Valuations values each account's own balance at the end of a date in the base currency, lent by portfolio.
