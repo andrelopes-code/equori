@@ -1748,14 +1748,20 @@ schemas:
           $ref: "#/components/schemas/BudgetBucketMonth"
   BudgetBucketMonth:
     type: object
-    required: [month, received, outside, unallocated, retained, buckets]
+    required: [month, received, base, open, outside, unallocated, retained, buckets]
     description: |
       received is the income of the month without retained, the yields and realized gains whose transaction has no
       posting in an account of the spending set (A252). unallocated is received minus the expenses by transaction date
-      and the money set aside: an accrual figure, not money left in accounts (A235).
+      and the money set aside: an accrual figure, not money left in accounts (A235). base is the income the targets
+      split: received, or in the open month, the month of today, the larger of received and the reference of its plan;
+      in the open month only a ceiling bucket past its target has missed it (A233, amended on 2026-12-02).
     properties:
       month:
         type: string
+      open:
+        type: boolean
+      base:
+        $ref: "#/components/schemas/Money"
       from:
         type: string
         pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"

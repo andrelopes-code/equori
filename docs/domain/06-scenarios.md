@@ -936,6 +936,10 @@ Today 2026-10-20. The owner has no posting; another user records a salary of 5,0
 
 Today 2026-10-20. Salary 5,000.00 on the 5th of 2026-07 to 2026-10, nothing else. Month 2026-10: savings rate 10000; trailing savings rate 10000; liquidity `no_expense`; committed share 0; debt service share 0.
 
+### S801 Income split of the month in progress
+
+Today 2026-12-01. Rule A233 as amended on 2026-12-02 (`docs/specs/2026-11-15-income-buckets-design.md`): December, open, splits 5,000.00, the reference of its plan, since 10.00 has come in; only Fun, a ceiling past its target of 1,500.00, missed it. November, closed, splits the 4,000.00 it received. Test in `internal/planning/bucket_open_month_test.go`.
+
 ### S800 Committed income of past months
 
 Today 2026-10-20. Salary 5,000.00 on the 5th of 2026-07 to 2026-10 on Checking. A bill Rent of 1,500.00 on the 10th from 2026-08 to the payee Landlord: 2026-08 and 2026-10 realized by their payments, 2026-09 skipped. A card Visa (closing day 3, due day 10) bills a purchase of 900.00 of 2026-07-20 in 3 installments on the statements of 2026-08 to 2026-10; the one of 2026-10 closed on 2026-10-03. Committed: 2026-08 1,800.00; 2026-09 300.00; 2026-10 1,800.00. Committed share of 2026-10: 3600 (mean income 5,000.00).

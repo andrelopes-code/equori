@@ -107,7 +107,9 @@ func TestRemoveBucketsTool(t *testing.T) {
 }
 
 // S446 through the assistant: kind split lists six months with each bucket's target on the
-// income received, its real amount and whether it kept to the target.
+// income received, its real amount and whether it kept to the target. November is the month of
+// today, open: the savings bucket below its target has not missed it yet (A233, amended on
+// 2026-12-02).
 func TestSplitHistoryTool(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t, "2026-11-12")
@@ -147,7 +149,7 @@ func TestSplitHistoryTool(t *testing.T) {
 	november := out.Split[5].Buckets
 	if out.Split[5].Received.Amount != "1000.00" || len(november) != 2 ||
 		november[0].Target.Amount != "500.00" || november[0].Real.Amount != "700.00" || november[0].Kept ||
-		november[1].Real.Amount != "300.00" || november[1].Kept {
+		november[1].Real.Amount != "300.00" || !november[1].Kept {
 		t.Errorf("november = %+v", out.Split[5])
 	}
 }

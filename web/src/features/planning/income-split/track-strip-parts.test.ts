@@ -45,6 +45,8 @@ function history(
         month: "2026-10",
         from: "2026-06",
         received: brl(500000),
+        base: brl(500000),
+        open: false,
         outside: brl(outside),
         unallocated: brl(unallocated),
         retained: brl(0),

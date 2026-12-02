@@ -28,12 +28,16 @@ type BucketHistory struct {
 // left out of Received (planning coherence A252). Covered holds, per bucket, the spending that the
 // accumulated balance of rollover budgets paid; Deposited and Withdrawn hold what went into the
 // goal set and what left it, for the bucket that takes goals (A254). GoalPaid holds, per bucket, the
-// spending of its categories that a goal paid (A256).
+// spending of its categories that a goal paid (A256). Base is the income the targets split:
+// Received, or in the Open month, the month of today, the larger of Received and the reference
+// of its plan (A233, amended on 2026-12-02).
 type BucketMonth struct {
 	Month             time.Time
 	From              time.Time
 	HasMethod         bool
+	Open              bool
 	Received, Outside int64
+	Base              int64
 	Unallocated       int64
 	Retained          int64
 	Real              []int64
@@ -65,9 +69,42 @@ func (s *Service) BucketHistory(
 	}
 
 	out := BucketHistory{Currency: base}
-	err = s.addBucketMonths(ctx, booksID, month, versions, &out)
+	if err := s.addBucketMonths(ctx, booksID, month, versions, &out); err != nil {
+		return BucketHistory{}, err
+	}
+
+	err = s.setBases(ctx, booksID, out.Months)
 
 	return out, err
+}
+
+// setBases sets the base of each month: the income received, and for the month of today, open,
+// the larger of it and the reference of the month's plan. A month a few days old has received
+// only part of its income, so its targets would split a partial income (A233, amended on
+// 2026-12-02).
+func (s *Service) setBases(ctx context.Context, booksID int64, months []BucketMonth) error {
+	today := domain.MonthOf(s.clk.Today(ctx))
+	for i := range months {
+		m := &months[i]
+		m.Base = m.Received
+
+		if !m.Month.Equal(today) {
+			continue
+		}
+
+		m.Open = true
+
+		plan, err := s.BudgetPlan(ctx, booksID, m.Month)
+		if err != nil {
+			return err
+		}
+
+		if reference, ok := plan.ReferenceAmount(); ok && reference > m.Base {
+			m.Base = reference
+		}
+	}
+
+	return nil
 }
 
 // addBucketMonths reads the window's own postings and adds one BucketMonth per month to out.

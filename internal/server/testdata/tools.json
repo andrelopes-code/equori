@@ -2143,6 +2143,10 @@
               "from": {
                 "type": "string"
               },
+              "open": {
+                "type": "boolean",
+                "description": "the month of today; targets split the larger of received and the plan's reference"
+              },
               "received": {
                 "type": "object",
                 "properties": {
@@ -2314,7 +2318,8 @@
                       "additionalProperties": false
                     },
                     "kept": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "in the open month: no ceiling passed so far"
                     }
                   },
                   "required": [

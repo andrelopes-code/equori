@@ -38,6 +38,8 @@ function month(m: string, received: number, needs: number, free: number) {
     month: m,
     from: "2026-05",
     received: money(received),
+    base: money(received),
+    open: false,
     outside: money(m === "2026-10" ? 1500 : 0),
     unallocated: money(received - needs - free - (m === "2026-10" ? 1500 : 0)),
     retained: money(0),

@@ -165,29 +165,15 @@ func toBucketHistoryAPI(h app.BucketHistory) BudgetBucketHistory {
 	}
 
 	for i, month := range h.Months {
-		reals := make([]BudgetBucketReal, len(month.Real))
-		for j, real := range month.Real {
-			b := buckets[month.From][j]
-			reals[j] = BudgetBucketReal{
-				Id:       b.ID,
-				Real:     m(real),
-				GoalPaid: m(month.GoalPaid[j]),
-				Covered:  m(month.Covered[j]),
-			}
-
-			if b.TakesGoals {
-				deposited, withdrawn := m(month.Deposited), m(month.Withdrawn)
-				reals[j].Deposited, reals[j].Withdrawn = &deposited, &withdrawn
-			}
-		}
-
 		out.Months[i] = BudgetBucketMonth{
 			Month:       month.Month.Format(monthLayout),
 			Received:    m(month.Received),
+			Base:        m(month.Base),
+			Open:        month.Open,
 			Outside:     m(month.Outside),
 			Unallocated: m(month.Unallocated),
 			Retained:    m(month.Retained),
-			Buckets:     reals,
+			Buckets:     toBucketRealsAPI(month, buckets[month.From], m),
 		}
 
 		if month.HasMethod {
@@ -197,6 +183,31 @@ func toBucketHistoryAPI(h app.BucketHistory) BudgetBucketHistory {
 	}
 
 	return out
+}
+
+// toBucketRealsAPI returns the figures of each bucket of month, in the order of its method.
+func toBucketRealsAPI(
+	month app.BucketMonth,
+	buckets []domain.Bucket,
+	m func(int64) Money,
+) []BudgetBucketReal {
+	reals := make([]BudgetBucketReal, len(month.Real))
+	for j, real := range month.Real {
+		b := buckets[j]
+		reals[j] = BudgetBucketReal{
+			Id:       b.ID,
+			Real:     m(real),
+			GoalPaid: m(month.GoalPaid[j]),
+			Covered:  m(month.Covered[j]),
+		}
+
+		if b.TakesGoals {
+			deposited, withdrawn := m(month.Deposited), m(month.Withdrawn)
+			reals[j].Deposited, reals[j].Withdrawn = &deposited, &withdrawn
+		}
+	}
+
+	return reals
 }
 
 func toBucketVersionAPI(method domain.Method) BudgetBucketVersion {

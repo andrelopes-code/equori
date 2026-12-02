@@ -211,3 +211,12 @@ func KeptTarget(b Bucket, v Verdict, target int64) bool {
 		return v.Real-v.GoalPaid-v.Covered <= target
 	}
 }
+
+// MissedSoFar reports whether a bucket already missed its target in a month still open (income
+// buckets A233, amended on 2026-12-02): only a ceiling bucket past its target has missed it; a
+// floor, the savings and the goal deposits can still reach theirs before the month closes.
+func MissedSoFar(b Bucket, v Verdict, target int64) bool {
+	ceiling := !b.TakesGoals && !b.TakesSavings && !b.AtLeast
+
+	return ceiling && !KeptTarget(b, v, target)
+}

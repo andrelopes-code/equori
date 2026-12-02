@@ -8897,10 +8897,14 @@ export interface components {
         /**
          * @description received is the income of the month without retained, the yields and realized gains whose transaction has no
          *     posting in an account of the spending set (A252). unallocated is received minus the expenses by transaction date
-         *     and the money set aside: an accrual figure, not money left in accounts (A235).
+         *     and the money set aside: an accrual figure, not money left in accounts (A235). base is the income the targets
+         *     split: received, or in the open month, the month of today, the larger of received and the reference of its plan;
+         *     in the open month only a ceiling bucket past its target has missed it (A233, amended on 2026-12-02).
          */
         BudgetBucketMonth: {
             month: string;
+            open: boolean;
+            base: components["schemas"]["Money"];
             /** @description First month of the version that is the method of this month; absent without a split. */
             from?: string;
             received: components["schemas"]["Money"];
