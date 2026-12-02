@@ -84,13 +84,6 @@ const paletteScrimRule = `
 }
 `;
 
-const highContrastScrimRule = `
-&[data-slotted-scheme="high-contrast"] :is([data-ui="dialog"], [data-ui="drawer"], [data-ui="popover"]) {
-  --slotted-dialog-scrim-backdrop-filter: none;
-  --slotted-drawer-scrim-backdrop-filter: none;
-}
-`;
-
 const defaultDark = defaultTheme.recipe.dark;
 
 // The default turns the dark accent edge and text 10 to 13 degrees toward blue and lifts them to
@@ -406,9 +399,6 @@ export default extendTheme(
       "--slotted-command-palette-surface": "var(--slotted-surface-material)",
       "--slotted-command-palette-backdrop-filter":
         "var(--slotted-material-backdrop)",
-      // The page blurs under a modal dialog or drawer.
-      "--slotted-dialog-scrim-backdrop-filter": "blur(6px)",
-      "--slotted-drawer-scrim-backdrop-filter": "blur(6px)",
       // A widget's help note is a few sentences; the family's 20rem wraps it into a tall column.
       "--slotted-dashboard-grid-help-measure": "24rem",
       // Owner review of 2026-11-15: the line boxes of the title and of the description already stand
@@ -429,7 +419,6 @@ export default extendTheme(
       sectionRule,
       resultStateRule,
       paletteScrimRule,
-      highContrastScrimRule,
       sheetSlideRule,
       tagInsetRule,
       listHeightRule,

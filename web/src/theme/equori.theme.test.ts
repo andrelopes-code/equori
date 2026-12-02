@@ -193,22 +193,9 @@ test("a raised toast and the palette are materials over the page", () => {
   );
 });
 
-const scrimFilters = [
-  "--slotted-dialog-scrim-backdrop-filter",
-  "--slotted-drawer-scrim-backdrop-filter",
-] as const;
-
-test("the page blurs under a modal dialog or drawer", () => {
-  for (const token of scrimFilters)
-    assert.equal(components[token], "blur(6px)");
-});
-
-test("the page stays sharp under high contrast", () => {
-  const root =
-    '&[data-slotted-scheme="high-contrast"] :is([data-ui="dialog"], [data-ui="drawer"], [data-ui="popover"])';
-  const body = css.split(`${root} {`)[1]?.split("}")[0] ?? "";
-
-  for (const token of scrimFilters) assert.ok(body.includes(`${token}: none;`));
+// The library draws the scrim with no filter: the page stays sharp under a dialog or a drawer.
+test("the page stays sharp under a modal dialog or drawer, in every scheme", () => {
+  assert.doesNotMatch(css, /scrim-backdrop-filter/);
 });
 
 test("a tag keeps its height and stands its text 2 px further from each side", () => {
