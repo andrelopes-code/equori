@@ -165,6 +165,16 @@
     background: var(--slotted-tone-accent-solid);
   }
 
+  .cell[data-state="open"],
+  .swatch[data-state="open"] {
+    border: 1px solid var(--slotted-tone-accent-solid);
+    background: color-mix(
+      in oklch,
+      var(--slotted-tone-accent-solid) 25%,
+      transparent
+    );
+  }
+
   .cell[data-state="absent"] {
     border: 0;
     background: transparent;

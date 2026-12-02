@@ -11,7 +11,8 @@ interface BucketMonthStripProps {
 }
 
 // Six marks, one per month, each over its month's short name: solid when the bucket kept its
-// target, hatched when it missed it, dashed without income. Each names its month and state.
+// target, hatched when it missed it, outlined while the month is in progress, dashed without
+// income. Each names its month and state.
 export function BucketMonthStrip({
   cells,
   shown,

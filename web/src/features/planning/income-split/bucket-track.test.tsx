@@ -231,6 +231,40 @@ describe("Income split in Track", () => {
     expect(screen.queryByText("R$5,000.00 came in.")).toBeNull();
   });
 
+  it("judges the month in progress on the plan and marks it in progress", async () => {
+    const open = {
+      ...history,
+      months: [
+        ...history.months.slice(0, 5),
+        {
+          ...month("2026-10", 1000, 20000, 100),
+          base: money(480000),
+          open: true,
+        },
+      ],
+    };
+    await renderApp(october, {
+      fetch: budgetApi({
+        "GET /api/v1/budget-buckets/history": () => json(200, open),
+        "GET /api/v1/budget-plan": () =>
+          json(200, budgetPlan("2026-10", { reference: money(480000) })),
+      }),
+      today,
+    });
+    await section();
+
+    expect(
+      await screen.findByText(
+        "R$10.00 came in so far; the targets use the income of the plan, R$4,800.00.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText("In October, no bucket passed its target so far."),
+    ).toBeVisible();
+    expect(screen.getByText("in progress")).toBeVisible();
+    expect(screen.getAllByLabelText("Oct: in progress")).toHaveLength(2);
+  });
+
   it("states the version of the month on screen", async () => {
     await renderApp(october, {
       fetch: budgetApi({

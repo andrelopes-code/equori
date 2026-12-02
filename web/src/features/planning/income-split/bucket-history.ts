@@ -34,9 +34,9 @@ export interface TrackCell {
   // What went into the goals and what left them; undefined outside the goals bucket.
   deposited: number | undefined;
   withdrawn: number | undefined;
-  // Undefined in a month without income: no target to keep.
+  // Undefined in a month without income, and in the open month until a ceiling is passed.
   kept: boolean | undefined;
-  state: "kept" | "missed" | "none" | "absent";
+  state: "kept" | "missed" | "open" | "none" | "absent";
   // The month is the start of a version that is not the first.
   changed: boolean;
 }
@@ -50,7 +50,7 @@ export interface TrackRow {
   real: number;
   // The cell of the month on screen, with the figures of its verdict.
   cell: TrackCell;
-  // The real amount as basis points of the income received; undefined without income.
+  // The real amount as basis points of the base; undefined without income.
   shareBp: number | undefined;
   status: TrackStatus | undefined;
   months: TrackCell[];
@@ -58,19 +58,23 @@ export interface TrackRow {
 
 export interface TrackMonth {
   received: number;
+  // The income the targets split: the income received, or in the open month, the month of today,
+  // the larger of it and the reference of the plan (A233, amended on 2026-12-02).
+  base: number;
+  open: boolean;
   // The income that no bucket and no spending took; negative when balances paid spending (A235).
   unallocated: number;
   // Yields that stayed in the investments, outside the income received (A252).
   retained: number;
   rows: TrackRow[];
-  // Buckets that missed their target; undefined without income.
+  // Buckets that missed their target; undefined without a base.
   missed: number | undefined;
   // The version of the month on screen; first when it is the first version of the book.
   since: { from: string; first: boolean } | undefined;
 }
 
-// Each bucket of the method of month against its share of the income received (income buckets
-// A233): the target splits the income by largest remainder; a ceiling bucket keeps it at or
+// Each bucket of the method of month against its share of the base (income buckets A233): the
+// target splits the base by largest remainder; a ceiling bucket keeps it at or
 // below, the savings bucket and a floor bucket at or above (A234); the six months of the history
 // give each bucket its strip, each month read through its own version (A242).
 export function trackMonth(
@@ -81,12 +85,16 @@ export function trackMonth(
   const at = history.months.findIndex((m) => m.month === month);
   const entry = history.months[at];
   const received = entry?.received.amount ?? 0;
+  const base = entry?.base.amount ?? 0;
+  const open = entry?.open ?? false;
   const unallocated = entry?.unallocated.amount ?? 0;
   const retained = entry?.retained.amount ?? 0;
   const method = entry === undefined ? undefined : methodOf(history, entry);
   if (method === undefined)
     return {
       received,
+      base,
+      open,
       unallocated,
       retained,
       rows: [],
@@ -106,19 +114,20 @@ export function trackMonth(
       target: cell.target,
       real: cell.real,
       cell,
-      shareBp:
-        received > 0 ? Math.round((cell.real * 10000) / received) : undefined,
+      shareBp: base > 0 ? Math.round((cell.real * 10000) / base) : undefined,
       status: cellStatus(measureOf(b), cell),
       months,
     };
   });
   return {
     received,
+    base,
+    open,
     unallocated,
     retained,
     rows,
     missed:
-      received > 0
+      base > 0
         ? rows.filter((r) => r.months[at]?.kept === false).length
         : undefined,
     since: { from: method.from, first: method.from === firstFrom },
@@ -141,7 +150,7 @@ function monthCell(
   const i = method?.buckets.findIndex((b) => b.id === id) ?? -1;
   const bucket = method?.buckets[i];
   if (method === undefined || bucket === undefined) return absentCell(m.month);
-  const income = m.received.amount;
+  const income = m.base.amount;
   const target =
     income > 0
       ? largestRemainder(
@@ -158,7 +167,7 @@ function monthCell(
     measure === "goals" ? figures?.deposited?.amount : undefined;
   const counted =
     measure === "ceiling" ? real - goalPaid - covered : (deposited ?? real);
-  const kept = keptOf(measure, counted, target);
+  const kept = keptOf(measure, counted, target, m.open);
   // Without the list of versions the first one is unknown: no month is marked.
   const changed =
     firstFrom !== undefined &&
@@ -174,7 +183,7 @@ function monthCell(
     deposited,
     withdrawn: measure === "goals" ? figures?.withdrawn?.amount : undefined,
     kept,
-    state: stateOf(kept),
+    state: stateOf(kept, target),
     changed,
   };
 }
@@ -186,14 +195,20 @@ export function targetKey(measure: BucketMeasure): MessageKey {
 }
 
 // A ceiling bucket keeps its target with its counted amount at or below it; any other at or
-// above it (planning coherence A254).
+// above it (planning coherence A254). In the open month only a ceiling past its target is
+// decided: it missed (A233, amended on 2026-12-02).
 function keptOf(
   measure: BucketMeasure,
   counted: number,
   target: number | undefined,
+  open: boolean,
 ): boolean | undefined {
   if (target === undefined) return undefined;
-  return measure === "ceiling" ? counted <= target : counted >= target;
+
+  const ceiling = measure === "ceiling";
+  if (open) return ceiling && counted > target ? false : undefined;
+
+  return ceiling ? counted <= target : counted >= target;
 }
 
 export interface TrackDetail {
@@ -237,10 +252,11 @@ export function cellStatus(
   cell: TrackCell,
 ): TrackStatus | undefined {
   if (cell.target === undefined) return undefined;
-  if (measure === "savings")
-    return cell.counted >= cell.target
-      ? { kind: "saved", amount: cell.counted }
-      : { kind: "short", amount: cell.target - cell.counted };
+  if (measure === "savings" && cell.counted >= cell.target)
+    return { kind: "saved", amount: cell.counted };
+  // The open month can still reach the savings target: what it lacks is still to go.
+  if (measure === "savings" && cell.state !== "open")
+    return { kind: "short", amount: cell.target - cell.counted };
   if (measure !== "ceiling")
     return cell.counted >= cell.target
       ? { kind: "reached", amount: cell.counted }
@@ -250,8 +266,11 @@ export function cellStatus(
     : { kind: "over", amount: cell.counted - cell.target };
 }
 
-function stateOf(kept: boolean | undefined): TrackCell["state"] {
-  if (kept === undefined) return "none";
+function stateOf(
+  kept: boolean | undefined,
+  target: number | undefined,
+): TrackCell["state"] {
+  if (kept === undefined) return target === undefined ? "none" : "open";
   return kept ? "kept" : "missed";
 }
 
@@ -290,14 +309,18 @@ function emptyCell(): TrackCell {
 export type TrackVerdict =
   | {
       key:
-        "track.verdict.noIncome" | "track.verdict.kept" | "track.verdict.one";
+        | "track.verdict.noIncome"
+        | "track.verdict.kept"
+        | "track.verdict.open"
+        | "track.verdict.one";
     }
   | { key: "track.verdict.missed"; count: number };
 
 // The sentence that answers the month before any figure.
 export function trackVerdict(track: TrackMonth): TrackVerdict {
   if (track.missed === undefined) return { key: "track.verdict.noIncome" };
-  if (track.missed === 0) return { key: "track.verdict.kept" };
+  if (track.missed === 0)
+    return { key: track.open ? "track.verdict.open" : "track.verdict.kept" };
   if (track.missed === 1) return { key: "track.verdict.one" };
   return { key: "track.verdict.missed", count: track.missed };
 }

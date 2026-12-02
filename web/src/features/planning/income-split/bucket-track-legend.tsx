@@ -6,10 +6,12 @@ import { useT } from "@/i18n/i18n-provider";
 interface BucketTrackLegendProps {
   // Whether a mark of the strips carries the tick of a changed split.
   changed: boolean;
+  // Whether the month on screen is in progress, its squares drawn as open.
+  open: boolean;
 }
 
 // What the gauge's mark and the strip's squares mean.
-export function BucketTrackLegend({ changed }: BucketTrackLegendProps) {
+export function BucketTrackLegend({ changed, open }: BucketTrackLegendProps) {
   const t = useT();
 
   return (
@@ -32,6 +34,14 @@ export function BucketTrackLegend({ changed }: BucketTrackLegendProps) {
           {t("track.legend.none")}
         </Text>
       </span>
+      {open && (
+        <span className={styles.key}>
+          <span className={styles.swatch} data-state="open" />
+          <Text size="xs" tone="muted">
+            {t("track.legend.open")}
+          </Text>
+        </span>
+      )}
       {changed && (
         <span className={styles.key}>
           <span className={styles.changedTick} />

@@ -170,10 +170,13 @@ export const budgetPlanPtBR: Record<keyof typeof budgetPlanEn, string> = {
     "Em {month}, {count} de {total} potes ficaram fora do alvo.",
   "track.verdict.one": "Em {month}, 1 de {total} potes ficou fora do alvo.",
   "track.verdict.kept": "Em {month}, todos os potes ficaram dentro do alvo.",
+  "track.verdict.open": "Em {month}, nenhum pote passou do alvo até agora.",
   "track.verdict.noIncome":
     "Não entrou renda em {month}: os alvos dependem dela.",
   "track.received": "Entrou {amount}.",
   "track.targetNoIncome": "{share} da renda",
+  "track.baseReference":
+    "Entrou {received} até agora; os alvos usam a renda do plano, {reference}.",
   "track.referenceDiffers":
     "Entrou {received}; o plano do mês contava com {reference}.",
   "track.target": "alvo {amount} · {share} de {received}",
@@ -205,6 +208,7 @@ export const budgetPlanPtBR: Record<keyof typeof budgetPlanEn, string> = {
   "track.cell.kept": "{month}: dentro do alvo",
   "track.cell.missed": "{month}: fora do alvo",
   "track.cell.none": "{month}: sem renda",
+  "track.cell.open": "{month}: em andamento",
   "track.cell.absent": "{month}: fora da divisão",
   "track.since": "Divisão em vigor desde {month}.",
   "track.sinceStart": "Divisão em vigor desde o início.",
@@ -213,6 +217,7 @@ export const budgetPlanPtBR: Record<keyof typeof budgetPlanEn, string> = {
   "track.legend.kept": "dentro do alvo",
   "track.legend.missed": "fora do alvo",
   "track.legend.none": "sem renda",
+  "track.legend.open": "em andamento",
   "track.legend.target": "alvo",
   "buckets.plan.description":
     "A fatia de cada pote no valor a distribuir e quanto os orçamentos planejam para ele. A aba Acompanhar compara com o que foi gasto.",

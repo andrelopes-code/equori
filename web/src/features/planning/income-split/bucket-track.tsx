@@ -88,17 +88,22 @@ export function BucketTrack({ month }: BucketTrackProps) {
     reference === undefined || reference === track.received
       ? undefined
       : reference;
+  // The open month splits the reference of the plan when less came in so far.
+  const differs =
+    track.base > track.received
+      ? "track.baseReference"
+      : "track.referenceDiffers";
 
   return (
     <Section size="lg" ground="surface" heading="title">
       <SectionHeader>
         <SectionTitle>
           <SectionHeading>{t("buckets.title")}</SectionHeading>
-          {track.received > 0 && (
+          {track.base > 0 && (
             <SectionDescription>
               {planned === undefined
                 ? t("track.received", { amount: money(track.received) })
-                : t("track.referenceDiffers", {
+                : t(differs, {
                     received: money(track.received),
                     reference: money(planned),
                   })}
@@ -146,7 +151,7 @@ export function BucketTrack({ month }: BucketTrackProps) {
               <BucketTrackRow
                 key={row.id}
                 row={row}
-                received={track.received}
+                received={track.base}
                 month={month}
                 monthNames={names.short}
                 money={money}
@@ -160,6 +165,7 @@ export function BucketTrack({ month }: BucketTrackProps) {
 
           <BucketTrackLegend
             changed={track.rows.some((r) => r.months.some((c) => c.changed))}
+            open={track.open}
           />
         </Stack>
       </SectionBody>

@@ -14,7 +14,7 @@ import { useT } from "@/i18n/i18n-provider";
 
 interface BucketTrackRowProps {
   row: TrackRow;
-  // The income received in the month: the base of the row's target.
+  // The income the row's target splits: the base of the month (A233).
   received: number;
   month: string;
   monthNames: readonly string[];
@@ -35,10 +35,7 @@ export function BucketTrackRow({
   onOpen,
 }: BucketTrackRowProps) {
   const t = useT();
-  const missed =
-    row.status?.kind === "over" ||
-    row.status?.kind === "short" ||
-    row.status?.kind === "toGo";
+  const missed = row.cell.kept === false;
   const status =
     row.status === undefined
       ? t("plan.dash")

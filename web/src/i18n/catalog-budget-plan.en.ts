@@ -172,10 +172,13 @@ export const budgetPlanEn = {
     "In {month}, {count} of {total} buckets missed their target.",
   "track.verdict.one": "In {month}, 1 of {total} buckets missed its target.",
   "track.verdict.kept": "In {month}, every bucket kept to its target.",
+  "track.verdict.open": "In {month}, no bucket passed its target so far.",
   "track.verdict.noIncome":
     "No income came in {month}: the targets depend on it.",
   "track.received": "{amount} came in.",
   "track.targetNoIncome": "{share} of the income",
+  "track.baseReference":
+    "{received} came in so far; the targets use the income of the plan, {reference}.",
   "track.referenceDiffers":
     "{received} came in; the plan of the month counted on {reference}.",
   "track.target": "target {amount} · {share} of {received}",
@@ -207,6 +210,7 @@ export const budgetPlanEn = {
   "track.cell.kept": "{month}: kept to the target",
   "track.cell.missed": "{month}: missed the target",
   "track.cell.none": "{month}: no income",
+  "track.cell.open": "{month}: in progress",
   "track.cell.absent": "{month}: not in the split",
   "track.since": "Split in force since {month}.",
   "track.sinceStart": "Split in force from the start.",
@@ -215,6 +219,7 @@ export const budgetPlanEn = {
   "track.legend.kept": "kept to the target",
   "track.legend.missed": "missed the target",
   "track.legend.none": "no income",
+  "track.legend.open": "in progress",
   "track.legend.target": "target",
   "buckets.plan.description":
     "Each bucket's share of the amount to distribute and what the budgets plan for it. The Track view compares it with what was spent.",

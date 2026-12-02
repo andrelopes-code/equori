@@ -140,6 +140,44 @@ describe("trackMonth", () => {
   });
 });
 
+describe("trackMonth open month", () => {
+  // November is the month of today: 1,000 received before payday, the plan counts on 100,000.
+  function open(needs: number, free: number): History {
+    const november = month("2026-11", 1000, needs, free);
+    return {
+      ...history,
+      months: [
+        ...history.months.slice(0, 5),
+        { ...november, base: brl(100000), open: true },
+      ],
+    };
+  }
+
+  it("splits the base and misses only a ceiling past its target", () => {
+    const got = trackMonth(open(70000, 100), "2026-11", "2026-06");
+
+    expect(got.received).toBe(1000);
+    expect(got.base).toBe(100000);
+    expect(got.open).toBe(true);
+    expect(got.missed).toBe(1);
+    expect(
+      got.rows.map((r) => [r.target, r.cell.kept, r.cell.state, r.status]),
+    ).toEqual([
+      [60000, false, "missed", { kind: "over", amount: 10000 }],
+      [40000, undefined, "open", { kind: "toGo", amount: 39900 }],
+    ]);
+    expect(got.rows[0]?.shareBp).toBe(7000);
+  });
+
+  it("reads a month in progress with no ceiling passed", () => {
+    const got = trackMonth(open(20000, 100), "2026-11", "2026-06");
+
+    expect(got.missed).toBe(0);
+    expect(got.rows[0]?.cell.state).toBe("open");
+    expect(trackVerdict(got)).toEqual({ key: "track.verdict.open" });
+  });
+});
+
 describe("trackMonth across versions", () => {
   const first = buckets.map((b) => ({
     ...b,
@@ -242,6 +280,8 @@ describe("trackMonth across versions", () => {
 
     expect(trackMonth(ended, "2026-11", "2026-06")).toEqual({
       received: 100000,
+      base: 100000,
+      open: false,
       unallocated: 100000,
       retained: 0,
       rows: [],
@@ -409,6 +449,8 @@ describe("trackVerdict", () => {
     expect(
       trackVerdict({
         received: 1,
+        base: 1,
+        open: false,
         unallocated: 0,
         retained: 0,
         rows: [],
