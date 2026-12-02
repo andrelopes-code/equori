@@ -21,7 +21,7 @@ Non-goals:
 
 - A comparison with a trailing mean or with the same month of the previous year.
 - A projection of the month's total spending.
-- A per-category pace. The budgets block covers pace per budget (`budgetPace`).
+- A per-category pace. The budgets block reads each budget against its limit (`budgetState`); `budgetPace` had no caller and was removed on 2026-12-02.
 - A new operation or an assistant tool. The widget reads `GET /reports/categories`.
 
 Anti-goals:

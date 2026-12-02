@@ -70,22 +70,3 @@ function addMixed(
   }
   flows.moved -= scoped - part;
 }
-
-export type Pace = "ok" | "ahead" | "over";
-
-const aheadMargin = 0.15;
-
-// Overspent is danger; ahead of the month's elapsed share by more than 15 points is warning.
-export function budgetPace({
-  spent,
-  planned,
-  elapsed,
-}: {
-  spent: number;
-  planned: number;
-  elapsed: number;
-}): Pace {
-  if (planned <= 0) return spent > 0 ? "over" : "ok";
-  if (spent > planned) return "over";
-  return spent / planned > elapsed + aheadMargin ? "ahead" : "ok";
-}

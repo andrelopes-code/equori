@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { budgetPace, monthFlows } from "@/features/overview/model/month-flows";
+import { monthFlows } from "@/features/overview/model/month-flows";
 
 const accounts = new Map([
   ["chk", { id: "chk", class: "asset" as const }],
@@ -81,18 +81,5 @@ describe("monthFlows", () => {
     );
 
     expect(flows).toEqual({ income: 239254, spending: 0, moved: -1260256 });
-  });
-});
-
-describe("budgetPace", () => {
-  it("reads overspent as danger and ahead of the month by more than 15 points as warning", () => {
-    expect(budgetPace({ spent: 1300, planned: 1200, elapsed: 0.5 })).toBe(
-      "over",
-    );
-    expect(budgetPace({ spent: 800, planned: 1200, elapsed: 0.5 })).toBe(
-      "ahead",
-    );
-    expect(budgetPace({ spent: 700, planned: 1200, elapsed: 0.5 })).toBe("ok");
-    expect(budgetPace({ spent: 0, planned: 0, elapsed: 0.5 })).toBe("ok");
   });
 });
