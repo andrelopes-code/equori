@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  holdsLoan,
   indicatorMonth,
   indicatorSeries,
   lastMonth,
@@ -35,14 +36,26 @@ describe("indicators", () => {
     expect(formatMonths(66915, "en-US")).toBe("6.7");
     expect(formatMonths(66915, "pt-BR")).toBe("6,7");
   });
-  it("shows debt only with liabilities or debt payments", () => {
+  it("shows debt only with an open loan or debt payments", () => {
     const zero = { amount: 0, currency: "BRL" };
-    expect(showsDebt(lastMonth(indicatorsFixture()))).toBe(true);
+    const cardsOnly = lastMonth(indicatorsFixture({ debt_service: zero }));
+
+    expect(showsDebt(lastMonth(indicatorsFixture()), false)).toBe(true);
+    expect(showsDebt(cardsOnly, true)).toBe(true);
+    expect(showsDebt(cardsOnly, false)).toBe(false);
     expect(
       showsDebt(
         lastMonth(indicatorsFixture({ liabilities: zero, debt_service: zero })),
+        false,
       ),
     ).toBe(false);
+  });
+  it("holds a loan only through an open account of kind loan", () => {
+    expect(holdsLoan([{ kind: "credit_card" }, { kind: "checking" }])).toBe(
+      false,
+    );
+    expect(holdsLoan([{ kind: "loan", closed_on: "2026-05-31" }])).toBe(false);
+    expect(holdsLoan([{ kind: "credit_card" }, { kind: "loan" }])).toBe(true);
   });
   it("draws a series from its first month with a value", () => {
     const report = indicatorsFixture();

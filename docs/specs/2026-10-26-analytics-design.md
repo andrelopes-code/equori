@@ -85,7 +85,7 @@ A ledger account attribute `excluded_from_liquidity` (boolean, default false) re
 
 ### 5.1 Indicators
 
-Placed after net worth in the default order, one widget per figure (5.2): I1 with I2 in its line, I3, I4 and I5. I5 reads a value only when I6 is above zero or debt service of `m` is above zero; otherwise its widget keeps its cell and says in one sentence that the books hold no loan or financing. Each figure shows:
+Placed after net worth in the default order, one widget per figure (5.2): I1 with I2 in its line, I3, I4 and I5. I5 reads a value only when the books hold an open account of kind `loan` or debt service of `m` is above zero; otherwise its widget keeps its cell and says in one sentence that the books hold no loan or financing. Amended on 2026-12-02: the rule read I6, and a card statement, which I6 counts, showed 0% on books with no loan. Each figure shows:
 
 - the value: percent for I1, I2, I4, I5; months with one decimal for I3;
 - one line that names its inputs, and behind the information control beside the widget's title a definition in plain words, its formula and a worked example without a currency symbol (V10, amended on 2026-11-04: Slotted's `DashboardWidget` draws the control, so the definition no longer takes a line of the widget);

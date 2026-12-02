@@ -29,9 +29,18 @@ export function indicatorMonth(
   return shiftMonth(month, -1);
 }
 
-// Debt payments show only for books that hold or pay a debt (analytics design 5.1).
-export function showsDebt(month: IndicatorMonth): boolean {
-  return month.liabilities.amount > 0 || month.debt_service.amount > 0;
+// Debt payments show only for books that hold a loan or pay a debt; a card statement is not one
+// (analytics design 5.1, amended on 2026-12-02).
+export function showsDebt(month: IndicatorMonth, loan: boolean): boolean {
+  return loan || month.debt_service.amount > 0;
+}
+
+export function holdsLoan(
+  accounts: readonly { kind?: string; closed_on?: string | undefined }[],
+): boolean {
+  return accounts.some(
+    (account) => account.kind === "loan" && account.closed_on === undefined,
+  );
 }
 
 // The fewest months with a value that draw a line; two draw only a straight segment.

@@ -2,10 +2,12 @@ import { Sparkline } from "@slotted/react/sparkline";
 import { useQuery } from "@tanstack/react-query";
 
 import { useApi } from "@/api/api-context";
+import { accountsQuery } from "@/features/accounts";
 import { indicatorsQuery } from "@/features/overview/api";
 import { FigureWidget } from "@/features/overview/figure/figure-widget";
 import { IndicatorHelp } from "@/features/overview/indicators/indicator-help";
 import {
+  holdsLoan,
   indicatorMonth,
   indicatorSeries,
   lastMonth,
@@ -41,6 +43,8 @@ export function IndicatorFigure({
   const today = useToday();
   const asked = indicatorMonth(kind, month, today);
   const query = useQuery(indicatorsQuery(api, asked));
+  const debt = kind === "debt_service_share";
+  const accounts = useQuery({ ...accountsQuery(api), enabled: debt });
   const report = query.data;
   const percent = (bp: number) => formatBasisPoints(bp, locale);
   const months = (bp: number) =>
@@ -79,10 +83,12 @@ export function IndicatorFigure({
     }
   };
   const m = report === undefined ? undefined : lastMonth(report);
-  // Debt payments read only for books that hold or pay a debt (analytics design 5.1); the widget
-  // keeps its cell and says so.
+  const loan =
+    accounts.data === undefined ? undefined : holdsLoan(accounts.data);
+  // Debt payments read only for books that hold a loan or pay a debt (analytics design 5.1); the
+  // widget keeps its cell and says so.
   const noDebt =
-    kind === "debt_service_share" && m !== undefined && !showsDebt(m);
+    debt && m !== undefined && loan !== undefined && !showsDebt(m, loan);
   const ratio = noDebt ? undefined : m?.[kind];
   const series =
     noDebt || report === undefined ? [] : indicatorSeries(report, kind);
@@ -94,6 +100,12 @@ export function IndicatorFigure({
         valueFormatter={format}
       />
     );
+
+  function handleRetry() {
+    void query.refetch();
+    if (accounts.isError) void accounts.refetch();
+  }
+
   return (
     <FigureWidget
       placement={placement}
@@ -105,9 +117,9 @@ export function IndicatorFigure({
           search: { tab: "indicators", month: asked },
         },
       }}
-      error={query.error}
-      onRetry={() => void query.refetch()}
-      loading={report === undefined}
+      error={query.error ?? accounts.error}
+      onRetry={handleRetry}
+      loading={report === undefined || (debt && loan === undefined)}
       goodWhen="none"
       trend={trend}
       value={ratio?.bp === undefined ? undefined : format(ratio.bp)}

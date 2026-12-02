@@ -179,6 +179,56 @@ describe("indicator figures", () => {
     expect(debt).not.toHaveTextContent("%");
   });
 
+  it("reads no loan or financing when the liabilities are card statements", async () => {
+    renderBlock(
+      indicatorsFixture({ debt_service: { amount: 0, currency: "BRL" } }),
+    );
+    await screen.findByText("43.00%");
+    const debt = screen.getByRole("article", {
+      name: catalogEn["overview.indicators.debt"],
+    });
+
+    await within(debt).findAllByText(catalogEn["overview.indicators.noDebt"]);
+
+    expect(debt).not.toHaveTextContent("%");
+  });
+
+  it("reads debt to income on a book with an open loan and no payment", async () => {
+    renderWithRouter(<Indicators />, {
+      path: "/",
+      fetch: fakeApi({
+        ...reportApiRoutes(),
+        "GET /api/v1/accounts": () =>
+          json(200, {
+            items: [
+              {
+                id: "77777777-7777-4777-8777-777777777777",
+                name: "Car loan",
+                class: "liability",
+                kind: "loan",
+                currency: "BRL",
+                opened_on: "2026-01-01",
+              },
+            ],
+          }),
+        "GET /api/v1/reports/indicators": () =>
+          json(
+            200,
+            indicatorsFixture({
+              debt_service: { amount: 0, currency: "BRL" },
+              debt_service_share: { bp: 0 },
+            }),
+          ),
+      }),
+    });
+    await screen.findByText("43.00%");
+    const debt = screen.getByRole("article", {
+      name: catalogEn["overview.indicators.debt"],
+    });
+
+    expect(await within(debt).findByText("0.00%")).toBeInTheDocument();
+  });
+
   it("masks amounts and keeps ratios in privacy mode", async () => {
     hideAmounts();
     const { container } = renderBlock();
