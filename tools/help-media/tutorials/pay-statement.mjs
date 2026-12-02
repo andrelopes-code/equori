@@ -20,7 +20,11 @@ export default {
     {
       figure: "statement-total",
       only: "figure",
-      target: (page) => page.locator("main dt", { hasText: /^Total$/ }).first().locator("xpath=.."),
+      target: (page, words) =>
+        page
+          .locator("main [data-ui='stat-card']")
+          .filter({ hasText: words("Total da fatura", "Statement total") })
+          .first(),
     },
     {
       figure: "pay-open",
