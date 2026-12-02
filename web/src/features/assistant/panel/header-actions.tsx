@@ -15,8 +15,7 @@ interface HeaderActionsProps {
 }
 
 // The pane's and the sheet's header actions; the close is the group's last button. A phone's sheet
-// closes by a drag down, the scrim or the back gesture, so it draws no close, and its buttons take
-// the large step of the top app bar: DrawerActions sets the small one, 24 px.
+// closes by a drag down, the scrim or the back gesture, so it draws no close.
 export function HeaderActions({
   listing,
   phone,
@@ -27,6 +26,8 @@ export function HeaderActions({
 }: HeaderActionsProps) {
   const t = useT();
 
+  // Workaround for Slotted issue #264: DrawerActions draws its buttons at the 24 px close step;
+  // the sheet takes the large step of the top app bar.
   const size = phone ? "lg" : undefined;
 
   return (
