@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 # Application and PostgreSQL in one container (ADR 022, M10): equori runs the server of the base
 # image as its child. Built with --target standalone; the default target stays the application alone.
-FROM postgres:18 AS standalone
+FROM postgres:19 AS standalone
 COPY --from=build /out/equori /usr/local/bin/equori
 # The postgres base ships no TLS roots: without them every HTTPS call (feeds, aggregators, model providers) fails with "unknown authority".
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
