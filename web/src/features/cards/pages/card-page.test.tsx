@@ -877,6 +877,65 @@ describe("CardPage", () => {
     ).toBeInTheDocument();
   });
 
+  // On a phone the schedule's three columns fit the sheet only with the short month.
+  it("writes the short month in a plan's schedule on a phone", async () => {
+    const withPlan = (base: unknown) => ({
+      ...(base as object),
+      postings: [
+        {
+          transaction_id: "tx9",
+          date: "2026-09-02",
+          description: "Geladeira",
+          card_role: "charge",
+          amount: money(-50000),
+          installment: { plan_id: "plan9", number: 2, count: 2 },
+        },
+      ],
+    });
+    await renderApp(`/cards/${cardID}?tab=plans`, {
+      width: 390,
+      fetch: api([], {
+        [`GET /api/v1/statements/${openStatementID}`]: () =>
+          json(200, withPlan(statementFixtures[1])),
+        [`GET /api/v1/statements/${closedStatementID}`]: () =>
+          json(200, withPlan(statementFixtures[0])),
+        "GET /api/v1/installment-plans/plan9": () =>
+          json(200, {
+            id: "plan9",
+            transaction_id: "tx9",
+            account_id: cardID,
+            status: "active",
+            count: 2,
+            installments: [
+              {
+                number: 1,
+                statement: "2026-10",
+                amount: money(50000),
+                reversed: false,
+              },
+              {
+                number: 2,
+                statement: "2026-11",
+                amount: money(50000),
+                reversed: false,
+              },
+            ],
+          }),
+      }),
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /Geladeira/ }),
+    );
+
+    const schedule = await within(await screen.findByRole("dialog")).findByRole(
+      "table",
+      { name: catalogEn["plan.schedule"] },
+    );
+    expect(within(schedule).getByText("Oct/2026")).toBeInTheDocument();
+    expect(within(schedule).queryByText("October 2026")).toBeNull();
+  });
+
   it("finds the plans on the statements around the open one, not the farthest ones", async () => {
     // Installments create statements years ahead; the plan below bills only up to December.
     const future = ["2026-12", "2027-01", "2027-02", "2027-03"].map((ref, i) =>

@@ -23,7 +23,6 @@ import {
   TableHead,
   TableLoader,
   TableRow,
-  TableRowHeader,
 } from "@slotted/react/table";
 import { Tag } from "@slotted/react/tag";
 import { Text } from "@slotted/react/typography";
@@ -40,7 +39,7 @@ import {
   planStatusTone,
   planStatusWords,
 } from "@/features/cards/plans-tab/plan-words";
-import { formatMonthTitle } from "@/i18n/format";
+import { formatMonthSlashYear, formatMonthTitle } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useToday } from "@/i18n/today";
 import { DateInput } from "@/ui/form-fields/date-input";
@@ -182,14 +181,15 @@ export function PlanDrawer({
                     <Tag size="sm" tone={planStatusTone[p.status]}>
                       {t(planStatusWords[p.status])}
                     </Tag>
+                    <Text size="sm">
+                      {t("plan.standing", {
+                        billed: progress.billed,
+                        count: p.count,
+                        remaining: money(progress.remaining),
+                      })}
+                    </Text>
                   </Inline>
-                  <Text size="sm">
-                    {t("plan.standing", {
-                      billed: progress.billed,
-                      count: p.count,
-                      remaining: money(progress.remaining),
-                    })}
-                  </Text>
+
                   {p.interest !== undefined && p.interest.amount !== 0 && (
                     <Text size="sm" tone="muted">
                       {t("plan.interest", { amount: money(p.interest) })}
@@ -197,12 +197,11 @@ export function PlanDrawer({
                   )}
                 </Stack>
               )}
-              <Table columns={4} variant="framed">
+              <Table columns={3} variant="plain" edges="flush">
                 <TableContent>
                   <TableCaption>{t("plan.schedule")}</TableCaption>
                   <TableHead>
                     <TableRow>
-                      <TableColumnHeader>{t("plan.number")}</TableColumnHeader>
                       <TableColumnHeader>
                         {t("plan.statement")}
                       </TableColumnHeader>
@@ -220,14 +219,23 @@ export function PlanDrawer({
                         const s = state(i);
                         return (
                           <TableRow key={i.number} value={String(i.number)}>
-                            <TableRowHeader>
-                              {t("plan.numberOf", {
-                                number: i.number,
-                                count: p.count,
-                              })}
-                            </TableRowHeader>
                             <TableCell>
-                              {formatMonthTitle(i.statement, locale)}
+                              <Inline gap={3}>
+                                <span>
+                                  {t("plan.numberOf", {
+                                    number: i.number,
+                                    count: p.count,
+                                  })}
+                                </span>
+                                {/* eslint-disable-next-line react/jsx-no-literals */}
+                                <span>-</span>
+                                {/* A phone holds the three columns only with the short month: "ago/2026". */}
+                                <span>
+                                  {phone
+                                    ? formatMonthSlashYear(i.statement, locale)
+                                    : formatMonthTitle(i.statement, locale)}
+                                </span>
+                              </Inline>
                             </TableCell>
                             <TableCell numeric>{money(i.amount)}</TableCell>
                             <TableCell>
