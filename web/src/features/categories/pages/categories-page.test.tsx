@@ -736,13 +736,14 @@ describe("CategoriesPage", () => {
     const dialog = await screen.findByRole("alertdialog");
     const picker = within(dialog).getByRole("combobox");
     await userEvent.type(picker, "Groc");
-    // The list keeps the previous answer until the one for "Groc" arrives.
     await waitFor(() => {
-      expect(within(dialog).getAllByRole("option")[0]).toHaveTextContent(
-        /Groc/,
-      );
+      expect(within(dialog).getAllByRole("option").length).toBeGreaterThan(0);
     });
     await userEvent.keyboard("{ArrowDown}{Enter}");
+    // The keys wait for the answer to "Groc"; the choice lands with it.
+    await waitFor(() => {
+      expect(picker).toHaveValue("Food › Groceries");
+    });
     await userEvent.click(
       within(dialog).getByRole("button", { name: catalogEn["merge.confirm"] }),
     );
