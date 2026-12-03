@@ -182,17 +182,17 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@slotted/core':
-        specifier: 0.1.0-beta.47
-        version: 0.1.0-beta.47(echarts@6.1.0)
+        specifier: 0.1.0-beta.48
+        version: 0.1.0-beta.48(echarts@6.1.0)
       '@slotted/react':
-        specifier: 0.1.0-beta.47
-        version: 0.1.0-beta.47(@slotted/core@0.1.0-beta.47(echarts@6.1.0))(@slotted/theme@0.1.0-beta.47)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-beta.48
+        version: 0.1.0-beta.48(@slotted/core@0.1.0-beta.48(echarts@6.1.0))(@slotted/theme@0.1.0-beta.48)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@slotted/theme':
-        specifier: 0.1.0-beta.47
-        version: 0.1.0-beta.47
+        specifier: 0.1.0-beta.48
+        version: 0.1.0-beta.48
       '@slotted/themes':
-        specifier: 0.1.0-beta.47
-        version: 0.1.0-beta.47(@slotted/theme@0.1.0-beta.47)
+        specifier: 0.1.0-beta.48
+        version: 0.1.0-beta.48(@slotted/theme@0.1.0-beta.48)
       '@tanstack/react-query':
         specifier: 5.104.1
         version: 5.104.1(react@19.3.1)
@@ -1053,31 +1053,31 @@ packages:
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
 
-  '@slotted/core@0.1.0-beta.47':
-    resolution: {integrity: sha512-WoRyhzdGzBxFxkDkd50O7PH1kRB6+eDuxXWzqjJYa847AuvPNGt1HfFTugBOyvlkdusZB1FrZySEYrj+fOGhmA==}
+  '@slotted/core@0.1.0-beta.48':
+    resolution: {integrity: sha512-c3HBUBk3s9OqssnQ40wUx5VVI08U4fOobUrRtZMMtEss4WL24HUT4pIelH3puLKFgm0xFcr9lw7Oav1aEwey+w==}
     peerDependencies:
       echarts: ^6.1.0
     peerDependenciesMeta:
       echarts:
         optional: true
 
-  '@slotted/react@0.1.0-beta.47':
-    resolution: {integrity: sha512-BhUUI99ECGgTDhBc9GFK1VUqgtdkuvCwO0Q1iKegVMIoQhenv9peftIVPEJHAeslEuPyhPI4Sc79YQHy6gthuQ==}
+  '@slotted/react@0.1.0-beta.48':
+    resolution: {integrity: sha512-hDmkNfRg4k6jXO/yACu4iqKDazQHkRw289xkWHRkqNebWBw24fxU5ihKtU92L5Q1cUZZV1cAgaHYVuCMSVQxDQ==}
     hasBin: true
     peerDependencies:
-      '@slotted/core': 0.1.0-beta.47
-      '@slotted/theme': 0.1.0-beta.47
+      '@slotted/core': 0.1.0-beta.48
+      '@slotted/theme': 0.1.0-beta.48
       react: '>=19.2.0 <20'
       react-dom: '>=19.2.0 <20'
 
-  '@slotted/theme@0.1.0-beta.47':
-    resolution: {integrity: sha512-e0BZoyCL1D8kJw1R9+YjWeYmBt8tDNDmWDMsdEJEsuuwQEPfjdAocrlaqqHDbHGnt4y5MiXUDHiJFzfkiYNYFA==}
+  '@slotted/theme@0.1.0-beta.48':
+    resolution: {integrity: sha512-bDD4JOqS+53KtLdbVsi8QUfGSr5/UHqZtHag059DEbadagPD5uTf9nK3ypCtauVtl3laqHpfSy/cpmYZc8q+qQ==}
     hasBin: true
 
-  '@slotted/themes@0.1.0-beta.47':
-    resolution: {integrity: sha512-yNkqKzGqmgLIeF/fV6LeZc9n/pmcnKd7EfZ7Ekbg+L8lN2BZfECk3IFoo5C3brkWSeOiIfZt/mcETkv3vFsP+g==}
+  '@slotted/themes@0.1.0-beta.48':
+    resolution: {integrity: sha512-upY5pftYzPGEyu6TAaI+xIDVKGzB1FDhZu2CpkipDfbnSkWXCTI8RH1O8mkPQHkkMlKLL+y35CiZndz3LXKPjw==}
     peerDependencies:
-      '@slotted/theme': 0.1.0-beta.47
+      '@slotted/theme': 0.1.0-beta.48
     peerDependenciesMeta:
       '@slotted/theme':
         optional: true
@@ -4055,26 +4055,26 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
-  '@slotted/core@0.1.0-beta.47(echarts@6.1.0)':
+  '@slotted/core@0.1.0-beta.48(echarts@6.1.0)':
     dependencies:
       '@floating-ui/dom': 1.8.0
     optionalDependencies:
       echarts: 6.1.0
 
-  '@slotted/react@0.1.0-beta.47(@slotted/core@0.1.0-beta.47(echarts@6.1.0))(@slotted/theme@0.1.0-beta.47)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@slotted/react@0.1.0-beta.48(@slotted/core@0.1.0-beta.48(echarts@6.1.0))(@slotted/theme@0.1.0-beta.48)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@slotted/core': 0.1.0-beta.47(echarts@6.1.0)
-      '@slotted/theme': 0.1.0-beta.47
+      '@slotted/core': 0.1.0-beta.48(echarts@6.1.0)
+      '@slotted/theme': 0.1.0-beta.48
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@slotted/theme@0.1.0-beta.47':
+  '@slotted/theme@0.1.0-beta.48':
     dependencies:
       lightningcss: 1.33.0
 
-  '@slotted/themes@0.1.0-beta.47(@slotted/theme@0.1.0-beta.47)':
+  '@slotted/themes@0.1.0-beta.48(@slotted/theme@0.1.0-beta.48)':
     optionalDependencies:
-      '@slotted/theme': 0.1.0-beta.47
+      '@slotted/theme': 0.1.0-beta.48
 
   '@tailwindcss/node@4.3.3':
     dependencies:
