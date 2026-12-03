@@ -117,7 +117,9 @@ describe("app.css tap highlight", () => {
 describe("app.css text selection", () => {
   function declarationsOf(selectorPart: string): string {
     const escaped = selectorPart.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`${escaped}[^{]*\\{([^}]*)\\}`).exec(appCSS)?.[1] ?? "";
+    // A comment may name a control ("a 40 dp button"); only selectors count.
+    const rules = appCSS.replace(/\/\*[\s\S]*?\*\//g, "");
+    return new RegExp(`${escaped}[^{]*\\{([^}]*)\\}`).exec(rules)?.[1] ?? "";
   }
 
   it.each(["button", '[role="tab"]', '[role="menuitem"]', "a[href]"])(
