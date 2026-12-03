@@ -125,59 +125,6 @@ test("the sticky header of a table is opaque and an unpinned header stays transp
   );
 });
 
-// Workaround for Slotted issue #238: on a touch screen the chart header lifts its actions by
-// half of a 44 px control and draws its own buttons at 44 px, so a small segmented control met the
-// card's top edge.
-test("a chart header aligns its small controls on a touch screen", () => {
-  assert.match(
-    css,
-    /\[data-ui="chart"\] \{\s*--slotted-control-height-sm: var\(--slotted-control-fine-height-sm\);/,
-  );
-  assert.match(
-    css,
-    /@media \(pointer: coarse\) \{\s*[^}]*\[data-ui="chart"\] \[data-part="menu-trigger"\][^{]*\{\s*position: relative;\s*block-size: var\(--slotted-control-fine-height-sm\);\s*inline-size: var\(--slotted-control-fine-height-sm\);/,
-  );
-  assert.match(
-    css,
-    /\[data-ui="chart"\] \[data-part="menu-trigger"\]::after[^{]*\{\s*content: "";\s*position: absolute;\s*inset: calc\(\(var\(--slotted-control-fine-height-sm\) - var\(--slotted-target-comfortable\)\) \/ 2\);/,
-  );
-});
-
-// Workaround for Slotted issue #250: the filter bar draws its builder and the sheet's footer at
-// size sm, the fine height on a touch screen, beside the page's md controls.
-test("the filter sheet draws its controls at the page's step on a touch screen", () => {
-  assert.match(
-    css,
-    /@media \(pointer: coarse\) \{\s*\[data-ui="drawer"\]:has\(\[data-ui="filter-bar"\]\[data-part="builder"\]\) \{\s*--slotted-control-fine-height-sm: var\(--slotted-control-height-md\);\s*--slotted-control-height-sm: var\(--slotted-control-height-md\);\s*--slotted-control-padding-inline-sm: var\(--slotted-control-padding-inline-md\);\s*--slotted-control-font-size-sm: var\(--slotted-control-font-size-md\);\s*--slotted-control-icon-size-sm: var\(--slotted-control-icon-size-md\);/,
-  );
-});
-
-// Workaround for Slotted issue #252: in the narrow builder the rule summary's fill stopped at
-// its chevron and left the remove button's column bare.
-test("a filter rule's summary fills the rule's whole line", () => {
-  assert.match(
-    css,
-    /\[data-ui="filter-bar"\]\[data-part="builder"\] \[data-part="rule-summary"\] \{\s*grid-column: 1 \/ -1;\s*padding-inline-end: var\(--slotted-control-height-md\);/,
-  );
-  assert.match(
-    css,
-    /\[data-part="rule"\]\[data-expanded\] > \[data-part="rule-summary"\] \{\s*border-end-start-radius: 0;\s*border-end-end-radius: 0;/,
-  );
-});
-
-// Workaround for Slotted issue #249: the chart header keeps its actions on the title's line, so
-// on a phone a range control cannot take the card's width.
-test("on a phone a chart's segmented control takes a row of its own under the title", () => {
-  assert.match(
-    css,
-    /@container slotted-page \(max-width: 599px\) \{\s*\[data-ui="chart"\] > \[data-part="header"\]:has\(> \[data-part="actions"\] > \[data-ui="segmented-control"\]\) \{\s*flex-wrap: wrap;/,
-  );
-  assert.match(
-    css,
-    /:has\(> \[data-part="actions"\] > \[data-ui="segmented-control"\]\) > \[data-part="actions"\] \{\s*order: 1;\s*flex-basis: 100%;\s*margin-block: 0;/,
-  );
-});
-
 test("a raised toast and the palette are materials over the page", () => {
   assert.match(
     css,
@@ -511,14 +458,5 @@ test("a page container keeps a 16 px inset below 600 px", () => {
   assert.equal(
     components["--slotted-page-inset-compact"],
     "var(--slotted-space-6)",
-  );
-});
-
-// Workaround for Slotted issue #263: a plain disclosure paints no chrome and still insets its
-// panel content by the control padding, so a card inside stood narrower than the cards beside it.
-test("a plain disclosure's panel content takes the column's width", () => {
-  assert.match(
-    css,
-    /\[data-ui="collapsible"\]\[data-variant="plain"\]:not\(\[data-toggle-placement="start"\]\) > \[data-part="panel"\] > \[data-part="content"\] \{\s*padding-inline: 0;/,
   );
 });

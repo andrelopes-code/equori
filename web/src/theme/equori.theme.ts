@@ -140,107 +140,6 @@ const listHeightRule = `
 }
 `;
 
-// Workaround for Slotted issue #238: on a touch screen the chart header lifts its actions by
-// half of --slotted-control-height-sm (44 px there), while a small control has drawn at the fine
-// height since #232, so a small segmented control met the card's top edge; and the chart draws
-// its own buttons at 44 px. In a chart the small height is the fine one, and its own buttons keep
-// the comfortable target through an extension that takes no layout space.
-const chartHeaderRule = `
-[data-ui="chart"] {
-  --slotted-control-height-sm: var(--slotted-control-fine-height-sm);
-}
-
-@media (pointer: coarse) {
-  [data-ui="chart"] [data-part="zoom-reset"],
-  [data-ui="chart"] [data-part="menu-trigger"] {
-    position: relative;
-    block-size: var(--slotted-control-fine-height-sm);
-    inline-size: var(--slotted-control-fine-height-sm);
-  }
-
-  [data-ui="chart"] [data-part="zoom-reset"]::after,
-  [data-ui="chart"] [data-part="menu-trigger"]::after {
-    content: "";
-    position: absolute;
-    inset: calc((var(--slotted-control-fine-height-sm) - var(--slotted-target-comfortable)) / 2);
-  }
-}
-`;
-
-// Workaround for Slotted issue #249: the chart header keeps its actions on the title's line, so
-// on a phone a range control cannot take the card's width. Below 600 px of page a segmented
-// control in the actions takes a row of its own under the title, without the margin that centres
-// it on the title's line.
-// Workaround for Slotted issue #250: the filter bar draws its builder and the sheet's footer at
-// size sm, which a touch screen draws at the fine height (26 px), so the sheet's controls stood at
-// half the page's 40 px. In the sheet a small control takes the step of the page's controls.
-const filterSheetRule = `
-@media (pointer: coarse) {
-  [data-ui="drawer"]:has([data-ui="filter-bar"][data-part="builder"]) {
-    --slotted-control-fine-height-sm: var(--slotted-control-height-md);
-    --slotted-control-height-sm: var(--slotted-control-height-md);
-    --slotted-control-padding-inline-sm: var(--slotted-control-padding-inline-md);
-    --slotted-control-font-size-sm: var(--slotted-control-font-size-md);
-    --slotted-control-icon-size-sm: var(--slotted-control-icon-size-md);
-  }
-}
-`;
-
-// Workaround for Slotted issue #252: in the narrow builder the rule summary takes the first of two
-// columns, so its hover and pressed fill stopped at the chevron with a rounded end beside the
-// remove button. The summary spans the line and keeps the remove column (the bar's md height) as
-// padding; the remove button, positioned and later in the DOM, paints above it. An open rule's
-// summary is the head of its box, so its fill keeps the rounding only on the box's top corners.
-const filterRuleSummaryRule = `
-[data-ui="filter-bar"][data-part="builder"] [data-part="rule-summary"] {
-  grid-column: 1 / -1;
-  padding-inline-end: var(--slotted-control-height-md);
-}
-
-[data-ui="filter-bar"][data-part="builder"] [data-part="rule"][data-expanded] > [data-part="rule-summary"] {
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-}
-`;
-
-const chartActionsRowRule = `
-@container slotted-page (max-width: 599px) {
-  [data-ui="chart"] > [data-part="header"]:has(> [data-part="actions"] > [data-ui="segmented-control"]) {
-    flex-wrap: wrap;
-    row-gap: var(--slotted-space-4);
-  }
-
-  [data-ui="chart"] > [data-part="header"]:has(> [data-part="actions"] > [data-ui="segmented-control"]) > [data-part="actions"] {
-    order: 1;
-    flex-basis: 100%;
-    margin-block: 0;
-  }
-}
-`;
-
-// A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
-// Workaround for Slotted issue #262: the sheet of a popover, menu, select or picker reads the
-// drawer's slide tokens and no sheet token exists, so the rule names every sheet presentation.
-// Review on Slotted issue #262: the reduced-motion preference (theme/motion.ts) sets only
-// --slotted-duration-*, so these two durations stay at 480 and 260 ms under it; the sheet tokens
-// that replace them should follow that preference.
-const sheetSlideRule = `
-[data-ui="drawer"][data-mode="overlay"][data-side="bottom"][data-drag],
-[data-presentation="sheet"] {
-  --slotted-drawer-slide-duration: 480ms;
-  --slotted-drawer-slide-exit-duration: 260ms;
-}
-`;
-
-// Workaround for Slotted issue #263: a plain disclosure paints no chrome and still insets its
-// panel content by the control padding, so a card inside stood narrower than the cards beside it.
-// The trigger keeps its padding for its hover fill; a start toggle keeps the label's indent.
-const plainCollapsibleRule = `
-[data-ui="collapsible"][data-variant="plain"]:not([data-toggle-placement="start"]) > [data-part="panel"] > [data-part="content"] {
-  padding-inline: 0;
-}
-`;
-
 export default extendTheme(
   defaultTheme,
   {
@@ -407,6 +306,9 @@ export default extendTheme(
       "--slotted-chart-header-gap": "0",
       "--slotted-list-item-body-gap": "0",
       "--slotted-stepper-description-gap": "0",
+      // A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
+      "--slotted-sheet-slide-duration": "480ms",
+      "--slotted-sheet-exit-duration": "260ms",
       "--slotted-toast-surface": "var(--slotted-surface-material)",
       "--slotted-toast-backdrop-filter": "var(--slotted-material-backdrop)",
       "--slotted-command-palette-footer-surface":
@@ -419,15 +321,9 @@ export default extendTheme(
       sectionRule,
       resultStateRule,
       paletteScrimRule,
-      sheetSlideRule,
       tagInsetRule,
       listHeightRule,
       stickyHeaderRule,
-      chartHeaderRule,
-      chartActionsRowRule,
-      filterSheetRule,
-      filterRuleSummaryRule,
-      plainCollapsibleRule,
       ...overlayItemRules,
     ],
   },

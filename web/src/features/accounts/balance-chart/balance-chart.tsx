@@ -114,6 +114,7 @@ export const BalanceChart = memo(function BalanceChart({
       series={chartSeries}
       x={{ field: "label" }}
       y={{ format: money }}
+      actionsPlacement={compact ? "below" : "inline"}
       annotations={[
         {
           kind: "line",

@@ -8,8 +8,15 @@ export type Motion = "system" | "reduced";
 
 export const motions: readonly Motion[] = ["system", "reduced"];
 
-// The value the theme itself writes under prefers-reduced-motion.
-const durations = ["instant", "short", "medium", "long"] as const;
+// The value the theme itself writes under prefers-reduced-motion. The theme sets the two sheet
+// durations in milliseconds, so they are cut here with the steps.
+const properties = [
+  ...["instant", "short", "medium", "long"].map(
+    (step) => `--slotted-duration-${step}`,
+  ),
+  "--slotted-sheet-slide-duration",
+  "--slotted-sheet-exit-duration",
+];
 
 export const motion = preference<Motion>(
   "equori.motion",
@@ -17,8 +24,7 @@ export const motion = preference<Motion>(
   "system",
   (value) => {
     const root = document.documentElement.style;
-    for (const step of durations) {
-      const property = `--slotted-duration-${step}`;
+    for (const property of properties) {
       if (value === motion.fallback) root.removeProperty(property);
       else root.setProperty(property, "1ms");
     }
