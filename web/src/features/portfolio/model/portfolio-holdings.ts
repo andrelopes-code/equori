@@ -39,8 +39,10 @@ export interface Holding {
   total: number | undefined;
   // The value, a result or an income is in another currency than the cost, so no total is stated.
   totalOutside: boolean;
-  // The total less the total of the day before (day-result.ts); absent without both.
+  // The total less the total of the day before, and the same over the value of the day before
+  // (day-result.ts); absent without both.
   day?: number;
+  dayBp?: number;
   // Basis points of the valued total.
   share: number | undefined;
 }

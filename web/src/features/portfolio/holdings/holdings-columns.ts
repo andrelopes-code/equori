@@ -215,7 +215,7 @@ export function holdingsColumns({
       accessor: (h) => h.day ?? null,
       kind: "number",
       numeric: true,
-      width: 180,
+      width: 220,
       aggregate: sum,
       format: signed,
     },
