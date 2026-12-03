@@ -140,6 +140,26 @@ const listHeightRule = `
 }
 `;
 
+// Workaround for Slotted issue #269: a stuck group label and the sheet's header are both at
+// z-index 1, so the label paints over the header as its group scrolls out. The header goes to 2,
+// and the grip, drawn over the header, to 3.
+// Workaround for Slotted issue #268: the sheet rounds the header's height into
+// --slotted-sheet-head, and a stuck label left up to 0.5 px under the header shows the rows
+// through. A stuck label moves 1 px up, under the header.
+const sheetHeadRule = `
+[data-presentation="sheet"][data-sheet] > [data-sheet-panel] > [data-part="header"] {
+  z-index: 2;
+}
+
+[data-presentation="sheet"][data-sheet] > [data-sheet-panel] > [data-part="grip"] {
+  z-index: 3;
+}
+
+[data-presentation="sheet"][data-sheet] [data-part="group-label"][data-stuck] {
+  translate: 0 -1px;
+}
+`;
+
 export default extendTheme(
   defaultTheme,
   {
@@ -324,6 +344,7 @@ export default extendTheme(
       tagInsetRule,
       listHeightRule,
       stickyHeaderRule,
+      sheetHeadRule,
       ...overlayItemRules,
     ],
   },
