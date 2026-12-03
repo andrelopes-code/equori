@@ -55,13 +55,14 @@ export function FigureCard(props: FigureCardProps) {
     attention,
     loading = false,
   } = props;
+  const empty = !loading && value === undefined;
 
   return (
     <StatCard
       size="sm"
       layout="stacked"
       loading={loading}
-      status={!loading && value === undefined ? "empty" : "ready"}
+      status={empty ? "empty" : "ready"}
       goodWhen={goodWhen}
       formatOptions={{ maximumFractionDigits: 1 }}
       {...(attention === undefined ? {} : { attention })}
@@ -80,11 +81,12 @@ export function FigureCard(props: FigureCardProps) {
         {delta !== undefined && <StatCardDelta />}
       </StatCardFigure>
       {trend !== undefined && <StatCardTrend>{trend}</StatCardTrend>}
-      <StatCardComparison>{note}</StatCardComparison>
-      {/* A card with no value drops the comparison; the same words stand as its message. A card
-          with a value keeps no hidden copy, which the page would read twice. */}
-      {!loading && value === undefined && (
+      {/* A card with no value draws its note as the message only: the family keeps a comparison
+          of an empty card in the page, hidden, and the words would stand twice. */}
+      {empty ? (
         <StatCardMessage>{note}</StatCardMessage>
+      ) : (
+        <StatCardComparison>{note}</StatCardComparison>
       )}
     </StatCard>
   );
