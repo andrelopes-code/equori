@@ -35,9 +35,10 @@ interface PhoneFiltersProps {
   lists: FilterLists;
 }
 
-// Workaround for Slotted issue #256: below 600 px the filter bar opens its query builder, which a
-// touch screen reads badly (the keyboard on a touch, groups and operators the API ignores), so the
-// phone draws the search, a Filters button and a sheet of rows of its own.
+// The phone's search, Filters button and sheet of rows (spec 2026-12-01-phone-filters-design).
+// FilterBar presentation="sheet" (Slotted #256, 0.1.0-beta.47) draws such a sheet from the bar's
+// fields; the move to it waits for a phone field set that matches this one: one "Conta ou
+// categoria" field with its groups, and no voided switch or bar count beside the statement context.
 export function PhoneFilters({
   search,
   onSearchChange,
