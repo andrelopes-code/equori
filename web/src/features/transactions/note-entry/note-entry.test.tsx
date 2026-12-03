@@ -210,6 +210,10 @@ async function fillOrder(
     expect(screen.getAllByRole("option").length).toBeGreaterThan(0);
   });
   await userEvent.keyboard("{ArrowDown}{Enter}");
+  // The keys wait for the answer to the typed text; the choice lands with it.
+  await waitFor(() => {
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
   await userEvent.type(
     row.getByRole("textbox", { name: catalogEn["trade.quantity"] }),
     quantity,

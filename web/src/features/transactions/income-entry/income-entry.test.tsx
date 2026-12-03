@@ -41,6 +41,10 @@ async function pick(label: string | RegExp, text: string) {
     expect(screen.getAllByRole("option").length).toBeGreaterThan(0);
   });
   await userEvent.keyboard("{ArrowDown}{Enter}");
+  // The keys wait for the answer to the typed text; the choice lands with it.
+  await waitFor(() => {
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
 }
 
 async function chooseType(label: string) {
