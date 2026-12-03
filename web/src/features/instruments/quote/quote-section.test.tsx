@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -118,11 +118,14 @@ describe("Quote section", () => {
     expect(
       await screen.findByText(catalogEn["instrument.quote.none"]),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("region", {
-        name: catalogEn["instrument.figures.label"],
-      }),
-    ).toBeNull();
+    // The figures stand in while the series loads; with no price they leave.
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("region", {
+          name: catalogEn["instrument.figures.label"],
+        }),
+      ).toBeNull();
+    });
   });
 
   describe("month by month", () => {
