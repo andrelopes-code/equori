@@ -12,7 +12,6 @@ import { lineAmount } from "@/features/cards/statement-lines/line-amount";
 import { LineActionsMenu } from "@/features/cards/statement-lines/line-actions-menu";
 import { lineDetail } from "@/features/cards/statement-lines/line-detail";
 import { LineMark } from "@/features/cards/statement-lines/line-mark";
-import styles from "@/features/cards/statement-lines/statement-lines-list.module.css";
 import { useCategoryEntries } from "@/features/categories";
 import { payeesQuery } from "@/features/setup";
 import { formatDayHeader } from "@/i18n/format";
@@ -81,7 +80,7 @@ export function StatementLinesList({
   }
 
   return (
-    <StatementList label={t("statement.lines")}>
+    <StatementList label={t("statement.lines")} reserveActions>
       {days.map((day) => {
         const net = day.rows.reduce(
           (sum, line) => sum + lineAmount(line).money.amount,
@@ -155,13 +154,7 @@ export function StatementLinesList({
                       <LineActionsMenu name={line.description}>
                         <ChargeActions line={line} onAction={onAction} />
                       </LineActionsMenu>
-                    ) : (
-                      <span
-                        className={styles.menuSpace}
-                        data-shape="square"
-                        aria-hidden="true"
-                      />
-                    )
+                    ) : undefined
                   }
                 />
               );

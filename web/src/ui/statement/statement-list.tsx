@@ -1,11 +1,14 @@
 import { List } from "@slotted/react/list";
 import type { ReactNode } from "react";
 
+import { cx } from "@/ui/cx";
 import styles from "@/ui/statement/statement.module.css";
 
 interface StatementListProps {
   label: string;
   busy?: boolean;
+  // Rows without actions keep the actions column, so every amount ends on one line.
+  reserveActions?: boolean;
   children: ReactNode;
 }
 
@@ -14,6 +17,7 @@ interface StatementListProps {
 export function StatementList({
   label,
   busy = false,
+  reserveActions = false,
   children,
 }: StatementListProps) {
   return (
@@ -22,7 +26,11 @@ export function StatementList({
       aria-busy={busy}
       variant="plain"
       fill="inset"
-      className={styles.statement}
+      actionsColumn={reserveActions ? "reserve" : "auto"}
+      className={cx(
+        styles.statement,
+        reserveActions ? styles.reserveActions : undefined,
+      )}
     >
       {children}
     </List>

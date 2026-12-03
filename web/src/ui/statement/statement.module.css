@@ -43,12 +43,16 @@
     align-items: flex-end;
   }
 
-  /* A day of rows with a menu beside the amount: the menu's button, a md control, and the inset
-     the list item adds after it, so the day's net ends where the amounts do.
-     Workaround for Slotted issue #259: no token publishes the width of a row's actions part. */
+  /* The actions column of a list that reserves it: one md button, the menu of a row. */
+  .reserveActions {
+    --slotted-list-item-actions-inline-size: var(--slotted-control-height-md);
+  }
+
+  /* A day of rows with a menu beside the amount: the actions column and the gap before it, so
+     the day's net ends where the amounts do. */
   .endInset {
     padding-inline-end: calc(
-      var(--slotted-control-height-md) + var(--slotted-space-4)
+      var(--slotted-list-item-actions-inline-size) + var(--slotted-space-4)
     );
   }
 }
