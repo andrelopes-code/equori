@@ -12,7 +12,6 @@ import type { RuleActionInput } from "@/features/categories/rule-editor/rule-dra
 import { SplitParts } from "@/features/categories/rule-editor/split-parts";
 import type { MessageKey } from "@/i18n/catalog.en";
 import { useT } from "@/i18n/i18n-provider";
-import { usePickerOpenOn } from "@/ui/form-fields/use-picker-open-on";
 
 const types: RuleActionInput["type"][] = [
   "set_category",
@@ -51,7 +50,6 @@ export function ActionRow({
   currency: string;
   scale: number;
 }) {
-  const openOn = usePickerOpenOn();
   const t = useT();
   const at = `actions[${String(index)}]`;
   const error =
@@ -68,7 +66,7 @@ export function ActionRow({
     <EntityPicker
       aria-label={t("ruleEditor.value")}
       media="none"
-      openOn={openOn}
+      openOn="focus"
       items={choices.map((c) => ({
         id: c.value,
         label: c.label,

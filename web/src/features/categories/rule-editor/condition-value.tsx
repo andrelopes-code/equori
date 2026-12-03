@@ -11,7 +11,6 @@ import type { Choice } from "@/ui/form-fields/choice-select";
 import type { RuleCondition } from "@/features/categories/rule-editor/rule-draft";
 import type { MessageKey } from "@/i18n/catalog.en";
 import { useT } from "@/i18n/i18n-provider";
-import { usePickerOpenOn } from "@/ui/form-fields/use-picker-open-on";
 
 type Money = components["schemas"]["Money"];
 
@@ -63,7 +62,6 @@ export function ConditionValue({
   scale: number;
   invalid: boolean;
 }) {
-  const openOn = usePickerOpenOn();
   const t = useT();
   const { field, operator, value } = condition;
   const list = operator === "in_list";
@@ -125,7 +123,7 @@ export function ConditionValue({
           selectionMode="multiple"
           overflow="wrap"
           media="none"
-          openOn={openOn}
+          openOn="focus"
           items={items}
           value={(value as string[] | null) ?? []}
           invalid={invalid}
@@ -137,7 +135,7 @@ export function ConditionValue({
         <EntityPicker
           aria-label={label}
           media="none"
-          openOn={openOn}
+          openOn="focus"
           items={items}
           value={typeof value === "string" ? value : null}
           invalid={invalid}

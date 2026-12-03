@@ -9,7 +9,6 @@ import type { ComponentProps } from "react";
 import type { EntryRow } from "@/features/transactions/entry-model/entry-kind";
 import styles from "@/features/transactions/transaction-form/postings-editor.module.css";
 import { useT } from "@/i18n/i18n-provider";
-import { usePickerOpenOn } from "@/ui/form-fields/use-picker-open-on";
 
 export interface PostingRowProps {
   // The position of the row, from 1, as its controls name it.
@@ -43,7 +42,6 @@ export function PostingRow({
   onChange,
   onRemove,
 }: PostingRowProps) {
-  const openOn = usePickerOpenOn();
   const t = useT();
 
   return (
@@ -53,7 +51,7 @@ export function PostingRow({
         items={items}
         value={row.accountId}
         media="none"
-        openOn={openOn}
+        openOn="focus"
         invalid={invalid.account}
         onValueChange={(id) => {
           onChange({ accountId: id });

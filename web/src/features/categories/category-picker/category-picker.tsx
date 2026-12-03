@@ -21,7 +21,6 @@ import {
 } from "@/features/categories/category-picker/recent-categories";
 import { settingsQuery } from "@/features/setup";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
-import { usePickerOpenOn } from "@/ui/form-fields/use-picker-open-on";
 
 export interface CategoryPickerProps {
   value: string | null;
@@ -52,7 +51,6 @@ export function CategoryPicker({
   exclude,
   ...rest
 }: CategoryPickerProps) {
-  const openOn = usePickerOpenOn();
   const t = useT();
   const [locale] = useAppLocale();
   const api = useApi();
@@ -99,7 +97,7 @@ export function CategoryPicker({
       entities={known}
       recent={recent}
       media="none"
-      openOn={openOn}
+      openOn="focus"
       value={value}
       onOpenChange={(open) => onOpenChange?.(open)}
       onValueChange={(next) => {

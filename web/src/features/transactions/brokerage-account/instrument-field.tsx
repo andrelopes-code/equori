@@ -6,7 +6,6 @@ import { useMemo } from "react";
 import { useApi } from "@/api/api-context";
 import { instrumentsQuery } from "@/features/setup";
 import { useT } from "@/i18n/i18n-provider";
-import { usePickerOpenOn } from "@/ui/form-fields/use-picker-open-on";
 
 interface InstrumentFieldProps {
   // The instrument code chosen.
@@ -25,7 +24,6 @@ export function InstrumentField({
   invalid,
   onChange,
 }: InstrumentFieldProps) {
-  const openOn = usePickerOpenOn();
   const t = useT();
   const instruments = useQuery(instrumentsQuery(useApi()));
   const items = useMemo(
@@ -44,7 +42,7 @@ export function InstrumentField({
     <EntityPicker
       items={items}
       value={value}
-      openOn={openOn}
+      openOn="focus"
       width="anchor"
       media="none"
       placeholder={t("trade.investment")}

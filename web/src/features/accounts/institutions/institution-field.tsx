@@ -19,7 +19,6 @@ import {
 } from "@/features/accounts/model/institution-logo";
 import { institutionsQuery, useCreateInstitution } from "@/features/setup";
 import { useAppLocale, useAppLocaleState, useT } from "@/i18n/i18n-provider";
-import { usePickerOpenOn } from "@/ui/form-fields/use-picker-open-on";
 
 type Institution = components["schemas"]["Institution"];
 
@@ -85,7 +84,6 @@ export function InstitutionField({
   invalid?: boolean;
   "aria-label"?: string;
 }) {
-  const openOn = usePickerOpenOn();
   const t = useT();
   const [locale] = useAppLocale();
   const { region } = useAppLocaleState().locale;
@@ -158,7 +156,7 @@ export function InstitutionField({
         pending === null ? created : [...created, pendingEntity(pending)]
       }
       value={pending === null ? value : pendingId(pending)}
-      openOn={openOn}
+      openOn="focus"
       width="content"
       media="none"
       renderOption={(entity, state) => (

@@ -31,7 +31,6 @@ import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useStableCallback } from "@/ui/runtime/use-stable-callback";
 import { useOverlayOpen } from "@/ui/dialogs/use-overlay-open";
 import { InstitutionOption } from "@/features/accounts/institutions/institution-option";
-import { usePickerOpenOn } from "@/ui/form-fields/use-picker-open-on";
 
 type Institution = components["schemas"]["Institution"];
 
@@ -45,7 +44,6 @@ export function SetLogoDialog({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const openOn = usePickerOpenOn();
   const t = useT();
   const [locale] = useAppLocale();
   const overlayOpen = useOverlayOpen();
@@ -110,7 +108,7 @@ export function SetLogoDialog({
                 source={source}
                 searchDelay={100}
                 value={ispb}
-                openOn={openOn}
+                openOn="focus"
                 width="anchor"
                 media="none"
                 renderOption={(entity, state) => (
