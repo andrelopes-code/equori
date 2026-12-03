@@ -161,13 +161,6 @@
     gap: var(--slotted-space-5);
   }
 
-  /* Workaround for Slotted issue #254: the drawer header has no slot for a way back, so the button sits inside the title, on its line. */
-  .titleWithBack {
-    display: flex;
-    align-items: center;
-    gap: var(--slotted-space-2);
-  }
-
   /* tmp/alignment-defects.md, case 1: a row centres its line box, and each face puts its capitals
      at another height in it (Nunito 1.16 px off the chevron). Each text of a row is trimmed to its
      capitals and padded back to one line, so the capitals sit on the mark's centre. */

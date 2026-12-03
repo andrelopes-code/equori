@@ -1,6 +1,6 @@
-import { IconButton } from "@slotted/react/button";
 import {
   Drawer,
+  DrawerBack,
   DrawerBody,
   DrawerHeader,
   DrawerPanel,
@@ -81,19 +81,8 @@ export function FilterList({
         <DrawerResizer />
 
         <DrawerHeader>
-          <DrawerTitle className={styles.titleWithBack}>
-            <IconButton
-              size="sm"
-              variant="ghost"
-              tone="secondary"
-              aria-label={t("transactions.filters.back")}
-              onClick={onBack}
-            >
-              <Glyph name="chevron-left" />
-            </IconButton>
-
-            <span>{title}</span>
-          </DrawerTitle>
+          <DrawerBack aria-label={t("transactions.filters.back")} />
+          <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
 
         <DrawerBody>

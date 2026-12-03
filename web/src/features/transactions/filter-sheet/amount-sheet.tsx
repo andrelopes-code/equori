@@ -1,6 +1,7 @@
-import { Button, IconButton } from "@slotted/react/button";
+import { Button } from "@slotted/react/button";
 import {
   Drawer,
+  DrawerBack,
   DrawerBody,
   DrawerFooter,
   DrawerHeader,
@@ -9,7 +10,6 @@ import {
   DrawerTitle,
 } from "@slotted/react/drawer";
 import { Field, FieldError, FieldLabel } from "@slotted/react/field";
-import { Glyph } from "@slotted/react/icon";
 import { useState } from "react";
 
 import { useT } from "@/i18n/i18n-provider";
@@ -64,19 +64,8 @@ export function AmountSheet({
         <DrawerResizer />
 
         <DrawerHeader>
-          <DrawerTitle className={styles.titleWithBack}>
-            <IconButton
-              size="sm"
-              variant="ghost"
-              tone="secondary"
-              aria-label={t("transactions.filters.back")}
-              onClick={onBack}
-            >
-              <Glyph name="chevron-left" />
-            </IconButton>
-
-            <span>{t("transactions.filter.amount")}</span>
-          </DrawerTitle>
+          <DrawerBack aria-label={t("transactions.filters.back")} />
+          <DrawerTitle>{t("transactions.filter.amount")}</DrawerTitle>
         </DrawerHeader>
 
         <DrawerBody>
