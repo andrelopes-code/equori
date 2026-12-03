@@ -21,7 +21,8 @@ const trendWords = {
 
 // The change of a figure row as StatCardDelta draws it: the trend glyph, turned over for a fall,
 // and the share with its sign, in the tone of its direction (PF6).
-// Workaround for Slotted issue #248: StatCardDelta draws nothing outside a StatCard.
+// Workaround for Slotted issue #265: StatDelta (#248) is drawn by the panel's rows, which stay
+// the app's own until a lead without a delta keeps its layout.
 export function FigureDelta({ delta, goodWhen }: FigureDeltaProps) {
   const t = useT();
   const [locale] = useAppLocale();
