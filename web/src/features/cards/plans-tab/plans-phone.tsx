@@ -3,6 +3,7 @@ import {
   ResultStateContent,
   ResultStateTitle,
 } from "@slotted/react/result-state";
+import { List } from "@slotted/react/list";
 import { Skeleton } from "@slotted/react/skeleton";
 import { useId } from "react";
 
@@ -80,26 +81,30 @@ export function PlansPhone({
           <h3 className={styles.heading} id={runningId}>
             {t("plans.running")}
           </h3>
-          <ul className={styles.panel}>
+          <List
+            aria-labelledby={runningId}
+            variant="framed"
+            size="lg"
+            className={styles.plans}
+          >
             {sections.running.map((e) => (
-              <li key={e.id}>
-                <PlanRow
-                  title={name(e.id)}
-                  amount={money(e.each)}
-                  line={t("plans.runningLine", {
-                    billed: e.billed,
-                    count: e.plan.count,
-                    amount: money(e.remaining) ?? "",
-                  })}
-                  tone={undefined}
-                  progress={e.progress}
-                  onOpen={() => {
-                    onOpen(e.id);
-                  }}
-                />
-              </li>
+              <PlanRow
+                key={e.id}
+                title={name(e.id)}
+                amount={money(e.each)}
+                line={t("plans.runningLine", {
+                  billed: e.billed,
+                  count: e.plan.count,
+                  amount: money(e.remaining) ?? "",
+                })}
+                tone={undefined}
+                progress={e.progress}
+                onOpen={() => {
+                  onOpen(e.id);
+                }}
+              />
             ))}
-          </ul>
+          </List>
         </section>
       )}
 
@@ -108,21 +113,25 @@ export function PlansPhone({
           <h3 className={styles.heading} id={endedId}>
             {t("plans.endedHeading")}
           </h3>
-          <ul className={styles.panel}>
+          <List
+            aria-labelledby={endedId}
+            variant="framed"
+            size="lg"
+            className={styles.plans}
+          >
             {sections.ended.map((e) => (
-              <li key={e.id}>
-                <PlanRow
-                  title={name(e.id)}
-                  amount={money(e.each)}
-                  line={endedLine(e)}
-                  tone={e.plan.status === "anticipated" ? "success" : undefined}
-                  onOpen={() => {
-                    onOpen(e.id);
-                  }}
-                />
-              </li>
+              <PlanRow
+                key={e.id}
+                title={name(e.id)}
+                amount={money(e.each)}
+                line={endedLine(e)}
+                tone={e.plan.status === "anticipated" ? "success" : undefined}
+                onOpen={() => {
+                  onOpen(e.id);
+                }}
+              />
             ))}
-          </ul>
+          </List>
         </section>
       )}
     </div>

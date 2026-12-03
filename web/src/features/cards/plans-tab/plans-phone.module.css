@@ -44,54 +44,31 @@
       var(--slotted-border-subtle);
   }
 
-  /* A plan opens its drawer: the purchase and the installment on the first line, where it stands
-     on the second. */
-  .row {
-    display: grid;
-    grid-template-areas:
-      "title amount"
-      "meta end";
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-content: center;
-    align-items: center;
-    column-gap: var(--slotted-space-5);
-    row-gap: var(--slotted-space-1);
-    box-sizing: border-box;
-    inline-size: 100%;
-    block-size: 4rem; /* literal: two lines and 8 px or more above and below them (M9) */
-    margin: 0;
-    padding-inline: var(--slotted-space-6);
-    border: 0;
-    background: none;
-    font: inherit;
-    color: inherit;
-    text-align: start;
+  /* The list of plans as one panel of the page's material, its rows at the size of the
+     statements' rows (spec 2026-12-01-phone-plans-design, PP3). */
+  .plans {
+    --slotted-list-background: var(
+      --equori-panel-surface,
+      var(--slotted-surface-raised)
+    );
+    --slotted-list-border-color: var(
+      --equori-panel-border-color,
+      var(--slotted-border-subtle)
+    );
+    --slotted-list-radius: var(--slotted-radius-lg);
+    --slotted-list-item-font-size-lg: var(--slotted-font-size-xl);
+    --slotted-list-item-description-font-size: var(--slotted-font-size-md);
+    --slotted-list-item-min-block-size-lg: 4rem; /* literal: two lines and 8 px or more above and below them (M9) */
+    --slotted-list-item-padding-inline-lg: var(--slotted-space-6);
+    --slotted-list-item-padding-block-lg: 0;
+    /* The line under the name stands 2 px below it. */
+    --slotted-list-item-body-gap: var(--slotted-space-1);
+
+    box-shadow: var(--equori-panel-shadow, none);
   }
 
-  .row:focus-visible {
-    outline: var(--slotted-focus-ring-width) solid
-      var(--slotted-focus-ring-color);
-    outline-offset: calc(-1 * var(--slotted-focus-ring-width));
-  }
-
-  .title,
-  .meta {
-    overflow: hidden;
-    min-inline-size: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .title {
-    grid-area: title;
-    font-size: var(--slotted-font-size-xl);
-    line-height: var(--slotted-line-height-xl);
-    color: var(--slotted-text);
-  }
-
+  /* The installment's amount at the end of the plan's first line. */
   .amount {
-    grid-area: amount;
-    justify-self: end;
     font-size: var(--slotted-font-size-xl);
     font-weight: var(--slotted-font-weight-semibold);
     font-variant-numeric: tabular-nums;
@@ -100,25 +77,24 @@
     white-space: nowrap;
   }
 
-  .meta {
-    grid-area: meta;
-    font-size: var(--slotted-font-size-md);
-    line-height: var(--slotted-line-height-md);
-    color: var(--slotted-text-muted);
+  /* Where the plan stands, and the bar of its billed installments at the line's end. */
+  .metaLine {
+    display: flex;
+    align-items: center;
+    gap: var(--slotted-space-5);
   }
 
-  .row:not(:has(> .progress)) .meta {
-    grid-column: 1 / -1;
-  }
-
-  .row[data-tone="success"] .meta {
-    color: var(--slotted-tone-success-text);
+  .metaText {
+    overflow: hidden;
+    flex: 1;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* How many installments are billed, under the installment's amount. */
   .progress {
-    grid-area: end;
-    justify-self: end;
+    flex: none;
     inline-size: 3rem; /* literal: the length of the statements' share bar */
     block-size: var(--slotted-space-3);
     border-radius: var(--slotted-radius-full);
@@ -162,10 +138,7 @@
   /* Text against a mark and text against text centre on the capitals, whatever the font puts
      above and below them (the alignment guide, cases 1 and 4). */
   @supports (text-box: trim-both cap alphabetic) {
-    .heading,
-    .title,
-    .amount,
-    .meta {
+    .heading {
       padding-block: calc((1lh - 1cap) / 2);
       text-box: trim-both cap alphabetic;
     }
