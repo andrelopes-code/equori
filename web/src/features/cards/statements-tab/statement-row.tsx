@@ -17,8 +17,8 @@ export interface StatementRowProps {
 
 // One statement on a phone: the month and the amount, and one line only when there is something
 // to say (spec 2026-12-01-phone-statements-design, PS4, PS6).
-// Workaround for Slotted issue #266: a ListItem with a meta line (#251) taller than its two lines
-// stretches both rows, so the month and its line stand apart instead of centred together.
+// The row is the app's own, as the lead statement and the upcoming fold that share its panel: the
+// share bar stands in a column of its own between the month and the amount.
 export function StatementRow({
   title,
   amount,
