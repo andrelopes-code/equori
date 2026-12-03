@@ -57,7 +57,8 @@ export function AssistantPanel({
   const page = useRouterState({ select: (s) => s.location.pathname });
   const turn = useAssistantTurn(page);
 
-  const chat = useQuery({ ...chatStateQuery(api), enabled: open });
+  // Read while the panel is closed, so the drawer opens on the chat's state (open or blocked).
+  const chat = useQuery(chatStateQuery(api));
   const stored = useQuery({
     ...conversationQuery(api, turn.conversationId ?? ""),
     enabled: open && turn.conversationId !== undefined && turn.pending === null,

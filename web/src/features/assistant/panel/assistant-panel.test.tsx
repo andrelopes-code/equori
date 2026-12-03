@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AssistantPanel } from "@/features/assistant/panel/assistant-panel";
@@ -256,6 +257,36 @@ describe("AssistantPanel", () => {
       screen.getByRole("button", { name: catalogEn["assistant.back"] }),
     );
     expect(await screen.findByPlaceholderText(placeholder)).toBeInTheDocument();
+  });
+
+  it("says why the chat is closed the moment the drawer first opens", async () => {
+    let calls = 0;
+    const fake = fakeApi({
+      "GET /api/v1/assistant/chat": () => {
+        calls++;
+        return json(200, { available: false, targets: [] });
+      },
+      "GET /api/v1/assistant/conversations": () => json(200, { items: [] }),
+    });
+    const absolute = ((input: RequestInfo | URL, init?: RequestInit) =>
+      fake(
+        typeof input === "string" ? `http://localhost${input}` : input,
+        init,
+      )) as typeof fetch;
+    vi.stubGlobal("fetch", absolute);
+    renderWithRouter(<ClosedThenOpen />, {
+      path: "/overview",
+      fetch: absolute,
+    });
+    await waitFor(() => {
+      expect(calls).toBe(1);
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: "open" }));
+
+    expect(
+      screen.getByText(catalogEn["assistant.unavailable.title"]),
+    ).toBeInTheDocument();
   });
 
   it("disables the composer and says when the assistant returns", async () => {
@@ -1101,3 +1132,21 @@ describe("AssistantPanel", () => {
     expect(screen.queryByRole("link", { name: "Nope" })).toBeNull();
   });
 });
+
+// The shell mounts the panel closed; the test opens it as the assistant button does.
+function ClosedThenOpen() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="open"
+        onClick={() => {
+          setOpen(true);
+        }}
+      />
+      <AssistantPanel open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
