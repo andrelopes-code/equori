@@ -6,6 +6,7 @@ import { catalogEn } from "@/i18n/catalog.en";
 import { accountRoutes, itauID, nubankID } from "@/testing/account-api";
 import { fakeApi, json, problem } from "@/testing/fake-api";
 import { renderApp } from "@/testing/render-app";
+import { findSettledOption } from "@/testing/settled-option";
 
 interface Sent {
   route: string;
@@ -70,7 +71,7 @@ describe("InstitutionsPage", () => {
     const dialog = await screen.findByRole("dialog");
     const input = within(dialog).getByRole("combobox");
     await userEvent.type(input, "Itaú Uni");
-    await userEvent.click(await screen.findByRole("option", { name: /^Itaú/ }));
+    await userEvent.click(await findSettledOption(/^Itaú/));
     await userEvent.click(
       within(dialog).getByRole("button", { name: catalogEn["detail.save"] }),
     );
@@ -261,9 +262,7 @@ describe("InstitutionsPage", () => {
     const dialog = await screen.findByRole("dialog");
     const input = within(dialog).getByRole("combobox");
     await userEvent.type(input, "Banco do Bra");
-    await userEvent.click(
-      await screen.findByRole("option", { name: /^Banco do Brasil/ }),
-    );
+    await userEvent.click(await findSettledOption(/^Banco do Brasil/));
     await waitFor(() => {
       expect(sent).toEqual([
         {

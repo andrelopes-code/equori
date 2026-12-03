@@ -8,6 +8,7 @@ import type { PendingInstitution } from "@/features/accounts/institutions/instit
 import { accountRoutes, nubankID } from "@/testing/account-api";
 import { fakeApi, json } from "@/testing/fake-api";
 import { renderWithProviders } from "@/testing/render-app";
+import { findSettledOption } from "@/testing/settled-option";
 
 const label = "Institution";
 
@@ -62,7 +63,7 @@ async function choose(text: string, option: RegExp) {
   const input = screen.getByRole("combobox", { name: label });
   await userEvent.click(input);
   await userEvent.type(input, text);
-  await userEvent.click(await screen.findByRole("option", { name: option }));
+  await userEvent.click(await findSettledOption(option));
 }
 
 describe("InstitutionField", () => {
