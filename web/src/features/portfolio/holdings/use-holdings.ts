@@ -13,8 +13,13 @@ import {
 import { instrumentsQuery } from "@/features/setup";
 import { shiftDate } from "@/i18n/format";
 
-// The rows of the portfolio at a date: positions, the brokerage cash and their one total.
-export function useHoldings(date: string, valueIn: string | undefined) {
+// The rows of the portfolio at a date: positions, the brokerage cash and their one total. withDay
+// also asks the day before, for the result of the day of each row.
+export function useHoldings(
+  date: string,
+  valueIn: string | undefined,
+  withDay = false,
+) {
   const api = useApi();
   const positions = useQuery({
     ...positionsQuery(api, date, valueIn),
@@ -22,7 +27,7 @@ export function useHoldings(date: string, valueIn: string | undefined) {
   });
   const previous = useQuery({
     ...positionsQuery(api, shiftDate(date, -1), valueIn),
-    enabled: valueIn !== undefined,
+    enabled: withDay && valueIn !== undefined,
   });
   const accounts = useQuery(accountsQuery(api));
   const instruments = useQuery(instrumentsQuery(api));

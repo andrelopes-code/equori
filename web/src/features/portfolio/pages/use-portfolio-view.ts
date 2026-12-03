@@ -29,6 +29,7 @@ export function usePortfolioView() {
   const { holdings, summary, pending, positions, accounts } = useHoldings(
     date,
     valueIn,
+    true,
   );
   const names = new Map((institutions.data ?? []).map((i) => [i.id, i.name]));
   const empty = !pending && holdings.length === 0;
