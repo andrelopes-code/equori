@@ -21,7 +21,7 @@ import type { components } from "@/api/schema.gen";
 import {
   statementAmount,
   statementUnpaid,
-} from "@/features/cards/statements-tab/statement-amount";
+} from "@/features/cards/model/statement-amount";
 import { StatementsPhone } from "@/features/cards/statements-tab/statements-phone";
 import {
   statementStatusTone,

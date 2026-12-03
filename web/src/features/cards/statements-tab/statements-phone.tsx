@@ -7,7 +7,7 @@ import type { LinkOptions } from "@tanstack/react-router";
 import { useId } from "react";
 
 import type { Statement } from "@/features/cards/model/statement-groups";
-import { statementAmount } from "@/features/cards/statements-tab/statement-amount";
+import { statementAmount } from "@/features/cards/model/statement-amount";
 import { StatementLead } from "@/features/cards/statements-tab/statement-lead";
 import { statementLine } from "@/features/cards/statements-tab/statement-line";
 import { StatementRow } from "@/features/cards/statements-tab/statement-row";

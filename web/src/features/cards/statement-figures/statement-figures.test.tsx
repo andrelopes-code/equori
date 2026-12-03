@@ -132,6 +132,23 @@ describe("StatementFigures", () => {
     ]);
   });
 
+  it("leaves the previous statement not yet due out of an open statement (A138)", () => {
+    renderFigures({ ...demo, status: "open", open_amount: money(33690) });
+
+    const rows = within(
+      screen.getByRole("list", { name: "How the total adds up" }),
+    )
+      .getAllByRole("listitem")
+      .map((row) => row.textContent);
+
+    expect(figure("Statement total")).toHaveTextContent("R$336.90");
+    expect(figure("Still owed")).toHaveTextContent("R$336.90");
+    expect(rows).toEqual([
+      "Purchases and charges+R$336.90",
+      "Statement totalR$336.90",
+    ]);
+  });
+
   it("folds the receipt on a phone (SD5)", () => {
     setViewport(390);
 

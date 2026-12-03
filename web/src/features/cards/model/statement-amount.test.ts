@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   statementAmount,
   statementUnpaid,
-} from "@/features/cards/statements-tab/statement-amount";
+} from "@/features/cards/model/statement-amount";
 
 const due = { amount: 159237, currency: "BRL" };
 const open = { amount: 35372, currency: "BRL" };

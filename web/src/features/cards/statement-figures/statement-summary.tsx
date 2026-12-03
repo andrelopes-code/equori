@@ -1,4 +1,8 @@
 import type { components } from "@/api/schema.gen";
+import {
+  statementAmount,
+  statementUnpaid,
+} from "@/features/cards/model/statement-amount";
 import { AwaitingFigure } from "@/features/cards/statement-figures/awaiting-figure";
 import { formatDate } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
@@ -16,7 +20,8 @@ export interface StatementSummaryProps {
 
 // The figures of a statement as peers (spec 2026-12-01-phone-statement-detail-design, SD1 to
 // SD4): its total and where it stands, what is still owed, the institution's total when known,
-// and what waits for the bank (A170).
+// and what waits for the bank (A170). An open statement leaves out the previous one not yet due,
+// as the list of statements does (A138).
 export function StatementSummary({
   statement: s,
   scale,
@@ -39,12 +44,12 @@ export function StatementSummary({
     <FigureGrid label={t("statement.figures")}>
       <FigureCard
         label={t("statement.figure.total")}
-        value={amount(s.amount_due)}
+        value={amount(statementAmount(s))}
         note={standing(s, t, date)}
       />
       <FigureCard
         label={t("statement.figure.owed")}
-        value={amount(s.unpaid)}
+        value={amount(statementUnpaid(s))}
         note={owedNote(
           s,
           t,
@@ -102,7 +107,7 @@ function owedNote(
   if (s.status === "overdue")
     return t("statement.overdueSince", { date: date(s.due_date) });
 
-  if (s.unpaid.amount === 0) return t("statement.note.nothingOwed");
+  if (statementUnpaid(s).amount === 0) return t("statement.note.nothingOwed");
 
   if (minimum !== undefined) return t("statement.minimum", { amount: minimum });
 

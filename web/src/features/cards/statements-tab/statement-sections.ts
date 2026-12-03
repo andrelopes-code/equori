@@ -1,6 +1,6 @@
 import { groupStatements } from "@/features/cards/model/statement-groups";
 import type { Statement } from "@/features/cards/model/statement-groups";
-import { statementAmount } from "@/features/cards/statements-tab/statement-amount";
+import { statementAmount } from "@/features/cards/model/statement-amount";
 
 export interface StatementSections {
   // The statement that asks for action first, else the open one (PS2).

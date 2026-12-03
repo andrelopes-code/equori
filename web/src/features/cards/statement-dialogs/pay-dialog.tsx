@@ -18,6 +18,7 @@ import { errorText } from "@/api/problem";
 import type { components } from "@/api/schema.gen";
 import { accountsQuery } from "@/features/accounts";
 import { usePayStatement } from "@/features/cards/api";
+import { statementUnpaid } from "@/features/cards/model/statement-amount";
 import { AccountField } from "@/features/transactions";
 import { formatMonthTitle } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
@@ -52,10 +53,12 @@ export function PayDialog({
   const today = useToday();
   const accounts = useQuery(accountsQuery(useApi()));
   const pay = usePayStatement();
-  const currency = statement.unpaid.currency;
+  // A138: an open statement owes its own cycle, not the previous one not yet due.
+  const unpaid = statementUnpaid(statement);
+  const currency = unpaid.currency;
   const [date, setDate] = useState(today);
   const [from, setFrom] = useState<string | null>(null);
-  const [amount, setAmount] = useState(statement.unpaid.amount);
+  const [amount, setAmount] = useState(unpaid.amount);
   const [error, setError] = useState<string | null>(null);
   const change = useStableCallback((open: boolean) => {
     if (!open) onCancel();
@@ -67,7 +70,7 @@ export function PayDialog({
     {
       key: "unpaid",
       label: t("pay.preset.unpaid"),
-      value: statement.unpaid.amount,
+      value: unpaid.amount,
     },
     ...(minimum === undefined
       ? []
@@ -79,7 +82,7 @@ export function PayDialog({
           },
         ]),
   ];
-  const left = statement.unpaid.amount - amount;
+  const left = unpaid.amount - amount;
   return (
     <Dialog open={overlayOpen} size="md" onOpenChange={change}>
       <DialogContent>
