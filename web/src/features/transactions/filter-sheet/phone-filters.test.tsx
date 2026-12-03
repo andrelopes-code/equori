@@ -82,8 +82,6 @@ describe("PhoneFilters", () => {
     });
     expect(document.activeElement).not.toBe(search);
     // The drawer's own footer button closes only the list, so it names the way back.
-    // Review on Slotted issue #258: the second button is the bottom drawer's automatic footer; the
-    // count changes if the unified sheet changes that footer.
     expect(
       screen.getAllByRole("button", { name: "Back to filters" }),
     ).toHaveLength(2);

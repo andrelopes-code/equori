@@ -26,9 +26,6 @@ interface PeriodMenuProps {
 // The period of a phone screen: one button that names the period and opens the choices of the
 // period control, without the steps that would take the row (spec 2026-11-21-mobile-statement,
 // MS11).
-// Review on Slotted issue #258: below 480 px with a coarse pointer this popover is a bottom sheet.
-// When the release unifies the sheet, compare it at 390 px with a bottom drawer: entrance, exit by
-// the scrim and by a pull (#257, #261), a pull from the body (#239) and the footer.
 export function PeriodMenu({ value, onChange }: PeriodMenuProps) {
   const t = useT();
   const [locale] = useAppLocale();

@@ -10,9 +10,6 @@ import { compactQuery, useMediaQuery } from "@/ui/runtime/use-media-query";
 
 // The view the sheet is read in. From 600 px every control stands in the bar; below it the bar
 // keeps the date and one button that opens the rest in a sheet.
-// Review on Slotted issue #258: below 480 px with a coarse pointer the picker's panel is a bottom
-// sheet. When the release unifies the sheet, compare it at 390 px with a bottom drawer: entrance,
-// exit by the scrim and by a pull (#257, #261), a pull from the body and the footer.
 export function SheetBar(props: SheetBarProps) {
   const t = useT();
   const compact = useMediaQuery(compactQuery);
