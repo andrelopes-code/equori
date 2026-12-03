@@ -29,7 +29,7 @@
     }
   }
 
-  /* Workaround for Slotted issue #242: on a touch screen the theme raises every control to 44 px and keeps the sides of the density, 10 px in the compact one, so buttons, menu items and fields read squeezed. A control takes the height and sides of a native one (Material 3 draws a 40 dp button), in every density; 36 px and up stays well above the 24 px target of WCAG 2.5.8. The theme's own rules cannot reach the root, so the tokens sit here, on the root and on each nested density that restates them. */
+  /* Owner decision, 2026-12-03: on a touch screen a control takes the height and sides of a native one (Material 3 draws a 40 dp button), in every density; 36 px and up stays above the 24 px target of WCAG 2.5.8. Slotted 0.1.0-beta.46 (#242) widens the sides of md and lg controls on a coarse pointer and keeps them 44 px tall; these six tokens keep 36, 40 and 44 px. The theme's own rules cannot reach the root, so the tokens sit here, on the root and on each nested density that restates them. */
   @media (pointer: coarse) {
     html,
     [data-slotted-density] {
