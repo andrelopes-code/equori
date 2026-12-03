@@ -82,6 +82,7 @@ export function StatementPage() {
         statementId={statementId}
         statement={s}
         around={around}
+        scale={sc}
         onDialog={setDialog}
       />
       <PageBody>

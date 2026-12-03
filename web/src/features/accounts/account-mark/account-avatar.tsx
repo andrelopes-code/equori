@@ -21,6 +21,7 @@ export function AccountAvatar({
   size = "md",
   plastic = false,
   step = false,
+  room = false,
 }: {
   account: Pick<
     Account,
@@ -31,6 +32,8 @@ export function AccountAvatar({
   plastic?: boolean;
   // The mark steps down in a narrow list (AccountMark).
   step?: boolean;
+  // The card badge's room past the mark (AccountMark).
+  room?: boolean;
 }) {
   const api = useApi();
   const institutions = useQuery(institutionsQuery(api));
@@ -56,6 +59,7 @@ export function AccountAvatar({
       disabled={account.closed_on !== undefined}
       plastic={plastic}
       step={step}
+      room={room}
     />
   );
 }

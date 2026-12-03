@@ -19,7 +19,8 @@ interface AccountHeaderActionsProps {
 }
 
 // The actions of an account's page, from the lightest to the primary, then the menu. A property's
-// primary is "Revalue" and its new transaction moves to the menu (K9).
+// primary is "Revalue" and its new transaction moves to the menu (K9). Below 600 px the row keeps
+// the menu alone: a labelled action takes the width of the account's name.
 export function AccountHeaderActions({
   account,
   compact,
@@ -80,10 +81,10 @@ export function AccountHeaderActions({
           )}
         </>
       )}
-      {!closed && property && (
+      {!closed && !compact && property && (
         <Button onClick={actions.recordBalance}>{t("property.revalue")}</Button>
       )}
-      {!closed && !property && (
+      {!closed && !compact && !property && (
         <Button
           start={
             <Icon size="sm">

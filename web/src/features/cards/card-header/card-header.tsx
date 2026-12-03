@@ -4,6 +4,7 @@ import {
   PageHeaderActions,
   PageHeaderHeading,
   PageHeaderMarks,
+  PageHeaderNotice,
   PageHeaderSubheading,
   PageHeaderTitle,
   PageHeaderTitleArea,
@@ -23,7 +24,8 @@ import {
   statementStatusWords,
 } from "@/features/cards/model/statement-words";
 import { HelpLink } from "@/features/help";
-import { useT } from "@/i18n/i18n-provider";
+import { formatDate } from "@/i18n/format";
+import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import {
   compactQuery,
   useMediaQuery,
@@ -35,7 +37,8 @@ type Account = components["schemas"]["Account"];
 type Statement = components["schemas"]["StatementSummary"];
 
 // RP-01: the card's mark, its name, the state of the statement purchases go on, where it is held
-// and its cards; its tabs of related records (RP-03).
+// and its cards; its tabs of related records (RP-03). Below 600 px the row keeps the menu, which
+// takes the labelled actions and the help, and a closed card is a notice with its reopening.
 export function CardHeader({
   account,
   institution,
@@ -60,14 +63,28 @@ export function CardHeader({
   onReopen: () => void;
 }) {
   const t = useT();
+  const [locale] = useAppLocale();
   const navigate = useNavigate();
   const wide = useMediaQuery(wideQuery);
   const compact = useMediaQuery(compactQuery);
   const closed = account.closed_on !== undefined;
-  const where = [
-    institution,
-    ...lastFours.map((digits) => t("card.masked", { digits })),
-  ].filter((p) => p !== undefined);
+  // Below 600 px two or more plastic cards are counted, so the line keeps one line at 320 px.
+  const cards =
+    compact && lastFours.length > 1
+      ? [t("kindPanel.countManyCard", { count: lastFours.length })]
+      : lastFours.map((digits) => t("card.masked", { digits }));
+  const where = [institution, ...cards].filter((p) => p !== undefined);
+  const pay =
+    closed || unpaid === undefined
+      ? undefined
+      : () => {
+          void navigate({
+            to: "/cards/$accountId/statements/$statementId",
+            params: { accountId: account.id, statementId: unpaid.id },
+            search: { pay: true },
+          });
+        };
+
   return (
     <PageHeader size="lg">
       <PageHeaderTitleArea>
@@ -78,7 +95,11 @@ export function CardHeader({
         )}
         <PageHeaderTitleRow>
           <PageHeaderVisual>
-            <AccountAvatar account={account} size="lg" />
+            <AccountAvatar
+              account={account}
+              size={compact ? "md" : "lg"}
+              room
+            />
           </PageHeaderVisual>
           <PageHeaderTitle>
             <PageHeaderHeading>{account.name}</PageHeaderHeading>
@@ -96,13 +117,11 @@ export function CardHeader({
               )}
             </PageHeaderMarks>
             {where.length > 0 && (
-              <PageHeaderSubheading className="ml-3">
-                {where.join(" · ")}
-              </PageHeaderSubheading>
+              <PageHeaderSubheading>{where.join(" · ")}</PageHeaderSubheading>
             )}
           </PageHeaderTitle>
           <PageHeaderActions>
-            <HelpLink page="installments" />
+            {!compact && <HelpLink page="installments" />}
             {!closed && !compact && (
               <Button
                 variant="outline"
@@ -112,32 +131,31 @@ export function CardHeader({
                 {t("card.installmentPurchase")}
               </Button>
             )}
-            {!closed && unpaid !== undefined && (
-              <Button
-                onClick={() => {
-                  void navigate({
-                    to: "/cards/$accountId/statements/$statementId",
-                    params: {
-                      accountId: account.id,
-                      statementId: unpaid.id,
-                    },
-                    search: { pay: true },
-                  });
-                }}
-              >
-                {t("card.payStatement")}
-              </Button>
+            {!compact && pay !== undefined && (
+              <Button onClick={pay}>{t("card.payStatement")}</Button>
             )}
             <CardMenu
               account={account}
               closed={closed}
               compact={compact}
               onInstallments={onInstallments}
+              onPay={compact ? pay : undefined}
               onClose={onClose}
               onReopen={onReopen}
             />
           </PageHeaderActions>
         </PageHeaderTitleRow>
+        {compact && account.closed_on !== undefined && (
+          <PageHeaderNotice
+            tone="secondary"
+            value={t("account.notice.reopen")}
+            onClick={onReopen}
+          >
+            {t("card.notice.closed", {
+              date: formatDate(account.closed_on, locale),
+            })}
+          </PageHeaderNotice>
+        )}
       </PageHeaderTitleArea>
       <CardHeaderTabs tab={tab} onTab={onTab} />
     </PageHeader>

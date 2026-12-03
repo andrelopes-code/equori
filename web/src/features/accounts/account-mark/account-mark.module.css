@@ -127,6 +127,12 @@
     object-fit: contain;
   }
 
+  /* The badge stands 26 % of the side past the mark's end (below); a mark beside a text keeps
+     that room. */
+  .mark[data-room] {
+    margin-inline-end: calc(var(--mark-size) * 0.26);
+  }
+
   /* A credit card carries a small card over the plate's corner: the ID-1 ratio, 70 % of the side
      wide, tilted 8 degrees as if laid on the plate, cut from it by a ring of the surface. The
      body is the ink stepped darker along the diagonal, under a brushed grain, a band of light

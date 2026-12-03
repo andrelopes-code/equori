@@ -2,6 +2,7 @@ import {
   PageHeader,
   PageHeaderHeading,
   PageHeaderMarks,
+  PageHeaderNotice,
   PageHeaderSubheading,
   PageHeaderTitle,
   PageHeaderTitleArea,
@@ -38,7 +39,9 @@ export interface TabEntry {
 }
 
 // RP-01: the record's visual, its name, its kind and its health, one line naming where it is
-// held, and its tabs of related records (RP-03).
+// held, and its tabs of related records (RP-03). Below 600 px the header draws no marks: the kind
+// joins the line, the line keeps the facts that fit on one, and a closed account is a notice with
+// its reopening (owner, 2026-12-01).
 export function AccountHeader({
   account,
   institution,
@@ -74,16 +77,19 @@ export function AccountHeader({
   const balanceAccount =
     account.class === "asset" || account.class === "liability";
   const where = [
+    compact && account.kind !== undefined
+      ? t(kindTitle[account.kind])
+      : undefined,
     institution?.name,
     external?.number_last4 === undefined
       ? undefined
       : t("account.lastFour", { digits: external.number_last4 }),
-    external?.last_synced_on === undefined
+    compact || external?.last_synced_on === undefined
       ? undefined
       : t("account.syncedOn", {
           date: formatDate(external.last_synced_on, locale),
         }),
-    closed && account.closed_on !== undefined
+    !compact && account.closed_on !== undefined
       ? t("account.closedOn", { date: formatDate(account.closed_on, locale) })
       : undefined,
   ].filter((part): part is string => part !== undefined);
@@ -98,7 +104,7 @@ export function AccountHeader({
         )}
         <PageHeaderTitleRow>
           <PageHeaderVisual>
-            <AccountAvatar account={account} size="lg" />
+            <AccountAvatar account={account} size={compact ? "md" : "lg"} />
           </PageHeaderVisual>
           <PageHeaderTitle>
             <PageHeaderHeading>{account.name}</PageHeaderHeading>
@@ -131,6 +137,17 @@ export function AccountHeader({
             onImportFile={onImportFile}
           />
         </PageHeaderTitleRow>
+        {compact && account.closed_on !== undefined && (
+          <PageHeaderNotice
+            tone="secondary"
+            value={t("account.notice.reopen")}
+            onClick={onReopen}
+          >
+            {t("account.notice.closed", {
+              date: formatDate(account.closed_on, locale),
+            })}
+          </PageHeaderNotice>
+        )}
       </PageHeaderTitleArea>
       <AccountHeaderTabs tabs={tabs} current={current} onTab={onTab} />
       <HeaderProgress loading={refreshing} />

@@ -1,10 +1,5 @@
-import { Button, IconButton } from "@slotted/react/button";
-import { ButtonGroup } from "@slotted/react/button-group";
-import { Glyph, Icon } from "@slotted/react/icon";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@slotted/react/menu";
 import {
   PageHeader,
-  PageHeaderActions,
   PageHeaderHeading,
   PageHeaderMarks,
   PageHeaderSubheading,
@@ -19,47 +14,62 @@ import { Link as RouterLink } from "@tanstack/react-router";
 import type { components } from "@/api/schema.gen";
 import { errorText } from "@/api/problem";
 import { useRemoveStatementFacts } from "@/features/cards/api";
-import { StatementStep } from "@/features/cards/statement-header/statement-step";
+import { StatementActions } from "@/features/cards/statement-header/statement-actions";
+import { statementCommands } from "@/features/cards/statement-header/statement-commands";
+import { StatementNotice } from "@/features/cards/statement-header/statement-notice";
 import {
   statementStatusTone,
   statementStatusWords,
 } from "@/features/cards/model/statement-words";
-import { HelpLink } from "@/features/help";
-import { formatDate, formatMonthTitle } from "@/i18n/format";
+import {
+  formatDate,
+  formatDayMonthNumeric,
+  formatMonthSlashYear,
+  formatMonthTitle,
+} from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { PageBack } from "@/ui/navigation/page-back";
+import { compactQuery, useMediaQuery } from "@/ui/runtime/use-media-query";
 
 type Statement = components["schemas"]["StatementDetail"];
 
 export type StatementDialog = "pay" | "finance" | "reconcile" | "facts";
-
-const owing = new Set(["closed", "partially_paid", "overdue"]);
 
 interface StatementHeaderProps {
   accountId: string;
   statementId: string;
   statement: Statement | undefined;
   around: { previous?: string; next?: string };
+  scale: (code: string) => number;
   onDialog: (dialog: StatementDialog) => void;
 }
 
 // The statement's title, state and terms, the steps to its neighbours, and the commands its
-// state allows.
+// state allows. Below 600 px the month and the terms take their short forms, and what the
+// statement owes is a notice that opens the payment (spec 2026-12-03-phone-page-header-design, PH4).
 export function StatementHeader({
   accountId,
   statementId,
   statement: s,
   around,
+  scale,
   onDialog,
 }: StatementHeaderProps) {
   const t = useT();
   const [locale] = useAppLocale();
   const remove = useRemoveStatementFacts();
+  const compact = useMediaQuery(compactQuery);
+
+  const dates = compact ? formatDayMonthNumeric : formatDate;
 
   function handleRemoveFacts() {
     remove.mutateAsync(statementId).catch((caught: unknown) => {
       toast.show({ tone: "danger", title: errorText(caught, t) });
     });
+  }
+
+  function handlePay() {
+    onDialog("pay");
   }
 
   return (
@@ -81,8 +91,11 @@ export function StatementHeader({
             <PageHeaderHeading>
               {s === undefined
                 ? t("statement.title")
-                : t("statement.titleOf", {
-                    month: formatMonthTitle(s.reference, locale),
+                : t(compact ? "statement.titleShort" : "statement.titleOf", {
+                    month: (compact ? formatMonthSlashYear : formatMonthTitle)(
+                      s.reference,
+                      locale,
+                    ),
                   })}
             </PageHeaderHeading>
             {s !== undefined && (
@@ -99,102 +112,26 @@ export function StatementHeader({
             )}
             {s !== undefined && (
               <PageHeaderSubheading>
-                {t("cards.closesDue", {
-                  closing: formatDate(s.closing_date, locale),
-                  due: formatDate(s.due_date, locale),
+                {t(compact ? "card.cycleLine" : "cards.closesDue", {
+                  closing: dates(s.closing_date, locale),
+                  due: dates(s.due_date, locale),
                 })}
               </PageHeaderSubheading>
             )}
           </PageHeaderTitle>
-          <PageHeaderActions>
-            <ButtonGroup
-              aria-label={t("statement.steps")}
-              variant="outline"
-              tone="secondary"
-            >
-              <StatementStep
-                accountId={accountId}
-                statementId={around.previous}
-                label={t("statement.previous")}
-                direction="previous"
-              />
-              <StatementStep
-                accountId={accountId}
-                statementId={around.next}
-                label={t("statement.next")}
-                direction="next"
-              />
-            </ButtonGroup>
-            <HelpLink page="statement" />
-            {s !== undefined && owing.has(s.status) && (
-              <Button
-                variant="outline"
-                tone="secondary"
-                onClick={() => {
-                  onDialog("finance");
-                }}
-              >
-                {t("statement.finance")}
-              </Button>
-            )}
-            {s !== undefined && owing.has(s.status) && !s.reconciled && (
-              <Button
-                variant="outline"
-                tone="secondary"
-                onClick={() => {
-                  onDialog("reconcile");
-                }}
-              >
-                {t("statement.reconcile")}
-              </Button>
-            )}
-            {s !== undefined && s.status !== "financed" && (
-              <Button
-                variant="outline"
-                tone="secondary"
-                onClick={() => {
-                  onDialog("facts");
-                }}
-              >
-                {t("statement.facts")}
-              </Button>
-            )}
-            {s !== undefined &&
-              s.status !== "financed" &&
-              s.status !== "paid" && (
-                <Button
-                  onClick={() => {
-                    onDialog("pay");
-                  }}
-                >
-                  {t("statement.pay")}
-                </Button>
-              )}
-            {s?.institution?.source === "owner" && (
-              <Menu>
-                <MenuTrigger
-                  render={(props) => (
-                    <IconButton
-                      {...props}
-                      variant="ghost"
-                      tone="secondary"
-                      aria-label={t("account.more")}
-                    >
-                      <Icon>
-                        <Glyph name="ellipsis" />
-                      </Icon>
-                    </IconButton>
-                  )}
-                />
-                <MenuContent>
-                  <MenuItem tone="danger" onSelect={handleRemoveFacts}>
-                    {t("statement.removeFacts")}
-                  </MenuItem>
-                </MenuContent>
-              </Menu>
-            )}
-          </PageHeaderActions>
+          <StatementActions
+            accountId={accountId}
+            around={around}
+            commands={statementCommands(s)}
+            compact={compact}
+            removable={s?.institution?.source === "owner"}
+            onDialog={onDialog}
+            onRemoveFacts={handleRemoveFacts}
+          />
         </PageHeaderTitleRow>
+        {compact && s !== undefined && (
+          <StatementNotice statement={s} scale={scale} onPay={handlePay} />
+        )}
       </PageHeaderTitleArea>
     </PageHeader>
   );

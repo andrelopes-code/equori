@@ -18,6 +18,7 @@ export function AccountMark({
   disabled = false,
   plastic = false,
   step = false,
+  room = false,
 }: {
   shape: AccountShape;
   // The institution's name, else the account's: the source of the monogram.
@@ -36,6 +37,8 @@ export function AccountMark({
   // In a list narrower than 22rem the mark steps down to the small size, so the names beside it
   // keep their words (spec 2026-12-01-phone-accounts-design, PA8).
   step?: boolean;
+  // The mark keeps the room its card badge takes past its box, beside a text it would cover.
+  room?: boolean;
 }) {
   const ring = shape === "circle" && progress !== undefined;
 
@@ -62,6 +65,7 @@ export function AccountMark({
       data-step={step || undefined}
       data-color={color}
       data-ring={ring || undefined}
+      data-room={(room && shape === "card") || undefined}
       data-disabled={disabled || undefined}
       aria-hidden="true"
     >

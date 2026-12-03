@@ -64,7 +64,7 @@ export function AccountHeaderMenu({
         )}
       />
       <MenuContent>
-        {!closed && property && (
+        {!closed && (property || compact) && (
           <MenuItem onSelect={actions.newTransaction}>
             {t("account.newTransaction")}
           </MenuItem>

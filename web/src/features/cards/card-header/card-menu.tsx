@@ -19,6 +19,8 @@ interface CardMenuProps {
   account: Account;
   closed: boolean;
   compact: boolean;
+  // The statement to pay, when the header has no room for its button.
+  onPay?: (() => void) | undefined;
   onInstallments: () => void;
   onClose: () => void;
   onReopen: () => void;
@@ -29,6 +31,7 @@ export function CardMenu({
   account,
   closed,
   compact,
+  onPay,
   onInstallments,
   onClose,
   onReopen,
@@ -36,6 +39,7 @@ export function CardMenu({
   const t = useT();
   const navigate = useNavigate();
   const served = useServed();
+  const help = { to: "/help/$page", params: { page: "installments" } } as const;
 
   const accountEdit = {
     to: "/accounts/$id/edit",
@@ -59,6 +63,9 @@ export function CardMenu({
         )}
       />
       <MenuContent>
+        {onPay !== undefined && (
+          <MenuItem onSelect={onPay}>{t("card.payStatement")}</MenuItem>
+        )}
         {compact && !closed && (
           <MenuItem onSelect={onInstallments}>
             {t("card.installmentPurchase")}
@@ -98,6 +105,15 @@ export function CardMenu({
         >
           {t("account.viewTransactions")}
         </MenuItem>
+        {compact && served(help) && (
+          <MenuItem
+            onSelect={() => {
+              void navigate(help);
+            }}
+          >
+            {t("help.screen")}
+          </MenuItem>
+        )}
         <MenuSeparator />
         {closed ? (
           <MenuItem onSelect={onReopen}>{t("account.reopen")}</MenuItem>
