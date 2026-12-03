@@ -2252,18 +2252,6 @@
       --slotted-table-header-surface: var(--slotted-ground);
     }
 
-    [data-presentation="sheet"][data-sheet] > [data-sheet-panel] > [data-part="header"] {
-      z-index: 2;
-    }
-
-    [data-presentation="sheet"][data-sheet] > [data-sheet-panel] > [data-part="grip"] {
-      z-index: 3;
-    }
-
-    [data-presentation="sheet"][data-sheet] [data-part="group-label"][data-stuck] {
-      translate: 0 -1px;
-    }
-
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {
       --slotted-card-background: color-mix(in oklab, var(--slotted-text) 3%, transparent);
       --slotted-card-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);

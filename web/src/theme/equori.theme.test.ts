@@ -460,18 +460,3 @@ test("a page container keeps a 16 px inset below 600 px", () => {
     "var(--slotted-space-6)",
   );
 });
-
-test("a sheet's header stands over its stuck group label, which moves 1 px under it", () => {
-  assert.match(
-    css,
-    /\[data-sheet-panel\] > \[data-part="header"\] \{\s*z-index: 2;/,
-  );
-  assert.match(
-    css,
-    /\[data-sheet-panel\] > \[data-part="grip"\] \{\s*z-index: 3;/,
-  );
-  assert.match(
-    css,
-    /\[data-part="group-label"\]\[data-stuck\] \{\s*translate: 0 -1px;/,
-  );
-});
