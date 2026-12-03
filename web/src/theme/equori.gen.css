@@ -1395,6 +1395,8 @@
       --slotted-control-height-sm: max(30px, var(--slotted-target-comfortable));
       --slotted-control-height-md: max(34px, var(--slotted-target-comfortable));
       --slotted-control-height-lg: max(38px, var(--slotted-target-comfortable));
+      --slotted-control-padding-inline-md: max(13px, calc(max(34px, var(--slotted-target-comfortable)) * 0.4));
+      --slotted-control-padding-inline-lg: max(16px, calc(max(38px, var(--slotted-target-comfortable)) * 0.4));
     }
 
     [data-slotted-theme="equori"][data-slotted-density="compact"],
@@ -1402,6 +1404,8 @@
       --slotted-control-height-sm: max(26px, var(--slotted-target-comfortable));
       --slotted-control-height-md: max(28px, var(--slotted-target-comfortable));
       --slotted-control-height-lg: max(32px, var(--slotted-target-comfortable));
+      --slotted-control-padding-inline-md: max(10px, calc(max(28px, var(--slotted-target-comfortable)) * 0.4));
+      --slotted-control-padding-inline-lg: max(12px, calc(max(32px, var(--slotted-target-comfortable)) * 0.4));
     }
 
     [data-slotted-theme="equori"][data-slotted-density="dense"],
@@ -1409,6 +1413,8 @@
       --slotted-control-height-sm: max(24px, var(--slotted-target-comfortable));
       --slotted-control-height-md: max(26px, var(--slotted-target-comfortable));
       --slotted-control-height-lg: max(30px, var(--slotted-target-comfortable));
+      --slotted-control-padding-inline-md: max(8px, calc(max(26px, var(--slotted-target-comfortable)) * 0.4));
+      --slotted-control-padding-inline-lg: max(10px, calc(max(30px, var(--slotted-target-comfortable)) * 0.4));
     }
   }
 
