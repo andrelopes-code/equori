@@ -576,6 +576,7 @@ describe("desktop column", () => {
       catalogEn["more.scheme"],
       catalogEn["more.density"],
       catalogEn["more.language"],
+      catalogEn["more.github"],
       catalogEn["more.logout"],
     ]);
   });
