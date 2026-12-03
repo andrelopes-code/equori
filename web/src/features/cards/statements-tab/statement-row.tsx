@@ -17,8 +17,8 @@ export interface StatementRowProps {
 
 // One statement on a phone: the month and the amount, and one line only when there is something
 // to say (spec 2026-12-01-phone-statements-design, PS4, PS6).
-// Workaround for Slotted issue #251: a ListItem keeps its descriptions in the title's column,
-// and this row's second line runs under the amount, so a warning keeps one line at 320 px.
+// Workaround for Slotted issue #266: a ListItem with a meta line (#251) taller than its two lines
+// stretches both rows, so the month and its line stand apart instead of centred together.
 export function StatementRow({
   title,
   amount,

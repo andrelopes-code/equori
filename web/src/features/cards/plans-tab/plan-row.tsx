@@ -14,7 +14,8 @@ export interface PlanRowProps {
 
 // One plan on a phone: the purchase and its installment, then where it stands; the row opens the
 // plan's drawer (spec 2026-12-01-phone-plans-design, PP3, PP4).
-// Workaround for Slotted issue #251: a ListItem keeps its descriptions in the title's column.
+// Workaround for Slotted issue #266: a ListItem with a meta line (#251) taller than its two lines
+// stretches both rows, so the plan's name and its line stand apart instead of centred together.
 export function PlanRow({
   title,
   amount,
