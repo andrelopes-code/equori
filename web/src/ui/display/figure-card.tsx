@@ -81,6 +81,8 @@ export function FigureCard(props: FigureCardProps) {
         {delta !== undefined && <StatCardDelta />}
       </StatCardFigure>
       {trend !== undefined && <StatCardTrend>{trend}</StatCardTrend>}
+      {/* Review on Slotted issue #274: StatCardGroup's panel reads the comparison inside
+          StatCardFigure; it moves there with the panel. */}
       {/* A card with no value draws its note as the message only: the family keeps a comparison
           of an empty card in the page, hidden, and the words would stand twice. */}
       {empty ? (

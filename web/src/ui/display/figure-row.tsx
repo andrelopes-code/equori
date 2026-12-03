@@ -8,8 +8,8 @@ import styles from "@/ui/display/figure-rows.module.css";
 
 // A figure as a row of the phone panel; the stylesheet chooses the lead among the rows (spec
 // 2026-12-01-phone-figures-design, PF2 to PF7).
-// Workaround for Slotted issue #265: StatCardGroup's panel form (#247) draws a lead without a delta
-// with the row's areas, its label over its value.
+// Workaround for Slotted issue #274: StatCardGroup's panel form (#247) draws a row's symbol and
+// cents at the delta's size, so a row's amount reads in two sizes.
 export function FigureRow({
   label,
   value,
