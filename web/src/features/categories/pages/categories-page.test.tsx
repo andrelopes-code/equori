@@ -445,7 +445,7 @@ describe("CategoriesPage", () => {
     });
     const card = await figureCard(catalogEn["category.kpi.spent"]);
     expect(within(card).getByText(moneyValue("R$400.00"))).toBeInTheDocument();
-    expect(within(card).getByText("-20%")).toBeInTheDocument();
+    expect(within(card).getByText("−20%")).toBeInTheDocument();
     expect(within(card).getByText("R$500.00 in august")).toBeInTheDocument();
   });
 
@@ -736,8 +736,11 @@ describe("CategoriesPage", () => {
     const dialog = await screen.findByRole("alertdialog");
     const picker = within(dialog).getByRole("combobox");
     await userEvent.type(picker, "Groc");
+    // The list keeps the previous answer until the one for "Groc" arrives.
     await waitFor(() => {
-      expect(within(dialog).getAllByRole("option").length).toBeGreaterThan(0);
+      expect(within(dialog).getAllByRole("option")[0]).toHaveTextContent(
+        /Groc/,
+      );
     });
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await userEvent.click(

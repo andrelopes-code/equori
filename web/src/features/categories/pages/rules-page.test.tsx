@@ -260,8 +260,9 @@ describe("RulesPage", () => {
     });
     await userEvent.click(picker);
     await userEvent.type(picker, "Ride");
+    // The list keeps the previous answer until the one for "Ride" arrives.
     await waitFor(() => {
-      expect(screen.getAllByRole("option").length).toBeGreaterThan(0);
+      expect(screen.getAllByRole("option")[0]).toHaveTextContent(/Ride/);
     });
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await waitFor(() => {
