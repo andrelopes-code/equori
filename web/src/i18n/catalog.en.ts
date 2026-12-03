@@ -3204,7 +3204,6 @@ export const catalogEn = {
   "overview.attention.reviewUncategorized": "Uncategorized",
   "overview.block.edit": "Edit layout",
   "overview.block.label": "Overview blocks",
-  "overview.block.stackedStatus": "Tap a widget's handle to hide it.",
   "overview.release":
     "Version {version} of equori is available. This instance runs {current}.",
   "overview.release.notes": "See what changed",

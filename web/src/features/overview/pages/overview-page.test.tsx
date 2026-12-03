@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { catalogEn } from "@/i18n/catalog.en";
 import { formatDate } from "@/i18n/format";
@@ -440,6 +440,7 @@ describe("overview page", () => {
   // A layout arranged at the desk left the phone's figures in its gaps: on a phone the widgets
   // stand in the page's order, and the edit mode only hides and shows them.
   it("keeps the page's order on a phone whatever the desk stored", async () => {
+    measureGrid(358);
     const stored = JSON.stringify({
       v: 2,
       items: [
@@ -500,6 +501,7 @@ describe("overview page", () => {
   });
 
   it("offers only Hide for a widget on a phone", async () => {
+    measureGrid(358);
     await renderApp("/", { fetch: api(), width: 390 });
     await userEvent.click(
       await screen.findByRole("button", {
@@ -514,10 +516,7 @@ describe("overview page", () => {
 
     expect(screen.queryByRole("menuitem", { name: /Move up/ })).toBeNull();
     expect(screen.queryByRole("menuitem", { name: /Wider/ })).toBeNull();
-    // A phone has no Alt or Shift and nothing moves there: the edit bar says what a tap does.
-    expect(
-      screen.getByText(catalogEn["overview.block.stackedStatus"]),
-    ).toBeInTheDocument();
+    // A phone has no Alt or Shift and nothing moves there.
     expect(screen.queryByText(/Alt with an arrow/)).toBeNull();
     // The attention list neither moves nor hides: on a phone it has no handle.
     expect(
@@ -1198,3 +1197,17 @@ describe("OverviewPage links on a phone (ADR 027, S6)", () => {
     expect(document.querySelectorAll(desktopOnly).length).toBeGreaterThan(0);
   });
 });
+
+// jsdom lays nothing out, so the dashboard grid reads a width of 0 and stays in its expanded class;
+// the grid reads its own clientWidth once it mounts.
+function measureGrid(width: number) {
+  const spy = vi
+    .spyOn(HTMLElement.prototype, "clientWidth", "get")
+    .mockImplementation(function (this: HTMLElement) {
+      return this.dataset.ui === "dashboard-grid" ? width : 0;
+    });
+
+  onTestFinished(() => {
+    spy.mockRestore();
+  });
+}

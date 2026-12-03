@@ -3236,7 +3236,6 @@ export const catalogPtBR: Catalog = {
   "overview.attention.reviewUncategorized": "Sem categoria",
   "overview.block.edit": "Editar layout",
   "overview.block.label": "Blocos da visão geral",
-  "overview.block.stackedStatus": "Toque na alça de um widget para ocultá-lo.",
   "overview.release":
     "A versão {version} do equori está disponível. Esta instância está na {current}.",
   "overview.release.notes": "Ver o que mudou",
