@@ -13,7 +13,15 @@ export interface GridHolding extends Holding {
 
 // PC7: what every reader needs shows first; the rest waits under the column manager.
 export const defaultColumnState = {
-  hidden: ["quantity", "averageCost", "cost", "price", "priceDate", "account"],
+  hidden: [
+    "quantity",
+    "averageCost",
+    "cost",
+    "price",
+    "priceDate",
+    "account",
+    "day",
+  ],
 };
 
 const amount = (value: unknown) => (typeof value === "number" ? value : 0);
@@ -198,6 +206,16 @@ export function holdingsColumns({
       kind: "number",
       numeric: true,
       width: 220,
+      aggregate: sum,
+      format: signed,
+    },
+    {
+      id: "day",
+      label: t("holdings.day"),
+      accessor: (h) => h.day ?? null,
+      kind: "number",
+      numeric: true,
+      width: 180,
       aggregate: sum,
       format: signed,
     },

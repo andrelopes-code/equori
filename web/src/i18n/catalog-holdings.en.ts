@@ -8,6 +8,7 @@ export const holdingsEn = {
   "holdings.gain": "Gain or loss",
   "holdings.gain.note": "On {cost} invested, without income",
   "holdings.gain.mixed": "{count} in another currency left out",
+  "holdings.day": "Result of the day",
   "holdings.total": "Total result",
   "holdings.total.note": "Sales {realized} · income {income}",
   "holdings.total.outside": "{amounts} in another currency left out",

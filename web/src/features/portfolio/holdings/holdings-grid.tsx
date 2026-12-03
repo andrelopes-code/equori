@@ -9,6 +9,7 @@ import { Text } from "@slotted/react/typography";
 import { useCallback, useMemo, useState } from "react";
 
 import type { components } from "@/api/schema.gen";
+import { HoldingDayCell } from "@/features/portfolio/holdings/holding-day-cell";
 import { HoldingGainCell } from "@/features/portfolio/holdings/holding-gain-cell";
 import { HoldingNameCell } from "@/features/portfolio/holdings/holding-name-cell";
 import { HoldingTotalCell } from "@/features/portfolio/holdings/holding-total-cell";
@@ -64,6 +65,9 @@ export function HoldingsGrid({
       ),
       gain: ({ row }: { row: GridHolding }) => (
         <HoldingGainCell holding={row} valueIn={valueIn} />
+      ),
+      day: ({ row }: { row: GridHolding }) => (
+        <HoldingDayCell holding={row} valueIn={valueIn} />
       ),
       total: ({ row }: { row: GridHolding }) => (
         <HoldingTotalCell holding={row} valueIn={valueIn} />

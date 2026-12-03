@@ -10,6 +10,7 @@ export const holdingsPtBR: Record<keyof typeof holdingsEn, string> = {
   "holdings.gain": "Lucro ou prejuízo",
   "holdings.gain.note": "Sobre {cost} investidos, sem contar proventos",
   "holdings.gain.mixed": "{count} em outra moeda fora da conta",
+  "holdings.day": "Resultado do dia",
   "holdings.total": "Resultado total",
   "holdings.total.note": "Vendas {realized} · proventos {income}",
   "holdings.total.outside": "{amounts} em outra moeda fora da conta",

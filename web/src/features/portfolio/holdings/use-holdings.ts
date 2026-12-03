@@ -4,18 +4,24 @@ import { useMemo } from "react";
 import { useApi } from "@/api/api-context";
 import { accountsQuery, positionsQuery } from "@/features/accounts";
 import { valuedBalanceQuery } from "@/features/portfolio/api";
+import { withDayResults } from "@/features/portfolio/model/day-result";
 import {
   brokerageCashAccounts,
   buildHoldings,
   holdingsSummary,
 } from "@/features/portfolio/model/portfolio-holdings";
 import { instrumentsQuery } from "@/features/setup";
+import { shiftDate } from "@/i18n/format";
 
 // The rows of the portfolio at a date: positions, the brokerage cash and their one total.
 export function useHoldings(date: string, valueIn: string | undefined) {
   const api = useApi();
   const positions = useQuery({
     ...positionsQuery(api, date, valueIn),
+    enabled: valueIn !== undefined,
+  });
+  const previous = useQuery({
+    ...positionsQuery(api, shiftDate(date, -1), valueIn),
     enabled: valueIn !== undefined,
   });
   const accounts = useQuery(accountsQuery(api));
@@ -44,16 +50,31 @@ export function useHoldings(date: string, valueIn: string | undefined) {
     }),
   });
 
-  const holdings = useMemo(
-    () =>
-      buildHoldings({
-        positions: positions.data ?? [],
-        accounts: accounts.data ?? [],
-        instruments: instruments.data?.items ?? [],
-        cash: cash.balances,
-      }),
-    [positions.data, accounts.data, instruments.data, cash.balances],
-  );
+  const holdings = useMemo(() => {
+    const rows = buildHoldings({
+      positions: positions.data ?? [],
+      accounts: accounts.data ?? [],
+      instruments: instruments.data?.items ?? [],
+      cash: cash.balances,
+    });
+    const before =
+      previous.data === undefined
+        ? undefined
+        : buildHoldings({
+            positions: previous.data,
+            accounts: accounts.data ?? [],
+            instruments: instruments.data?.items ?? [],
+            cash: [],
+          });
+
+    return withDayResults(rows, before);
+  }, [
+    positions.data,
+    previous.data,
+    accounts.data,
+    instruments.data,
+    cash.balances,
+  ]);
   const summary = useMemo(() => holdingsSummary(holdings), [holdings]);
 
   const pending =
