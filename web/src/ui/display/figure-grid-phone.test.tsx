@@ -23,14 +23,14 @@ describe("FigureGrid", () => {
     expect(figures.querySelectorAll('[data-ui="stat-card"]')).toHaveLength(3);
   });
 
-  it("draws one row per figure on a phone, with no stat card (PF1)", () => {
+  it("draws the figures as one StatCardGroup panel on a phone (PF1)", () => {
     setViewport(390);
 
     renderFigures();
 
     const figures = screen.getByRole("region", { name: "Cards" });
 
-    expect(figures.querySelectorAll('[data-ui="stat-card"]')).toHaveLength(0);
+    expect(figures.querySelectorAll('[data-form="panel"]')).toHaveLength(1);
     expect(within(figures).getAllByRole("group")).toHaveLength(3);
   });
 
@@ -121,7 +121,13 @@ const cases = [
     tone: "danger",
     text: "down −2%",
   },
-  { delta: 0, goodWhen: "up", trend: "flat", tone: "neutral", text: "flat 0%" },
+  {
+    delta: 0,
+    goodWhen: "up",
+    trend: "flat",
+    tone: "neutral",
+    text: "unchanged 0%",
+  },
 ] as const;
 
 function renderFigures({ loading = false, empty = false } = {}) {

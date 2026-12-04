@@ -140,6 +140,24 @@ const listHeightRule = `
 }
 `;
 
+// Workaround for Slotted issue #276: StatCardGroup's panel paints a figure in attention on the tone's
+// surface and leaves its comparison muted. A phone figure states attention in ink alone: its value
+// and its comparison take the tone's text colour, on the panel's own ground (spec
+// 2026-12-01-phone-figures-design, PF5).
+const panelAttentionRule = `
+[data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention] {
+  background-color: transparent;
+}
+
+[data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention="warning"] [data-part="comparison"] {
+  color: var(--slotted-tone-warning-text);
+}
+
+[data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention="danger"] [data-part="comparison"] {
+  color: var(--slotted-tone-danger-text);
+}
+`;
+
 export default extendTheme(
   defaultTheme,
   {
@@ -306,6 +324,12 @@ export default extendTheme(
       "--slotted-chart-header-gap": "0",
       "--slotted-list-item-body-gap": "0",
       "--slotted-stepper-description-gap": "0",
+      // A row of the phone figures reads its amount at one size, weight and ink, symbol and cents
+      // included; the lead keeps them smaller (spec 2026-12-01-phone-figures-design, PF4).
+      "--slotted-stat-card-group-row-unit-font-size": "1em",
+      "--slotted-stat-card-group-row-unit-font-weight":
+        "var(--slotted-font-weight-semibold)",
+      "--slotted-stat-card-group-row-unit-color": "currentColor",
       // A bottom sheet slides in 480 ms and out in 260 ms; 240 ms and 280 ms read abrupt on the way in.
       "--slotted-sheet-slide-duration": "480ms",
       "--slotted-sheet-exit-duration": "260ms",
@@ -324,6 +348,7 @@ export default extendTheme(
       tagInsetRule,
       listHeightRule,
       stickyHeaderRule,
+      panelAttentionRule,
       ...overlayItemRules,
     ],
   },

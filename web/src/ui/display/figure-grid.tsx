@@ -1,9 +1,8 @@
 import { usePageSizeClass } from "@slotted/react/page";
+import { StatCardGroup } from "@slotted/react/stat-card";
 import type { ReactNode } from "react";
 
 import styles from "@/ui/display/figure-grid.module.css";
-import rows from "@/ui/display/figure-rows.module.css";
-import { FigureRowsContext } from "@/ui/display/figure-rows-context";
 
 export interface FigureGridProps {
   label: string;
@@ -18,13 +17,12 @@ export function FigureGrid({ label, children }: FigureGridProps) {
   const compact = usePageSizeClass() === "compact";
 
   return (
-    <FigureRowsContext value={compact}>
-      <section
-        aria-label={label}
-        className={compact ? rows.panel : styles.grid}
-      >
-        {children}
-      </section>
-    </FigureRowsContext>
+    <section aria-label={label} className={compact ? undefined : styles.grid}>
+      {compact ? (
+        <StatCardGroup form="panel">{children}</StatCardGroup>
+      ) : (
+        children
+      )}
+    </section>
   );
 }

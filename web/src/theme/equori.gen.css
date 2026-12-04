@@ -231,6 +231,9 @@
     --slotted-chart-header-gap: 0;
     --slotted-list-item-body-gap: 0;
     --slotted-stepper-description-gap: 0;
+    --slotted-stat-card-group-row-unit-font-size: 1em;
+    --slotted-stat-card-group-row-unit-font-weight: var(--slotted-font-weight-semibold);
+    --slotted-stat-card-group-row-unit-color: currentColor;
     --slotted-sheet-slide-duration: 480ms;
     --slotted-sheet-exit-duration: 260ms;
     --slotted-toast-surface: var(--slotted-surface-material);
@@ -2250,6 +2253,18 @@
 
     [data-ui="table"][data-sticky-header] {
       --slotted-table-header-surface: var(--slotted-ground);
+    }
+
+    [data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention] {
+      background-color: transparent;
+    }
+
+    [data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention="warning"] [data-part="comparison"] {
+      color: var(--slotted-tone-warning-text);
+    }
+
+    [data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention="danger"] [data-part="comparison"] {
+      color: var(--slotted-tone-danger-text);
     }
 
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {

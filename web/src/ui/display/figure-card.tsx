@@ -10,11 +10,8 @@ import {
   StatCardTrend,
   StatCardValue,
 } from "@slotted/react/stat-card";
-import { use } from "react";
 import type { ReactNode } from "react";
 
-import { FigureRow } from "@/ui/display/figure-row";
-import { FigureRowsContext } from "@/ui/display/figure-rows-context";
 import { MoneyValue } from "@/ui/money/money-value";
 import type { MoneyAmount } from "@/ui/money/money-value";
 
@@ -38,23 +35,18 @@ export interface FigureCardProps {
 
 // One figure of a page: a label, a value, the line that says what it counts, and optionally the
 // change from the month before, a trend, and a door to the records. Inside the phone panel of a
-// FigureGrid it is a row (spec 2026-12-01-phone-figures-design, PF1).
-export function FigureCard(props: FigureCardProps) {
-  const asRow = use(FigureRowsContext);
-
-  if (asRow) return <FigureRow {...props} />;
-
-  const {
-    label,
-    value,
-    note,
-    action,
-    delta,
-    trend,
-    goodWhen = "up",
-    attention,
-    loading = false,
-  } = props;
+// FigureGrid the family draws it as a row (spec 2026-12-01-phone-figures-design, PF1).
+export function FigureCard({
+  label,
+  value,
+  note,
+  action,
+  delta,
+  trend,
+  goodWhen = "up",
+  attention,
+  loading = false,
+}: FigureCardProps) {
   const empty = !loading && value === undefined;
 
   return (
@@ -79,17 +71,12 @@ export function FigureCard(props: FigureCardProps) {
           <StatCardValue value={value} />
         )}
         {delta !== undefined && <StatCardDelta />}
+        {/* A card with no value draws its note as the message only: the family keeps a
+            comparison of an empty card in the page, hidden, and the words would stand twice. */}
+        {!empty && <StatCardComparison>{note}</StatCardComparison>}
       </StatCardFigure>
       {trend !== undefined && <StatCardTrend>{trend}</StatCardTrend>}
-      {/* Review on Slotted issue #274: StatCardGroup's panel reads the comparison inside
-          StatCardFigure; it moves there with the panel. */}
-      {/* A card with no value draws its note as the message only: the family keeps a comparison
-          of an empty card in the page, hidden, and the words would stand twice. */}
-      {empty ? (
-        <StatCardMessage>{note}</StatCardMessage>
-      ) : (
-        <StatCardComparison>{note}</StatCardComparison>
-      )}
+      {empty && <StatCardMessage>{note}</StatCardMessage>}
     </StatCard>
   );
 }

@@ -460,3 +460,32 @@ test("a page container keeps a 16 px inset below 600 px", () => {
     "var(--slotted-space-6)",
   );
 });
+
+test("a phone figure in attention keeps the panel's ground and tones its comparison", () => {
+  assert.match(
+    css,
+    /\[data-form="panel"\] > \[data-ui="stat-card"\]\[data-attention\] \{\s*background-color: transparent;/,
+  );
+  for (const tone of ["warning", "danger"]) {
+    assert.match(
+      css,
+      new RegExp(
+        `\\[data-attention="${tone}"\\] \\[data-part="comparison"\\] \\{\\s*color: var\\(--slotted-tone-${tone}-text\\);`,
+      ),
+      tone,
+    );
+  }
+});
+
+test("a phone figure row draws its amount at one size, weight and ink", () => {
+  const tokens: Record<string, string | undefined> = components;
+  assert.equal(tokens["--slotted-stat-card-group-row-unit-font-size"], "1em");
+  assert.equal(
+    tokens["--slotted-stat-card-group-row-unit-font-weight"],
+    "var(--slotted-font-weight-semibold)",
+  );
+  assert.equal(
+    tokens["--slotted-stat-card-group-row-unit-color"],
+    "currentColor",
+  );
+});
