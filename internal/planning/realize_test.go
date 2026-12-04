@@ -101,14 +101,38 @@ func TestScheduleWindowSetsTheMatchDistance(t *testing.T) {
 	}
 }
 
+// A277: a payment to another payee stays unmatched.
 func TestPaymentWithAnotherPayeeStaysUnmatched(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t, "2026-11-01")
 	id := f.rentSchedule()
-	f.pay("2026-11-05", 210000, f.rent, "")
+
+	var agency struct {
+		ID string `json:"id"`
+	}
+	f.h.MustDo(
+		http.MethodPost,
+		"/api/v1/payees",
+		map[string]string{"name": "Agency"},
+		http.StatusCreated,
+		&agency,
+	)
+	f.pay("2026-11-05", 210000, f.rent, agency.ID)
 
 	if o := f.occurrence(id, 1); o.State != "expected" {
 		t.Fatalf("occurrence = %+v, want expected", o)
+	}
+}
+
+// S805 (A277): a payment without a payee realizes the occurrence of a schedule with one.
+func TestS805PaymentWithoutPayeeRealizes(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, "2026-11-01")
+	id := f.rentSchedule()
+	tx := f.pay("2026-11-05", 210000, f.rent, "")
+
+	if o := f.occurrence(id, 1); o.State != "realized" || o.TransactionID != tx {
+		t.Fatalf("occurrence = %+v, want realized by %s", o, tx)
 	}
 }
 

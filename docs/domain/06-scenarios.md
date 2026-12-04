@@ -367,6 +367,10 @@ Amendment A199: the first date of a schedule moves before the current one, on th
 
 Amendment A200: a skipped occurrence becomes expected again, with its identity, its sequence and its date, and its skip reason is cleared. A transaction already recorded on the schedule's account that fits it (A51) realizes it at once. An occurrence that is not skipped is rejected with `occurrence_closed`, one dated on or after the end of the schedule with `schedule_ended`, and one inside a pause with `validation_failed` on `date`. On 2026-11-04, the occurrence of 2026-12-03 of a subscription of 6.00 was skipped by mistake: after the reopen it is expected, and a charge of 6.00 recorded on 2026-12-03 realizes it.
 
+### S805 Payment without a payee
+
+Amendment A277: a transaction without a payee fits a schedule with a payee (A51); one with another payee does not. A bill Rent of 2,100.00 on the 5th to the payee Landlord: a payment of 2,100.00 on 2026-11-05 without a payee realizes the occurrence of 2026-11-05; the same payment to the payee Agency leaves it expected. Tests `TestS805PaymentWithoutPayeeRealizes` and `TestPaymentWithAnotherPayeeStaysUnmatched`.
+
 ## 6.9 Views
 
 ### S30 Accrual and cash views of a card statement (G1)

@@ -50,7 +50,8 @@ func Fits(t Transaction, c Candidate) bool {
 		return false
 	}
 
-	if s.PayeeID != uuid.Nil && t.PayeeID != s.PayeeID {
+	// A277: a transaction without a payee fits; one with another payee does not.
+	if s.PayeeID != uuid.Nil && t.PayeeID != uuid.Nil && t.PayeeID != s.PayeeID {
 		return false
 	}
 
