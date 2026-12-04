@@ -125,6 +125,22 @@ test("the sticky header of a table is opaque and an unpinned header stays transp
   );
 });
 
+// An outline follows its own element's radius only, so a cell at a corner of the rounded frame
+// takes the frame's inner radius for its focus ring.
+test("a framed data-grid's corner header cells round to the frame's inner radius", () => {
+  const radius =
+    "calc(var(--slotted-data-grid-radius, var(--slotted-radius-md)) - var(--slotted-data-grid-border-width, var(--slotted-border-width-thin)))";
+  const row =
+    '\\[data-ui="data-grid"\\]\\[data-variant="framed"\\] > \\[data-part="scroll"\\] > \\[data-part="head"\\] > \\[data-part="header-row"\\]:first-child';
+  const corner = (child: string, side: string) =>
+    new RegExp(
+      `${row} > \\[data-part\\]:${child} \\{\\s*${side}: ${radius.replace(/[()]/g, "\\$&")};`,
+    );
+
+  assert.match(css, corner("first-child", "border-start-start-radius"));
+  assert.match(css, corner("last-child", "border-start-end-radius"));
+});
+
 test("a raised toast and the palette are materials over the page", () => {
   assert.match(
     css,

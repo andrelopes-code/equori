@@ -2267,6 +2267,14 @@
       color: var(--slotted-tone-danger-text);
     }
 
+    [data-ui="data-grid"][data-variant="framed"] > [data-part="scroll"] > [data-part="head"] > [data-part="header-row"]:first-child > [data-part]:first-child {
+      border-start-start-radius: calc(var(--slotted-data-grid-radius, var(--slotted-radius-md)) - var(--slotted-data-grid-border-width, var(--slotted-border-width-thin)));
+    }
+
+    [data-ui="data-grid"][data-variant="framed"] > [data-part="scroll"] > [data-part="head"] > [data-part="header-row"]:first-child > [data-part]:last-child {
+      border-start-end-radius: calc(var(--slotted-data-grid-radius, var(--slotted-radius-md)) - var(--slotted-data-grid-border-width, var(--slotted-border-width-thin)));
+    }
+
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {
       --slotted-card-background: color-mix(in oklab, var(--slotted-text) 3%, transparent);
       --slotted-card-border-color: color-mix(in oklab, var(--slotted-text) 14%, transparent);

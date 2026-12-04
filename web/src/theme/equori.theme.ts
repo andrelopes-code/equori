@@ -158,6 +158,19 @@ const panelAttentionRule = `
 }
 `;
 
+// Workaround for Slotted issue #277: a cell's focus ring is an outline, which follows the cell's
+// own radius only. The cells at the top corners of a framed grid take the frame's inner radius, so
+// the ring follows the rounded frame.
+const gridCornerRule = `
+[data-ui="data-grid"][data-variant="framed"] > [data-part="scroll"] > [data-part="head"] > [data-part="header-row"]:first-child > [data-part]:first-child {
+  border-start-start-radius: calc(var(--slotted-data-grid-radius, var(--slotted-radius-md)) - var(--slotted-data-grid-border-width, var(--slotted-border-width-thin)));
+}
+
+[data-ui="data-grid"][data-variant="framed"] > [data-part="scroll"] > [data-part="head"] > [data-part="header-row"]:first-child > [data-part]:last-child {
+  border-start-end-radius: calc(var(--slotted-data-grid-radius, var(--slotted-radius-md)) - var(--slotted-data-grid-border-width, var(--slotted-border-width-thin)));
+}
+`;
+
 export default extendTheme(
   defaultTheme,
   {
@@ -349,6 +362,7 @@ export default extendTheme(
       listHeightRule,
       stickyHeaderRule,
       panelAttentionRule,
+      gridCornerRule,
       ...overlayItemRules,
     ],
   },
