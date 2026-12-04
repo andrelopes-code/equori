@@ -59,6 +59,7 @@ type toolSchedule struct {
 	CounterpartName string    `json:"counterpart_name"`
 	PayeeID         string    `json:"payee_id"`
 	Payee           string    `json:"payee"`
+	BrokerageName   string    `json:"brokerage_name"`
 	Amount          toolMoney `json:"amount"`
 	Frequency       string    `json:"frequency"`
 	NextExpectedOn  string    `json:"next_expected_on"`

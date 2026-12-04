@@ -48,6 +48,7 @@ type scheduleView struct {
 	CounterpartName string      `json:"counterpart_name"`
 	PayeeID         string      `json:"payee_id,omitzero"         jsonschema:"a transaction of another payee does not realize the schedule; one without a payee does"`
 	Payee           string      `json:"payee,omitzero"`
+	BrokerageName   string      `json:"brokerage_name,omitzero"`
 	Amount          tool.Money  `json:"amount"`
 	Frequency       string      `json:"frequency"`
 	NextExpectedOn  tool.Date   `json:"next_expected_on,omitzero"`
@@ -145,6 +146,10 @@ func toScheduleView(
 
 	if s.PayeeID != uuid.Nil {
 		v.PayeeID, v.Payee = s.PayeeID.String(), payees[s.PayeeID]
+	}
+
+	if s.BrokerageID != uuid.Nil {
+		v.BrokerageName = accountName(accounts, s.BrokerageID)
 	}
 
 	if !detail {

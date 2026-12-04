@@ -2,6 +2,7 @@ package planning_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/andrelopes-code/equori/internal/apitest"
@@ -128,4 +129,33 @@ func TestS808ChangeTheBrokerageOfASchedule(t *testing.T) {
 	r := f.h.Do(http.MethodPatch, path, map[string]any{"brokerage_id": inter})
 
 	f.h.ExpectProblem(r, http.StatusUnprocessableEntity, "validation_failed", "brokerage_id")
+}
+
+// list_schedules returns the name of the brokerage a schedule funds (A278, SB6).
+func TestListSchedulesBrokerage(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, "2026-11-12")
+	inter := f.h.Account("Inter", "asset", "checking", nil)
+	broker := f.h.Account("Broker", "asset", "brokerage", nil)
+	f.schedule(
+		"savings",
+		f.checking,
+		inter,
+		130000,
+		monthly("2026-11-20", 20, ""),
+		map[string]any{"brokerage_id": broker},
+	)
+	f.schedule("savings", f.checking, inter, 10000, monthly("2026-11-21", 21, ""), nil)
+
+	var got toolSchedules
+	toolOutput(t, f.h, "list_schedules", map[string]any{}, &got)
+
+	names := make([]string, len(got.Schedules))
+	for i, s := range got.Schedules {
+		names[i] = s.BrokerageName
+	}
+
+	if want := []string{"Broker", ""}; !slices.Equal(names, want) {
+		t.Errorf("brokerage names = %q, want %q", names, want)
+	}
 }

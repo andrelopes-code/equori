@@ -9653,6 +9653,9 @@
               "payee": {
                 "type": "string"
               },
+              "brokerage_name": {
+                "type": "string"
+              },
               "amount": {
                 "type": "object",
                 "properties": {
@@ -11421,6 +11424,9 @@
           "description": "a transaction of another payee does not realize the schedule; one without a payee does"
         },
         "payee": {
+          "type": "string"
+        },
+        "brokerage_name": {
           "type": "string"
         },
         "amount": {

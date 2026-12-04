@@ -32,7 +32,7 @@ Choice: the third (owner, 2026-12-04). It follows the precedent of A255, where a
 - SB3. `brokerage_id` changes no link. An occurrence is realized on the schedule's account and counterpart as before.
 - SB4. `PATCH /schedules/{id}` takes `brokerage_id`: a UUID sets it, `null` clears it, and an absent field keeps it. The change applies to every occurrence of the schedule, because the plan is computed and not stored.
 - SB5. `brokerage_id` holds no foreign key, as `account_id` and `counterpart_id`. A brokerage closed after the write keeps counting by its set.
-- SB6. `manage_schedule` takes `brokerage_id` on `create` and `update`; on `update`, `none` clears it. `list_schedules` returns `brokerage_id` and `brokerage_name`.
+- SB6. `list_schedules` and `manage_schedule` return `brokerage_name` in each schedule. `manage_schedule` takes no `brokerage_id`: measured on 2026-12-04, with that input the declarations of the catalog add 100,094 bytes, over the 100,000 of G12 (`docs/specs/2026-11-18-assistant-parity-and-br-instruments-design.md`). The input waits for the split of G12; until then the member sets the brokerage on the schedule screen (SB7).
 - SB7. The schedule form shows the field "Brokerage" ("Corretora") for the kind `savings`, with the open top-level brokerage accounts of the book and "None" ("Nenhuma"). The schedule screen shows it under the accounts and edits it from the same form as the matching settings.
 - SB8. The archive moves to version 42; a version 41 archive imports with a null `brokerage_id`.
 
@@ -61,7 +61,7 @@ Choice: the third (owner, 2026-12-04). It follows the precedent of A255, where a
 - S1: No operation. `ScheduleInput`, `Schedule` and the body of `updateScheduleMatching` gain `brokerage_id`.
 - S2: The phone draws the same form and schedule screen.
 - S3: The guide articles `schedules_and_occurrences` and `contribution_plan` state the field and its effect.
-- S4: SB6.
+- S4: SB6. The assistant reads the brokerage of a schedule and does not set it.
 - X1: S806 to S809 (section 5).
 - X2: Does not apply: no regional or currency rule.
 
