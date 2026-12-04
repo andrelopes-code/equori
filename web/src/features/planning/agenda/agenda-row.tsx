@@ -17,6 +17,7 @@ import {
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useToday } from "@/i18n/today";
 import { useMoneyFormat } from "@/privacy/use-money-format";
+import { AppLink } from "@/ui/navigation/app-link";
 
 interface AgendaRowProps {
   row: Row;
@@ -24,8 +25,9 @@ interface AgendaRowProps {
   scale: (code: string) => number;
 }
 
-// One occurrence: its name over its kind and account, when it falls over its day (or how it
-// ended, with its day, in one tag), and its expected amount, with what it moved once realized (spec A4).
+// One occurrence: its name, a link to its schedule, over its kind and account, when it falls over
+// its day (or how it ended, with its day, in one tag), and its expected amount, with what it moved
+// once realized (spec A4).
 export function AgendaRow({ row, accountName, scale }: AgendaRowProps) {
   const t = useT();
   const [locale] = useAppLocale();
@@ -45,7 +47,20 @@ export function AgendaRow({ row, accountName, scale }: AgendaRowProps) {
     <TableRow value={occurrence.id} muted={occurrence.state === "skipped"}>
       <TableRowHeader text="truncate">
         <Stack gap={0}>
-          {name}
+          {schedule === undefined ? (
+            name
+          ) : (
+            <AppLink
+              variant="neutral"
+              underline="hover"
+              to={{
+                to: "/planning/schedules/$id",
+                params: { id: schedule.id },
+              }}
+            >
+              {name}
+            </AppLink>
+          )}
           <Text size="xs" tone="muted">
             {[kind, accountName].filter((part) => part !== "").join(" · ")}
           </Text>

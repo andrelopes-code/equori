@@ -11,6 +11,7 @@ import {
   rentOctober,
   rentSeptember,
   salary,
+  salaryID,
   streaming,
 } from "@/testing/planning-api";
 import { optionalName } from "@/testing/optional-name";
@@ -69,6 +70,24 @@ describe("PlanningPage agenda", () => {
       expect.stringContaining(catalogEn["agenda.happened"]),
       rowName("Streaming", "subscription"),
     ]);
+  });
+
+  it("opens the schedule of an occurrence from its name", async () => {
+    const { router } = await renderApp("/planning", { fetch: api() });
+    const table = await screen.findByRole("table", {
+      name: catalogEn["agenda.caption"],
+    });
+    const row = await within(table).findByRole("rowheader", {
+      name: /^Salary/,
+    });
+
+    await userEvent.click(within(row).getByRole("link", { name: "Salary" }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(
+        `/planning/schedules/${salaryID}`,
+      );
+    });
   });
 
   it("shows what already happened without a press, in the pending ones' table", async () => {
