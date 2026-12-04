@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { ConditionValue } from "@/features/categories/rule-editor/condition-value";
+import { ConditionValue } from "@/features/categories/rule-editor/condition-value/condition-value";
 import type { RuleCondition } from "@/features/categories/rule-editor/rule-draft";
 import { catalogEn } from "@/i18n/catalog.en";
 import { I18nProvider } from "@/i18n/i18n-provider";

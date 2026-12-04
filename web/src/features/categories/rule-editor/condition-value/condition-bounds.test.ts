@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   bounds,
   withBound,
-} from "@/features/categories/rule-editor/condition-bounds";
+} from "@/features/categories/rule-editor/condition-value/condition-bounds";
 
 describe("bounds", () => {
   it("reads the two bounds of a range value", () => {

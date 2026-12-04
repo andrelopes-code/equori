@@ -4,8 +4,8 @@ import type { ConditionOperator } from "@/features/categories/rule-editor/rule-d
 import {
   bounds,
   withBound,
-} from "@/features/categories/rule-editor/condition-bounds";
-import { DayInput } from "@/features/categories/rule-editor/day-input";
+} from "@/features/categories/rule-editor/condition-value/condition-bounds";
+import { DayInput } from "@/features/categories/rule-editor/condition-value/day-input";
 import { useT } from "@/i18n/i18n-provider";
 import { ChoiceSelect } from "@/ui/form-fields/choice-select";
 

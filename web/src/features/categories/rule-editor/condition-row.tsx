@@ -4,7 +4,7 @@ import { Text } from "@slotted/react/typography";
 
 import { ChoiceSelect } from "@/ui/form-fields/choice-select";
 import type { Choice } from "@/ui/form-fields/choice-select";
-import { ConditionValue } from "@/features/categories/rule-editor/condition-value";
+import { ConditionValue } from "@/features/categories/rule-editor/condition-value/condition-value";
 import styles from "@/features/categories/rule-editor/condition-row.module.css";
 import {
   conditionFields,

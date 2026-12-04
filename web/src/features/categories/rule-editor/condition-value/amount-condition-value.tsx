@@ -1,10 +1,10 @@
 import { Inline } from "@slotted/react/inline";
 
-import { AmountInput } from "@/features/categories/rule-editor/amount-input";
+import { AmountInput } from "@/features/categories/rule-editor/condition-value/amount-input";
 import {
   bounds,
   withBound,
-} from "@/features/categories/rule-editor/condition-bounds";
+} from "@/features/categories/rule-editor/condition-value/condition-bounds";
 import { useT } from "@/i18n/i18n-provider";
 
 interface AmountConditionValueProps {

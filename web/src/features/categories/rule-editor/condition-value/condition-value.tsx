@@ -1,11 +1,11 @@
 import { Switch } from "@slotted/react/switch";
 
-import { AmountConditionValue } from "@/features/categories/rule-editor/amount-condition-value";
-import { ChoiceConditionValue } from "@/features/categories/rule-editor/choice-condition-value";
-import { DayConditionValue } from "@/features/categories/rule-editor/day-condition-value";
-import { EntityConditionValue } from "@/features/categories/rule-editor/entity-condition-value";
+import { AmountConditionValue } from "@/features/categories/rule-editor/condition-value/amount-condition-value";
+import { ChoiceConditionValue } from "@/features/categories/rule-editor/condition-value/choice-condition-value";
+import { DayConditionValue } from "@/features/categories/rule-editor/condition-value/day-condition-value";
+import { EntityConditionValue } from "@/features/categories/rule-editor/condition-value/entity-condition-value";
 import type { RuleCondition } from "@/features/categories/rule-editor/rule-draft";
-import { TextConditionValue } from "@/features/categories/rule-editor/text-condition-value";
+import { TextConditionValue } from "@/features/categories/rule-editor/condition-value/text-condition-value";
 import { useT } from "@/i18n/i18n-provider";
 import type { Choice } from "@/ui/form-fields/choice-select";
 
