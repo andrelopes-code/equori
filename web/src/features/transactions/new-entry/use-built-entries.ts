@@ -6,7 +6,7 @@ import { useFixedIncomeEntry } from "@/features/transactions/fixed-income-entry/
 import { useForeignEntry } from "@/features/transactions/foreign-entry/use-foreign-entry";
 import { useIncomeEntry } from "@/features/transactions/income-entry/use-income-entry";
 import { useNoteEntry } from "@/features/transactions/note-entry/use-note-entry";
-import { useTradeEntry } from "@/features/transactions/trade-entry/use-trade-entry";
+import { useTradeEntry } from "@/features/transactions/trade-entry/use-trade-entry/use-trade-entry";
 import type { NewTransactionSearch } from "@/features/transactions/model/search";
 import type { MessageKey } from "@/i18n/catalog.en";
 

@@ -1,7 +1,7 @@
 import { Button } from "@slotted/react/button";
 
 import { formatRate } from "@/features/instruments";
-import type { TradeView } from "@/features/transactions/trade-entry/use-trade-entry";
+import type { TradeView } from "@/features/transactions/trade-entry/use-trade-entry/use-trade-entry";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { MASK } from "@/privacy/mask";
 import { useMoneyFormat } from "@/privacy/use-money-format";

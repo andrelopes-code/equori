@@ -7,7 +7,7 @@ import { ReasonField } from "@/features/transactions/correction/reason-field";
 import { useCorrectionDone } from "@/features/transactions/correction/use-correction-done";
 import { emptyTrade } from "@/features/transactions/trade-entry/trade-draft";
 import { TradeForm } from "@/features/transactions/trade-entry/trade-form";
-import { useTradeEntry } from "@/features/transactions/trade-entry/use-trade-entry";
+import { useTradeEntry } from "@/features/transactions/trade-entry/use-trade-entry/use-trade-entry";
 
 type Account = components["schemas"]["Account"];
 type Transaction = components["schemas"]["Transaction"];

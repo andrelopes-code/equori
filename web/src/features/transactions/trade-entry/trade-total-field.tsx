@@ -6,7 +6,7 @@ import {
 } from "@slotted/react/field";
 
 import type { TradeDraft } from "@/features/transactions/trade-entry/trade-draft";
-import type { TradeView } from "@/features/transactions/trade-entry/use-trade-entry";
+import type { TradeView } from "@/features/transactions/trade-entry/use-trade-entry/use-trade-entry";
 import { useT } from "@/i18n/i18n-provider";
 import { FormRow } from "@/ui/form-layout/form-row";
 import { MoneyInput } from "@/ui/money/money-input";

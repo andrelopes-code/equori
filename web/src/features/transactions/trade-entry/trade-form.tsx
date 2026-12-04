@@ -18,7 +18,7 @@ import type { TradeDraft } from "@/features/transactions/trade-entry/trade-draft
 import { TradeAside } from "@/features/transactions/trade-entry/trade-aside";
 import { TradeDatesFields } from "@/features/transactions/trade-entry/trade-dates-fields";
 import { TradePriceField } from "@/features/transactions/trade-entry/trade-price-field";
-import type { TradeView } from "@/features/transactions/trade-entry/use-trade-entry";
+import type { TradeView } from "@/features/transactions/trade-entry/use-trade-entry/use-trade-entry";
 import { useT } from "@/i18n/i18n-provider";
 import { FormLayout } from "@/ui/form-layout/form-layout";
 import { FormRow } from "@/ui/form-layout/form-row";

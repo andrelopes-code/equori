@@ -3,7 +3,7 @@ import { ShortfallNotice } from "@/features/transactions/brokerage-account/short
 import type { TradeDraft } from "@/features/transactions/trade-entry/trade-draft";
 import { TradeCostFields } from "@/features/transactions/trade-entry/trade-cost-fields";
 import { TradeTotalField } from "@/features/transactions/trade-entry/trade-total-field";
-import type { TradeView } from "@/features/transactions/trade-entry/use-trade-entry";
+import type { TradeView } from "@/features/transactions/trade-entry/use-trade-entry/use-trade-entry";
 
 interface TradeAmountFieldsProps {
   draft: TradeDraft;
