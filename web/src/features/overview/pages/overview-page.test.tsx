@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
@@ -638,6 +638,44 @@ describe("overview page", () => {
           .getByRole("link", { name: /2,500\.00/ })
           .getAttribute("href"),
       ).toBe(`/cards/${cardID}/statements/${openStatementID}`);
+    });
+
+    it("draws the deck only after the reads of its faces' colour", async () => {
+      const answers: ((response: Response) => void)[] = [];
+      const institutions = new Promise<Response>((resolve) => {
+        answers.push(resolve);
+      });
+      const answer = (response: Response) => {
+        answers[0]?.(response);
+      };
+      const served = full();
+      let statements = 0;
+      const fetch: typeof globalThis.fetch = async (input, init) => {
+        const path = new URL(new Request(input, init).url).pathname;
+
+        if (path === "/api/v1/institutions") return institutions;
+
+        const response = await served(input, init);
+
+        if (path === `/api/v1/accounts/${cardID}/statements`) statements++;
+
+        return response;
+      };
+      await renderApp("/", { fetch });
+      const region = await screen.findByRole("article", { name: "Cards" });
+
+      await waitFor(() => {
+        expect(statements).toBeGreaterThan(0);
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(within(region).queryByRole("radio")).toBeNull();
+
+      answer(json(200, { items: [] }));
+
+      expect(await within(region).findByRole("radio")).toBeInTheDocument();
     });
 
     it("lists the overspent and the near-limit budgets only", async () => {

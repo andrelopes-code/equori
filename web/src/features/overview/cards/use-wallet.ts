@@ -2,7 +2,11 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 
 import { useApi } from "@/api/api-context";
 import { accountsQuery } from "@/features/accounts";
-import { currentAndUnpaid, statementsQuery } from "@/features/cards";
+import {
+  currentAndUnpaid,
+  statementsQuery,
+  useFacesReady,
+} from "@/features/cards";
 import { walletView } from "@/features/overview/cards/wallet";
 import { shiftMonth } from "@/features/overview/model/forecast";
 import { useBase } from "@/features/overview/model/use-base";
@@ -11,7 +15,8 @@ import { useToday } from "@/i18n/today";
 // Twelve months back hold every closed statement still owing in practice.
 const lookBackMonths = 12;
 
-// The reads of the Cards widget and the wallet they give; `view` is undefined while they load.
+// The reads of the Cards widget and the wallet they give; `view` is undefined while they load,
+// the colours of the faces included, so the deck lands in its final colours.
 export function useWallet() {
   const api = useApi();
   const today = useToday();
@@ -25,6 +30,7 @@ export function useWallet() {
   const statements = useQueries({
     queries: cards.map((card) => statementsQuery(api, card.id, from)),
   });
+  const faces = useFacesReady(cards);
 
   const error =
     accounts.error ??
@@ -35,6 +41,7 @@ export function useWallet() {
     base !== undefined &&
     scale !== null &&
     error === null &&
+    faces &&
     statements.every((query) => query.data !== undefined);
   const view = ready
     ? walletView(

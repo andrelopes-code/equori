@@ -4,6 +4,7 @@ import { logoTraits, type LogoTraits } from "@/ui/card-face/logo-traits";
 
 const size = 32;
 const cache = new Map<string, LogoTraits | undefined>();
+const loading = new Map<string, Promise<LogoTraits | undefined>>();
 
 export function useLogoTraits(url: string | undefined): LogoTraits | undefined {
   const [loaded, setLoaded] = useState<{
@@ -17,19 +18,12 @@ export function useLogoTraits(url: string | undefined): LogoTraits | undefined {
     }
 
     let current = true;
-    const image = new Image();
 
-    image.decoding = "async";
-    image.onload = () => {
-      const traits = readTraits(image);
-
-      cache.set(url, traits);
-
+    void loadLogoTraits(url).then((traits) => {
       if (current) {
         setLoaded({ url, traits });
       }
-    };
-    image.src = url;
+    });
 
     return () => {
       current = false;
@@ -47,12 +41,46 @@ export function useLogoTraits(url: string | undefined): LogoTraits | undefined {
   return loaded?.url === url ? loaded.traits : undefined;
 }
 
-function readTraits(image: HTMLImageElement): LogoTraits | undefined {
-  // An environment without an offscreen canvas (a test's document) has no pixels to read.
-  if (typeof OffscreenCanvas === "undefined") {
-    return undefined;
+// Reads the traits of a logo into the cache of useLogoTraits, so a face drawn after it has
+// its colour on the first frame. A logo that fails to load has no traits.
+export function loadLogoTraits(url: string): Promise<LogoTraits | undefined> {
+  if (cache.has(url)) {
+    return Promise.resolve(cache.get(url));
   }
 
+  // An environment without an offscreen canvas (a test's document) has no pixels to read.
+  if (typeof OffscreenCanvas === "undefined") {
+    cache.set(url, undefined);
+
+    return Promise.resolve(undefined);
+  }
+
+  const pending =
+    loading.get(url) ??
+    new Promise<LogoTraits | undefined>((resolve) => {
+      const image = new Image();
+
+      image.decoding = "async";
+      image.onload = () => {
+        resolve(readTraits(image));
+      };
+      image.onerror = () => {
+        resolve(undefined);
+      };
+      image.src = url;
+    }).then((traits) => {
+      cache.set(url, traits);
+      loading.delete(url);
+
+      return traits;
+    });
+
+  loading.set(url, pending);
+
+  return pending;
+}
+
+function readTraits(image: HTMLImageElement): LogoTraits | undefined {
   const context = new OffscreenCanvas(size, size).getContext("2d");
 
   if (!context) {
