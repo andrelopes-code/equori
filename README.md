@@ -5,6 +5,8 @@
 
 Self-hosted personal finance manager. One Go binary on PostgreSQL, with the web interface embedded. The data stays on the machine that runs it.
 
+Public demo: [equori.andrelops.com.br](https://equori.andrelops.com.br).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/transactions-dark.webp">
   <img alt="The transactions screen: entries grouped by day, each with category, origin and amount." src="docs/assets/transactions-light.webp">
@@ -47,11 +49,11 @@ Net worth by month and by day. The dashed line projects the balance from the sch
 
 ### Portfolio
 
-Portfolio value, profit or loss, the return of the period against the CDI and inflation, and the share of each asset class.
+Portfolio value, profit or loss, income of the year, and the return of the period against the CDI, inflation and market indices, with the largest drawdown.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/portfolio-dark.webp">
-  <img alt="The portfolio screen: value, profit or loss, return against the CDI and inflation, and allocation by asset class." src="docs/assets/portfolio-light.webp">
+  <img alt="The portfolio screen: value, profit or loss, income, and return since the start against the CDI, inflation and market indices." src="docs/assets/portfolio-light.webp">
 </picture>
 
 ## Install
