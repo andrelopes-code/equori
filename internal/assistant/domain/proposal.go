@@ -21,6 +21,7 @@ const (
 	ProposalDiscarded ProposalStatus = "discarded"
 	ProposalWaiting   ProposalStatus = "waiting"
 	ProposalBlocked   ProposalStatus = "blocked"
+	ProposalReplaced  ProposalStatus = "replaced"
 )
 
 const ProposalTTL = 15 * time.Minute
@@ -42,6 +43,8 @@ type Proposal struct {
 	// Undoes is the executed proposal whose inverse this one runs, and UndoneBy the executed undo
 	// of this one (answer views design V19); uuid.Nil when none.
 	Undoes, UndoneBy uuid.UUID
+	// ReplacedBy is the proposal that corrected this one (spec 2026-12-04, PR4); uuid.Nil when none.
+	ReplacedBy uuid.UUID
 }
 
 func (p Proposal) Expired(now time.Time) bool {

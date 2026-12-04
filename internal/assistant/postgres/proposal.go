@@ -54,45 +54,67 @@ func toProposal(row AssistantProposal) (domain.Proposal, error) {
 		p.Undoes = row.Undoes.UUID
 	}
 
+	if row.ReplacedBy.Valid {
+		p.ReplacedBy = row.ReplacedBy.UUID
+	}
+
 	return p, nil
 }
 
 func (r *Repository) InsertProposal(ctx context.Context, booksID int64, p domain.Proposal) error {
-	var refs []byte
+	return storeProposal(ctx, r.q, booksID, p)
+}
 
-	if p.Refs != nil {
-		var err error
-		if refs, err = json.Marshal(p.Refs); err != nil {
-			return fmt.Errorf("encode proposal refs: %w", err)
+// ReplaceProposal stores p, closes the open proposal replaced with status and sets the refs of each
+// dependent, in one transaction (spec 2026-12-04, PR3 to PR5). A replaced proposal that is no longer
+// open returns domain.ErrProposalDecided and stores nothing.
+func (r *Repository) ReplaceProposal(
+	ctx context.Context,
+	booksID int64,
+	p domain.Proposal,
+	replaced uuid.UUID,
+	status domain.ProposalStatus,
+	dependents []domain.Proposal,
+) error {
+	return pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+		q := r.q.WithTx(tx)
+
+		if err := storeProposal(ctx, q, booksID, p); err != nil {
+			return err
 		}
-	}
 
-	err := r.q.InsertProposal(ctx, InsertProposalParams{
-		ID:             p.ID,
-		BooksID:        booksID,
-		ConversationID: p.ConversationID,
-		MessageID:      uuid.NullUUID{UUID: p.MessageID, Valid: p.MessageID != uuid.Nil},
-		Tool:           p.Tool,
-		Arguments:      p.Arguments,
-		Preview:        p.Preview,
-		Basis:          p.Basis,
-		Status:         string(p.Status),
-		Result:         p.Result,
-		CreatedAt:      p.CreatedAt,
-		ExpiresAt:      p.ExpiresAt,
-		DecidedAt:      utc(&p.DecidedAt),
-		Suggested:      p.Suggested,
-		Reason:         nilIfEmpty(p.Reason),
-		Summary:        nilIfEmpty(p.Summary),
-		Refs:           refs,
-		Undoes:         uuid.NullUUID{UUID: p.Undoes, Valid: p.Undoes != uuid.Nil},
+		n, err := q.CloseReplacedProposal(ctx, CloseReplacedProposalParams{
+			Status:     string(status),
+			At:         &p.CreatedAt,
+			ReplacedBy: uuid.NullUUID{UUID: p.ID, Valid: true},
+			BooksID:    booksID,
+			ID:         replaced,
+		})
+		if err != nil {
+			return err
+		}
+
+		if n == 0 {
+			return domain.ErrProposalDecided
+		}
+
+		for _, d := range dependents {
+			refs, err := json.Marshal(d.Refs)
+			if err != nil {
+				return fmt.Errorf("encode proposal refs: %w", err)
+			}
+
+			err = q.SetProposalRefs(
+				ctx,
+				SetProposalRefsParams{Refs: refs, BooksID: booksID, ID: d.ID},
+			)
+			if err != nil {
+				return err
+			}
+		}
+
+		return nil
 	})
-	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == uniqueViolation &&
-		pgErr.ConstraintName == "assistant_proposal_undoes" {
-		return domain.ErrProposalUndone
-	}
-
-	return err
 }
 
 // PromoteProposal moves a waiting proposal to pending with the arguments, preview, basis and expiry of p.
@@ -231,6 +253,44 @@ func (r *Repository) DiscardProposals(
 	at time.Time,
 ) error {
 	return r.q.DiscardProposals(ctx, DiscardProposalsParams{At: &at, BooksID: booksID, Ids: ids})
+}
+
+func storeProposal(ctx context.Context, q *Queries, booksID int64, p domain.Proposal) error {
+	var refs []byte
+
+	if p.Refs != nil {
+		var err error
+		if refs, err = json.Marshal(p.Refs); err != nil {
+			return fmt.Errorf("encode proposal refs: %w", err)
+		}
+	}
+
+	err := q.InsertProposal(ctx, InsertProposalParams{
+		ID:             p.ID,
+		BooksID:        booksID,
+		ConversationID: p.ConversationID,
+		MessageID:      uuid.NullUUID{UUID: p.MessageID, Valid: p.MessageID != uuid.Nil},
+		Tool:           p.Tool,
+		Arguments:      p.Arguments,
+		Preview:        p.Preview,
+		Basis:          p.Basis,
+		Status:         string(p.Status),
+		Result:         p.Result,
+		CreatedAt:      p.CreatedAt,
+		ExpiresAt:      p.ExpiresAt,
+		DecidedAt:      utc(&p.DecidedAt),
+		Suggested:      p.Suggested,
+		Reason:         nilIfEmpty(p.Reason),
+		Summary:        nilIfEmpty(p.Summary),
+		Refs:           refs,
+		Undoes:         uuid.NullUUID{UUID: p.Undoes, Valid: p.Undoes != uuid.Nil},
+	})
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == uniqueViolation &&
+		pgErr.ConstraintName == "assistant_proposal_undoes" {
+		return domain.ErrProposalUndone
+	}
+
+	return err
 }
 
 func nilIfEmpty(s string) *string {

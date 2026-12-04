@@ -116,6 +116,16 @@ type ConversationRepository interface {
 	) error
 	Views(ctx context.Context, booksID int64, conversationID uuid.UUID) ([]domain.View, error)
 	DiscardProposals(ctx context.Context, booksID int64, ids []uuid.UUID, at time.Time) error
+	// ReplaceProposal stores p and closes the open proposal replaced with status in one transaction,
+	// setting the refs of each dependent; domain.ErrProposalDecided when replaced is no longer open.
+	ReplaceProposal(
+		ctx context.Context,
+		booksID int64,
+		p domain.Proposal,
+		replaced uuid.UUID,
+		status domain.ProposalStatus,
+		dependents []domain.Proposal,
+	) error
 	// PromoteProposal moves a waiting proposal to pending with the arguments, preview, basis and expiry of p.
 	PromoteProposal(ctx context.Context, booksID int64, p domain.Proposal) (bool, error)
 }

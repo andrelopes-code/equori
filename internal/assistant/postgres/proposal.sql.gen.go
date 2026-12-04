@@ -47,7 +47,7 @@ WHERE
     AND c.books_id = p.books_id
     AND c.member_id = $4
 RETURNING
-    p.id, p.books_id, p.conversation_id, p.message_id, p.tool, p.arguments, p.preview, p.basis, p.status, p.result, p.created_at, p.expires_at, p.decided_at, p.suggested, p.reason, p.summary, p.refs, p.undoes
+    p.id, p.books_id, p.conversation_id, p.message_id, p.tool, p.arguments, p.preview, p.basis, p.status, p.result, p.created_at, p.expires_at, p.decided_at, p.suggested, p.reason, p.summary, p.refs, p.undoes, p.replaced_by
 `
 
 type ClaimProposalParams struct {
@@ -84,8 +84,44 @@ func (q *Queries) ClaimProposal(ctx context.Context, arg ClaimProposalParams) (A
 		&i.Summary,
 		&i.Refs,
 		&i.Undoes,
+		&i.ReplacedBy,
 	)
 	return i, err
+}
+
+const closeReplacedProposal = `-- name: CloseReplacedProposal :execrows
+UPDATE assistant_proposal
+SET
+    status = $1,
+    decided_at = $2,
+    replaced_by = $3
+WHERE
+    books_id = $4
+    AND id = $5
+    AND status IN ('pending', 'waiting')
+`
+
+type CloseReplacedProposalParams struct {
+	Status     string
+	At         *time.Time
+	ReplacedBy uuid.NullUUID
+	BooksID    int64
+	ID         uuid.UUID
+}
+
+// Spec 2026-12-04 PR3: only an open proposal is replaced.
+func (q *Queries) CloseReplacedProposal(ctx context.Context, arg CloseReplacedProposalParams) (int64, error) {
+	result, err := q.db.Exec(ctx, closeReplacedProposal,
+		arg.Status,
+		arg.At,
+		arg.ReplacedBy,
+		arg.BooksID,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const decideProposal = `-- name: DecideProposal :exec
@@ -232,7 +268,7 @@ func (q *Queries) InsertProposal(ctx context.Context, arg InsertProposalParams) 
 
 const listProposals = `-- name: ListProposals :many
 SELECT
-    id, books_id, conversation_id, message_id, tool, arguments, preview, basis, status, result, created_at, expires_at, decided_at, suggested, reason, summary, refs, undoes
+    id, books_id, conversation_id, message_id, tool, arguments, preview, basis, status, result, created_at, expires_at, decided_at, suggested, reason, summary, refs, undoes, replaced_by
 FROM
     assistant_proposal
 WHERE
@@ -276,6 +312,7 @@ func (q *Queries) ListProposals(ctx context.Context, arg ListProposalsParams) ([
 			&i.Summary,
 			&i.Refs,
 			&i.Undoes,
+			&i.ReplacedBy,
 		); err != nil {
 			return nil, err
 		}
@@ -327,7 +364,7 @@ func (q *Queries) PromoteProposal(ctx context.Context, arg PromoteProposalParams
 
 const proposalByID = `-- name: ProposalByID :one
 SELECT
-    p.id, p.books_id, p.conversation_id, p.message_id, p.tool, p.arguments, p.preview, p.basis, p.status, p.result, p.created_at, p.expires_at, p.decided_at, p.suggested, p.reason, p.summary, p.refs, p.undoes
+    p.id, p.books_id, p.conversation_id, p.message_id, p.tool, p.arguments, p.preview, p.basis, p.status, p.result, p.created_at, p.expires_at, p.decided_at, p.suggested, p.reason, p.summary, p.refs, p.undoes, p.replaced_by
 FROM
     assistant_proposal p
     JOIN assistant_conversation c ON c.id = p.conversation_id
@@ -367,6 +404,7 @@ func (q *Queries) ProposalByID(ctx context.Context, arg ProposalByIDParams) (Ass
 		&i.Summary,
 		&i.Refs,
 		&i.Undoes,
+		&i.ReplacedBy,
 	)
 	return i, err
 }
@@ -406,4 +444,25 @@ func (q *Queries) RejectProposal(ctx context.Context, arg RejectProposalParams) 
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const setProposalRefs = `-- name: SetProposalRefs :exec
+UPDATE assistant_proposal
+SET
+    refs = $1
+WHERE
+    books_id = $2
+    AND id = $3
+    AND status = 'waiting'
+`
+
+type SetProposalRefsParams struct {
+	Refs    []byte
+	BooksID int64
+	ID      uuid.UUID
+}
+
+func (q *Queries) SetProposalRefs(ctx context.Context, arg SetProposalRefsParams) error {
+	_, err := q.db.Exec(ctx, setProposalRefs, arg.Refs, arg.BooksID, arg.ID)
+	return err
 }

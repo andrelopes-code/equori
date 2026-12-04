@@ -128,6 +128,27 @@ WHERE
     AND id = ANY (@ids::UUID[])
     AND status IN ('pending', 'waiting');
 
+-- name: CloseReplacedProposal :execrows
+-- Spec 2026-12-04 PR3: only an open proposal is replaced.
+UPDATE assistant_proposal
+SET
+    status = @status,
+    decided_at = @at,
+    replaced_by = @replaced_by
+WHERE
+    books_id = @books_id
+    AND id = @id
+    AND status IN ('pending', 'waiting');
+
+-- name: SetProposalRefs :exec
+UPDATE assistant_proposal
+SET
+    refs = @refs
+WHERE
+    books_id = @books_id
+    AND id = @id
+    AND status = 'waiting';
+
 -- name: PromoteProposal :execrows
 UPDATE assistant_proposal
 SET

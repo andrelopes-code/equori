@@ -58,6 +58,7 @@ type AssistantProposal struct {
 	Summary        *string
 	Refs           []byte
 	Undoes         uuid.NullUUID
+	ReplacedBy     uuid.NullUUID
 }
 
 type AssistantProvider struct {
