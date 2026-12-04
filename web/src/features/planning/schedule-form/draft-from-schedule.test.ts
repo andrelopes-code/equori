@@ -105,4 +105,18 @@ describe("draftFromSchedule", () => {
       draftFromSchedule(salary({ payee_id: payeeID }), null, today).payeeID,
     ).toBe(payeeID);
   });
+
+  // Schedule brokerage A278.
+  it("copies the brokerage the schedule funds", () => {
+    const brokerageID = "e2000000-0000-4000-8000-000000000009";
+
+    expect(
+      draftFromSchedule(
+        salary({ kind: "savings", brokerage_id: brokerageID }),
+        null,
+        today,
+      ).brokerageID,
+    ).toBe(brokerageID);
+    expect(draftFromSchedule(salary(), null, today).brokerageID).toBeNull();
+  });
 });

@@ -18,6 +18,9 @@ export interface ScheduleDraft {
   // The goal that holds the counterpart by amount: each occurrence sets its amount aside for it
   // (planning coherence A255). Null without one.
   goalID: string | null;
+  // The brokerage a saving without a goal funds: the plan counts it as a contribution to it
+  // (schedule brokerage A278). Null without one.
+  brokerageID: string | null;
   description: string;
   amount: number;
   recurrence: Recurrence;
@@ -40,6 +43,7 @@ export function emptyDraft(today: string): ScheduleDraft {
     counterpartID: null,
     payeeID: null,
     goalID: null,
+    brokerageID: null,
     description: "",
     amount: 0,
     recurrence: {
@@ -88,6 +92,11 @@ export function takesCategory(kind: ScheduleKind): boolean {
   return kind === "bill" || kind === "subscription" || kind === "income";
 }
 
+// Whether the draft can name the brokerage it funds: a saving without a goal (A278, SB1).
+export function fundsBrokerage(draft: ScheduleDraft): boolean {
+  return draft.kind === "savings" && draft.goalID === null;
+}
+
 export function draftProblems(
   draft: ScheduleDraft,
 ): Partial<
@@ -128,6 +137,9 @@ export function scheduleInput(
     ...(draft.goalID === null || takesCategory(draft.kind)
       ? {}
       : { goal_id: draft.goalID }),
+    ...(fundsBrokerage(draft) && draft.brokerageID !== null
+      ? { brokerage_id: draft.brokerageID }
+      : {}),
     description: draft.description.trim(),
     amount: { amount: draft.amount, currency: ctx.currency },
     recurrence: draft.recurrence,

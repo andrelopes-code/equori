@@ -33,7 +33,7 @@ Choice: the third (owner, 2026-12-04). It follows the precedent of A255, where a
 - SB4. `PATCH /schedules/{id}` takes `brokerage_id`: a UUID sets it, `null` clears it, and an absent field keeps it. The change applies to every occurrence of the schedule, because the plan is computed and not stored.
 - SB5. `brokerage_id` holds no foreign key, as `account_id` and `counterpart_id`. A brokerage closed after the write keeps counting by its set.
 - SB6. `list_schedules` and `manage_schedule` return `brokerage_name` in each schedule. `manage_schedule` takes no `brokerage_id`: measured on 2026-12-04, with that input the declarations of the catalog add 100,094 bytes, over the 100,000 of G12 (`docs/specs/2026-11-18-assistant-parity-and-br-instruments-design.md`). The input waits for the split of G12; until then the member sets the brokerage on the schedule screen (SB7).
-- SB7. The schedule form shows the field "Brokerage" ("Corretora") for the kind `savings`, with the open top-level brokerage accounts of the book and "None" ("Nenhuma"). The schedule screen shows it under the accounts and edits it from the same form as the matching settings.
+- SB7. The schedule form shows the field "Brokerage" ("Corretora") for the kind `savings`, with the open top-level brokerage accounts of the book and "None" ("Nenhuma"). The schedule screen shows it beside the accounts; the action "Change brokerage" ("Alterar corretora") of its menu, offered for a saving without a goal, opens a dialog with the same field.
 - SB8. The archive moves to version 42; a version 41 archive imports with a null `brokerage_id`.
 
 ## 4. Cross-cutting questions
@@ -42,7 +42,7 @@ Choice: the third (owner, 2026-12-04). It follows the precedent of A255, where a
 - R2: Does not apply: no regional value.
 - R3: Does not apply: no value set.
 - R4: Does not apply: no extension point.
-- R5: The catalog keys of SB7: the field label, its help line and the option "None", in pt-BR and en.
+- R5: The catalog keys of SB7: the field label, its help line, the option "None", the menu action and the hint of its dialog, in pt-BR and en.
 - R6: Does not apply: no new number or date on screen.
 - C1: No new amount. `savings_brokerage` keeps its minor units in the base currency.
 - C2: SB2 adds the occurrence amount to `savings_brokerage` valued as `expected_income` (A72), as for a counterpart of kind `brokerage`.
@@ -60,7 +60,7 @@ Choice: the third (owner, 2026-12-04). It follows the precedent of A255, where a
 - D5: Does not apply: no field in the diagnostic file.
 - S1: No operation. `ScheduleInput`, `Schedule` and the body of `updateScheduleMatching` gain `brokerage_id`.
 - S2: The phone draws the same form and schedule screen.
-- S3: The guide articles `schedules_and_occurrences` and `contribution_plan` state the field and its effect.
+- S3: The guide articles `schedules_and_occurrences` and `contribution_plan` and the help page `schedule` state the field and its effect.
 - S4: SB6. The assistant reads the brokerage of a schedule and does not set it.
 - X1: S806 to S809 (section 5).
 - X2: Does not apply: no regional or currency rule.

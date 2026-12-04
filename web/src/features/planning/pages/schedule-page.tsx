@@ -125,7 +125,11 @@ export function SchedulePage() {
               </PageHeaderSubheading>
             </PageHeaderTitle>
             <PageHeaderActions>
-              <ScheduleMenu ended={ended} onChoose={handleMenu} />
+              <ScheduleMenu
+                ended={ended}
+                fundsBrokerage={s.kind === "savings" && s.goal_id === undefined}
+                onChoose={handleMenu}
+              />
               {!ended && (
                 <HeaderAction
                   primary

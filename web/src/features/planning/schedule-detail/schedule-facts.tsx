@@ -18,7 +18,8 @@ interface ScheduleFactsProps {
   names: Map<string, string>;
 }
 
-// The accounts, the end, the calendar and the matching values of a schedule.
+// The accounts, the brokerage it funds, the end, the calendar and the matching values of a
+// schedule.
 export function ScheduleFacts({ schedule: s, names }: ScheduleFactsProps) {
   const t = useT();
   const [locale] = useAppLocale();
@@ -42,6 +43,14 @@ export function ScheduleFacts({ schedule: s, names }: ScheduleFactsProps) {
           {names.get(s.counterpart_id)}
         </DescriptionListDescription>
       </DescriptionListItem>
+      {s.brokerage_id !== undefined && (
+        <DescriptionListItem>
+          <DescriptionListTerm>{t("schedule.brokerage")}</DescriptionListTerm>
+          <DescriptionListDescription>
+            {names.get(s.brokerage_id)}
+          </DescriptionListDescription>
+        </DescriptionListItem>
+      )}
       <DescriptionListItem>
         <DescriptionListTerm>{t("schedules.ends")}</DescriptionListTerm>
         <DescriptionListDescription>

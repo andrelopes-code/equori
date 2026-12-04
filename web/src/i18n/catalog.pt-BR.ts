@@ -3023,6 +3023,13 @@ export const catalogPtBR: Catalog = {
     "O agendamento ganha uma data por período, do dia escolhido até o início atual. Uma data nova que não está atrasada recebe uma cobrança registrada depois; uma data nova atrasada é ignorada, salvo se uma cobrança já registrada combinar com ela.",
   "schedule.startEarlier.from": "Começar em",
   "schedule.moreActions": "Mais ações",
+  "schedule.brokerage": "Corretora",
+  "schedule.brokerage.none": "Nenhuma",
+  "schedule.brokerage.hint":
+    "A corretora que esta poupança financia. O plano conta cada ocorrência como aporte nela, também quando o dinheiro passa antes por uma conta corrente.",
+  "schedule.brokerage.edit": "Alterar corretora",
+  "schedule.brokerage.editHint":
+    "Vale para todas as ocorrências do agendamento. As ocorrências continuam vinculadas às transações das suas contas.",
   "schedule.rename": "Renomear",
   "schedule.rename.hint":
     "O novo nome vale para todas as ocorrências do agendamento, passadas e futuras.",

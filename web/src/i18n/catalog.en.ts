@@ -2989,6 +2989,13 @@ export const catalogEn = {
     "The schedule gains a date for each period from the chosen day up to its current start. A new date that is not overdue takes a charge recorded later; a new date that is overdue is skipped, unless a recorded charge fits it.",
   "schedule.startEarlier.from": "Start on",
   "schedule.moreActions": "More actions",
+  "schedule.brokerage": "Brokerage",
+  "schedule.brokerage.none": "None",
+  "schedule.brokerage.hint":
+    "The brokerage this saving pays for. The plan counts each occurrence as a contribution to it, also when the money reaches a checking account first.",
+  "schedule.brokerage.edit": "Change brokerage",
+  "schedule.brokerage.editHint":
+    "Applies to every occurrence of the schedule. Occurrences still link to transactions of its accounts.",
   "schedule.rename": "Rename",
   "schedule.rename.hint":
     "The new name applies to every occurrence of the schedule, past and future.",

@@ -34,6 +34,10 @@ Under **Advanced**, the **Business-day calendar** picks the holidays that count.
 - **Days around the expected date**: how many days before or after the date a transaction can be linked.
 - **Grace days**: how many days after the expected date the occurrence becomes overdue.
 
+## A saving that funds a brokerage
+
+A **Savings** schedule can name the **Brokerage** it pays for. Use it when the money reaches a checking account that pays the brokerage notes. The month plan then counts each occurrence as a contribution to that brokerage. The occurrences still link to transactions of the schedule's accounts. On the schedule page, the menu offers **Change brokerage**.
+
 ## After creating
 
 The **Agenda** tab of [Planning](/planning) lists the occurrences of the month. On an open occurrence:

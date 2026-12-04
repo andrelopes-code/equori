@@ -1,4 +1,5 @@
 import type { components } from "@/api/schema.gen";
+import { BrokerageDialog } from "@/features/planning/schedule-detail/brokerage-dialog";
 import { EndDialog } from "@/features/planning/schedule-detail/end-dialog";
 import { MatchingDialog } from "@/features/planning/schedule-detail/matching-dialog";
 import { PauseDialog } from "@/features/planning/schedule-detail/pause-dialog";
@@ -71,6 +72,9 @@ export function ScheduleDialogs({
       )}
       {dialog === "matching" && (
         <MatchingDialog schedule={s} onDone={close} onCancel={close} />
+      )}
+      {dialog === "brokerage" && (
+        <BrokerageDialog schedule={s} onDone={close} onCancel={close} />
       )}
       {dialog === "pause" && (
         <PauseDialog schedule={s} name={name} onDone={close} onCancel={close} />

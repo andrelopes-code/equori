@@ -34,6 +34,10 @@ Em **Avançado**, o **Calendário de dias úteis** escolhe os feriados que conta
 - **Dias em torno da data prevista**: quantos dias antes ou depois da data uma transação pode ser associada.
 - **Dias de carência**: quantos dias depois da data prevista a ocorrência fica atrasada.
 
+## Poupança que financia uma corretora
+
+Um agendamento de **Poupança** pode indicar a **Corretora** que ele financia. Use quando o dinheiro chega a uma conta corrente que paga as notas da corretora. O plano do mês passa a contar cada ocorrência como aporte nessa corretora. As ocorrências continuam vinculadas às transações das contas do agendamento. Na página do agendamento, o menu oferece **Alterar corretora**.
+
 ## Depois de criar
 
 A aba **Agenda** de [Planejamento](/planning) lista as ocorrências do mês. Numa ocorrência aberta:

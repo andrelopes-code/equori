@@ -4,7 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useApi } from "@/api/api-context";
 import { accountsQuery } from "@/features/accounts";
 import { CategoryPicker } from "@/features/categories";
+import { BrokerageField } from "@/features/planning/schedule-fields/brokerage-field";
 import {
+  fundsBrokerage,
   takesCategory,
   type ScheduleDraft,
 } from "@/features/planning/schedule-form/schedule-draft";
@@ -118,6 +120,15 @@ export function ScheduleAccountsSection({
           <FieldError>{errors.counterpart_id}</FieldError>
         )}
       </Field>
+
+      {fundsBrokerage(draft) && (
+        <BrokerageField
+          value={draft.brokerageID}
+          onChange={(brokerageID) => {
+            patch({ brokerageID });
+          }}
+        />
+      )}
     </>
   );
 }

@@ -149,3 +149,29 @@ describe("draftFromPreset", () => {
     ).not.toHaveProperty("goal_id");
   });
 });
+
+// Schedule brokerage A278: a saving without a goal names the brokerage it funds.
+describe("scheduleInput brokerage", () => {
+  const ctx = { currency: "BRL", defaultCalendar: undefined };
+  const brokerageID = "a0000000-0000-4000-8000-000000000010";
+  const goalID = "a0000000-0000-4000-8000-000000000009";
+
+  it("starts with no brokerage", () => {
+    expect(emptyDraft("2026-11-04").brokerageID).toBeNull();
+  });
+
+  it("sends the brokerage of a saving", () => {
+    expect(
+      scheduleInput(filled({ kind: "savings", brokerageID }), ctx),
+    ).toHaveProperty("brokerage_id", brokerageID);
+  });
+
+  it("leaves it out of a transfer and of a saving for a goal", () => {
+    expect(
+      scheduleInput(filled({ kind: "transfer", brokerageID }), ctx),
+    ).not.toHaveProperty("brokerage_id");
+    expect(
+      scheduleInput(filled({ kind: "savings", brokerageID, goalID }), ctx),
+    ).not.toHaveProperty("brokerage_id");
+  });
+});

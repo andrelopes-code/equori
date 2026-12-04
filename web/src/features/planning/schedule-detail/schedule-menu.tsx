@@ -5,16 +5,22 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@slotted/react/menu";
 import { useT } from "@/i18n/i18n-provider";
 
 export type ScheduleMenuChoice =
-  "rename" | "start" | "matching" | "pause" | "move" | "end";
+  "rename" | "start" | "matching" | "brokerage" | "pause" | "move" | "end";
 
 interface ScheduleMenuProps {
   ended: boolean;
+  // Whether the schedule can name the brokerage it funds: a saving without a goal (A278).
+  fundsBrokerage: boolean;
   onChoose: (choice: ScheduleMenuChoice) => void;
 }
 
 // The secondary actions of the schedule page in one menu; a schedule that has ended is renamed,
-// started earlier and matched differently, and nothing more.
-export function ScheduleMenu({ ended, onChoose }: ScheduleMenuProps) {
+// started earlier, matched differently and given a brokerage, and nothing more.
+export function ScheduleMenu({
+  ended,
+  fundsBrokerage,
+  onChoose,
+}: ScheduleMenuProps) {
   const t = useT();
 
   return (
@@ -55,6 +61,15 @@ export function ScheduleMenu({ ended, onChoose }: ScheduleMenuProps) {
         >
           {t("schedule.matching.edit")}
         </MenuItem>
+        {fundsBrokerage && (
+          <MenuItem
+            onSelect={() => {
+              onChoose("brokerage");
+            }}
+          >
+            {t("schedule.brokerage.edit")}
+          </MenuItem>
+        )}
         {!ended && (
           <MenuItem
             onSelect={() => {
