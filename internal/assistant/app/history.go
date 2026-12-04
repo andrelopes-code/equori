@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/andrelopes-code/equori/internal/assistant/domain"
 )
 
@@ -135,6 +137,10 @@ func historyLine(p domain.Proposal, status string) string {
 	}
 
 	line += ": " + status
+	if p.Status == domain.ProposalReplaced && p.ReplacedBy != uuid.Nil {
+		line += " by " + p.ReplacedBy.String()
+	}
+
 	if p.Status == domain.ProposalExecuted {
 		if id := resultID(p.Result); id != "" {
 			line += "; id " + id

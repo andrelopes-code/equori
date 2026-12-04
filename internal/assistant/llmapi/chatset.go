@@ -110,7 +110,9 @@ const proposalProperty = `{"type":"object","additionalProperties":false,` +
 	`"properties":{"suggested":{"type":"boolean"},` +
 	`"reason":{"type":"string","maxLength":200},` +
 	`"refs":{"type":"object","additionalProperties":{"type":"string","pattern":"^[0-9a-f-]{36}(#/[a-z0-9_/]+)?$"}},` +
-	`"summary":{"type":"string","maxLength":200}}}`
+	`"summary":{"type":"string","maxLength":200},` +
+	`"replaces":{"type":"string","pattern":"^[0-9a-f-]{36}$"},` +
+	`"distinct":{"type":"boolean"}}}`
 
 // withProposal returns schema with the property proposal added; a schema that is not an object is returned as is.
 func withProposal(schema json.RawMessage) json.RawMessage {
@@ -147,7 +149,7 @@ func splitProposal(args json.RawMessage) (json.RawMessage, app.ProposalMeta, err
 		content, _ := json.Marshal(
 			tool.InvalidArgument(
 				"proposal",
-				"must be an object with suggested, reason, refs and summary",
+				"must be an object with suggested, reason, refs, summary, replaces and distinct",
 			),
 		)
 

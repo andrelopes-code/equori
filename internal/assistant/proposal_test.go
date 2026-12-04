@@ -869,8 +869,9 @@ func TestChatDeclarationsCarryProposal(t *testing.T) {
 
 		writes++
 
-		if !has || p.Type != "object" || len(p.Properties) != 4 {
-			t.Errorf("%s: proposal = %+v, want an object with 4 properties", d.Name, p)
+		// Spec 2026-12-04 PR1 and PR10 add replaces and distinct.
+		if !has || p.Type != "object" || len(p.Properties) != 6 {
+			t.Errorf("%s: proposal = %+v, want an object with 6 properties", d.Name, p)
 		}
 	}
 

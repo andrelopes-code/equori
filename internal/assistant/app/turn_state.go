@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"slices"
 	"sync"
 
 	"github.com/google/uuid"
@@ -25,6 +26,20 @@ func (t *turnState) add(id uuid.UUID) {
 	defer t.mu.Unlock()
 
 	t.proposals = append(t.proposals, id)
+}
+
+func (t *turnState) has(id uuid.UUID) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	return slices.Contains(t.proposals, id)
+}
+
+func (t *turnState) remove(id uuid.UUID) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	t.proposals = slices.DeleteFunc(t.proposals, func(p uuid.UUID) bool { return p == id })
 }
 
 func (t *turnState) take() []uuid.UUID {

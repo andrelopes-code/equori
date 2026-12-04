@@ -83,6 +83,29 @@ func TestHistory(t *testing.T) {
 			t.Fatalf("history = %+v, want assistant text %q", got, want)
 		}
 	})
+	t.Run("replaced proposal line names its successor", func(t *testing.T) {
+		t.Parallel()
+
+		msgs := turns(1, 5, 5)
+		old, next := uuid.New(), uuid.New()
+		got := app.History(msgs, []domain.Proposal{{
+			ID:         old,
+			MessageID:  msgs[1].ID,
+			Tool:       "record_transaction",
+			Status:     domain.ProposalReplaced,
+			ReplacedBy: next,
+			ExpiresAt:  now.Add(time.Hour),
+		}}, nil, now)
+
+		want := "aaaaa" + fmt.Sprintf(
+			"\n[proposal %s record_transaction: replaced by %s]",
+			old,
+			next,
+		)
+		if len(got) != 2 || got[1].Text != want {
+			t.Fatalf("history = %+v, want assistant text %q", got, want)
+		}
+	})
 	t.Run("suggested proposal lines with the id of the result", func(t *testing.T) {
 		t.Parallel()
 

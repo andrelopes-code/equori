@@ -16,6 +16,8 @@ type Step struct {
 	Response llm.Response
 	Err      error
 	Chunks   []string
+	// Reply, when set, computes Response from the request, such as an ID an earlier call returned.
+	Reply func(llm.Request) llm.Response
 }
 
 // Call is one request the provider received.
@@ -91,6 +93,9 @@ func (p *Provider) next(model string, req llm.Request) (Step, error) {
 	}
 
 	p.steps = p.steps[1:]
+	if step.Reply != nil {
+		step.Response = step.Reply(req)
+	}
 
 	return step, nil
 }

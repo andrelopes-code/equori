@@ -56,6 +56,10 @@ type ProposalMeta struct {
 	Reason    string            `json:"reason,omitzero"`
 	Refs      map[string]string `json:"refs,omitzero"`
 	Summary   string            `json:"summary,omitzero"`
+	// Replaces is the proposal_id of the open proposal this one corrects (spec 2026-12-04, PR1).
+	Replaces string `json:"replaces,omitzero"`
+	// Distinct marks a second transaction equal to another proposal (spec 2026-12-04, PR10).
+	Distinct bool `json:"distinct,omitzero"`
 }
 
 // Propose stores a proposal of a write tool and returns what the model receives: a pending proposal
@@ -84,29 +88,19 @@ func (s *Service) Propose(
 		Refs:           meta.Refs,
 	}
 
-	if len(meta.Refs) > 0 {
-		parents, err := s.refParents(ctx, booksID, conversationID, args, meta.Refs)
-		if err != nil {
-			return nil, err
-		}
-
-		if err := s.resolveProposal(&p, parents); err != nil {
-			return nil, err
-		}
+	replaced, err := s.replacement(ctx, booksID, p, meta.Replaces)
+	if err != nil {
+		return nil, err
 	}
 
-	if p.Status == domain.ProposalPending {
-		if err := s.preview(ctx, booksID, &p); err != nil {
-			return nil, err
-		}
-	} else if err := s.previewWaiting(&p); err != nil {
+	if err := s.prepare(ctx, booksID, &p); err != nil {
 		return nil, err
 	}
 
 	p.CreatedAt = s.now()
 	p.ExpiresAt = p.CreatedAt.Add(domain.ProposalTTL)
 
-	if err := s.repo.InsertProposal(ctx, booksID, p); err != nil {
+	if err := s.insert(ctx, booksID, p, replaced); err != nil {
 		return nil, err
 	}
 
@@ -117,6 +111,27 @@ func (s *Service) Propose(
 	}
 
 	return s.proposalResult(ctx, booksID, p)
+}
+
+// prepare resolves the refs of p and runs its preview: the real one, or the one without changes
+// while p waits for its parents.
+func (s *Service) prepare(ctx context.Context, booksID int64, p *domain.Proposal) error {
+	if len(p.Refs) > 0 {
+		parents, err := s.refParents(ctx, booksID, p.ConversationID, p.Arguments, p.Refs)
+		if err != nil {
+			return err
+		}
+
+		if err := s.resolveProposal(p, parents); err != nil {
+			return err
+		}
+	}
+
+	if p.Status == domain.ProposalPending {
+		return s.preview(ctx, booksID, p)
+	}
+
+	return s.previewWaiting(p)
 }
 
 // resolveProposal sets the arguments of p from its executed parents, or marks p waiting after it
