@@ -322,6 +322,7 @@ func (s *Service) committedOccurrences(
 	today := s.clk.Today(ctx)
 	for _, o := range os {
 		sch := byID[o.ScheduleID]
+
 		counted := o.State == domain.Expected || whole && o.State != domain.Skipped
 		if !counted || !committedKinds[sch.Kind] {
 			continue

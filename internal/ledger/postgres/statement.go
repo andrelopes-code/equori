@@ -234,6 +234,7 @@ func (r *Repository) StatementPostings(
 		if row.PayeeID.Valid {
 			out[i].PayeeID = &row.PayeeID.UUID
 		}
+
 		if row.InstallmentPlanID.Valid && row.InstallmentNumber != nil &&
 			row.InstallmentCount != nil {
 			out[i].Installment = &domain.InstallmentRef{

@@ -93,6 +93,7 @@ func (p *Provider) next(model string, req llm.Request) (Step, error) {
 	}
 
 	p.steps = p.steps[1:]
+
 	if step.Reply != nil {
 		step.Response = step.Reply(req)
 	}

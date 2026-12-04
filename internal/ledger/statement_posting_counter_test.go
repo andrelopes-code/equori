@@ -57,6 +57,7 @@ func TestStatementPostingNamesPayeeAndCounterAccounts(t *testing.T) {
 	if d.PayeeID == nil || *d.PayeeID != payee.ID {
 		t.Errorf("payee_id = %v, want %s", d.PayeeID, payee.ID)
 	}
+
 	if len(d.CounterAccountIDs) != 1 || d.CounterAccountIDs[0] != c.food {
 		t.Errorf("counter_account_ids = %v, want [%s]", d.CounterAccountIDs, c.food)
 	}
@@ -65,6 +66,7 @@ func TestStatementPostingNamesPayeeAndCounterAccounts(t *testing.T) {
 	if p.PayeeID != nil {
 		t.Errorf("payee_id of a transaction without payee = %v, want absent", *p.PayeeID)
 	}
+
 	if len(p.CounterAccountIDs) != 1 || p.CounterAccountIDs[0] != c.food {
 		t.Errorf("counter_account_ids = %v, want [%s]", p.CounterAccountIDs, c.food)
 	}
