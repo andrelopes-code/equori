@@ -27,6 +27,7 @@ func (r *Repository) InsertSchedule(
 		CounterpartID: s.CounterpartID,
 		PayeeID:       nullUUID(s.PayeeID),
 		GoalID:        nullUUID(s.GoalID),
+		BrokerageID:   nullUUID(s.BrokerageID),
 		Description:   s.Description,
 		Currency:      string(s.Currency),
 		MatchToleranceBp: int32(
@@ -183,6 +184,18 @@ func (r *Repository) UpdateScheduleDescription(
 ) (domain.Schedule, error) {
 	row, err := r.q.UpdateScheduleDescription(ctx, UpdateScheduleDescriptionParams{
 		BooksID: booksID, ID: id, Description: description,
+	})
+
+	return r.one(ctx, row, err)
+}
+
+func (r *Repository) UpdateScheduleBrokerage(
+	ctx context.Context,
+	booksID int64,
+	id, brokerageID uuid.UUID,
+) (domain.Schedule, error) {
+	row, err := r.q.UpdateScheduleBrokerage(ctx, UpdateScheduleBrokerageParams{
+		BooksID: booksID, ID: id, BrokerageID: nullUUID(brokerageID),
 	})
 
 	return r.one(ctx, row, err)

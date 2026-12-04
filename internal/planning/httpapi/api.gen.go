@@ -848,6 +848,12 @@ type RecurrenceWeekday string
 type Schedule struct {
 	AccountId openapi_types.UUID `json:"account_id"`
 
+	// BrokerageId For the kind savings without goal_id: the open brokerage without a parent account that the schedule
+	// funds. The plan counts the occurrences into the set of that brokerage and into savings_brokerage;
+	// occurrences are still realized on account_id and counterpart_id (A278). 422 validation_failed on
+	// brokerage_id otherwise.
+	BrokerageId *openapi_types.UUID `json:"brokerage_id,omitempty"`
+
 	// Calendar Business-day calendar id the schedule follows.
 	Calendar      string             `json:"calendar"`
 	CounterpartId openapi_types.UUID `json:"counterpart_id"`
@@ -879,6 +885,12 @@ type Schedule struct {
 type ScheduleInput struct {
 	AccountId openapi_types.UUID `json:"account_id"`
 	Amount    Money              `json:"amount"`
+
+	// BrokerageId For the kind savings without goal_id: the open brokerage without a parent account that the schedule
+	// funds. The plan counts the occurrences into the set of that brokerage and into savings_brokerage;
+	// occurrences are still realized on account_id and counterpart_id (A278). 422 validation_failed on
+	// brokerage_id otherwise.
+	BrokerageId *openapi_types.UUID `json:"brokerage_id,omitempty"`
 
 	// Calendar Business-day calendar id from GET /calendars; defaults to the calendar of the owner's region.
 	Calendar      *string            `json:"calendar,omitempty"`
@@ -1057,6 +1069,9 @@ type ListSchedulesParams struct {
 
 // UpdateScheduleMatchingJSONBody defines parameters for UpdateScheduleMatching.
 type UpdateScheduleMatchingJSONBody struct {
+	// BrokerageId The brokerage a savings schedule funds (A278): a UUID sets it, null clears it, absent keeps it.
+	// 422 validation_failed on brokerage_id as on create.
+	BrokerageId      brokerageChange     `json:"brokerage_id,omitempty"`
 	Description      *string             `json:"description,omitempty"`
 	GraceDays        *int                `json:"grace_days,omitempty"`
 	MatchToleranceBp *int                `json:"match_tolerance_bp,omitempty"`

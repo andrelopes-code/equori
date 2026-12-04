@@ -3766,8 +3766,8 @@ export interface paths {
         head?: never;
         /**
          * Rename a schedule, start it earlier or change how transactions are matched to its occurrences (P7 amendments A198, A199).
-         * @description Each field is optional; absent fields keep their value. The description applies to every occurrence of
-         *     the schedule, an ended schedule included. starts_on moves the first date of the schedule before the
+         * @description Each field is optional; absent fields keep their value. The description and brokerage_id apply to every
+         *     occurrence of the schedule, an ended schedule included. starts_on moves the first date of the schedule before the
          *     current one, on the rhythm of its recurrence: the occurrences that exist stay, the dates gained before
          *     them are inserted, a recorded transaction realizes one it fits, and one that is overdue is skipped.
          *     422 validation_failed on starts_on when it is not before the current start, is off the rhythm, or the
@@ -8612,6 +8612,14 @@ export interface components {
              *     occurrence allocates its amount to that goal; unrealizing deletes that allocation (A255).
              */
             goal_id?: string;
+            /**
+             * Format: uuid
+             * @description For the kind savings without goal_id: the open brokerage without a parent account that the schedule
+             *     funds. The plan counts the occurrences into the set of that brokerage and into savings_brokerage;
+             *     occurrences are still realized on account_id and counterpart_id (A278). 422 validation_failed on
+             *     brokerage_id otherwise.
+             */
+            brokerage_id?: string;
             description: string;
             amount: components["schemas"]["Money"];
             recurrence: components["schemas"]["Recurrence"];
@@ -8656,6 +8664,14 @@ export interface components {
              *     occurrence allocates its amount to that goal; unrealizing deletes that allocation (A255).
              */
             goal_id?: string;
+            /**
+             * Format: uuid
+             * @description For the kind savings without goal_id: the open brokerage without a parent account that the schedule
+             *     funds. The plan counts the occurrences into the set of that brokerage and into savings_brokerage;
+             *     occurrences are still realized on account_id and counterpart_id (A278). 422 validation_failed on
+             *     brokerage_id otherwise.
+             */
+            brokerage_id?: string;
             description: string;
             match_tolerance_bp: number;
             grace_days: number;
@@ -16768,6 +16784,12 @@ export interface operations {
                     match_tolerance_bp?: number;
                     grace_days?: number;
                     match_window_days?: number;
+                    /**
+                     * Format: uuid
+                     * @description The brokerage a savings schedule funds (A278): a UUID sets it, null clears it, absent keeps it.
+                     *     422 validation_failed on brokerage_id as on create.
+                     */
+                    brokerage_id?: string | null;
                 };
             };
         };

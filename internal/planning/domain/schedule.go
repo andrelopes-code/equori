@@ -41,7 +41,10 @@ type Schedule struct {
 	PayeeID                  uuid.UUID // uuid.Nil without payee
 	// GoalID names the goal that holds the counterpart as an allocated account: realizing an
 	// occurrence allocates its amount to that goal (planning coherence A255). uuid.Nil without one.
-	GoalID                 uuid.UUID
+	GoalID uuid.UUID
+	// BrokerageID names the brokerage a savings schedule funds: the plan counts it into the set
+	// of that brokerage (schedule brokerage A278). uuid.Nil without one.
+	BrokerageID            uuid.UUID
 	Description            string
 	Currency               money.Currency
 	ToleranceBP, GraceDays int

@@ -90,6 +90,7 @@ type PlanningSchedule struct {
 	Calendar         string
 	MatchWindowDays  int32
 	GoalID           uuid.NullUUID
+	BrokerageID      uuid.NullUUID
 }
 
 type PlanningScheduleTerm struct {

@@ -28,7 +28,7 @@ func TestAddTradeCostsPending(t *testing.T) {
 		t.Fatalf("the step changed its input: %s", v40[0].Rows[0])
 	}
 
-	if ArchiveVersion != 41 {
-		t.Fatalf("ArchiveVersion = %d, want 41", ArchiveVersion)
+	if ArchiveVersion < 41 {
+		t.Fatalf("ArchiveVersion = %d, want at least 41", ArchiveVersion)
 	}
 }

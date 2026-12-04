@@ -52,19 +52,25 @@ func (a accountSets) moves(sch domain.Schedule) (Moves, bool) {
 		to = set
 	}
 
+	// A schedule that funds a brokerage moves into the set of that brokerage (A278).
+	if set, ok := a.of(sch.BrokerageID); ok && okTo {
+		to = set
+	}
+
 	return Moves{From: from, To: to}, movesMoney(sch.Kind) && okFrom && okTo
 }
 
 // addPlannedMovement adds amount to the savings and to the goal deposits of the plan by the sets
 // the schedule moves between: into a set adds, out of it subtracts, inside it counts nothing. The
-// brokerage figures hold the part whose counterpart is an account of kind brokerage (A253).
+// brokerage figures hold the part whose counterpart is an account of kind brokerage or that funds a
+// brokerage (A253, A278).
 func addPlannedMovement(out *Plan, sets accountSets, sch domain.Schedule, amount int64) {
 	moves, ok := sets.moves(sch)
 	if !ok || moves.From == moves.To {
 		return
 	}
 
-	brokerage := sets.facts[sch.CounterpartID].Kind == "brokerage"
+	brokerage := sets.facts[sch.CounterpartID].Kind == "brokerage" || sch.BrokerageID != uuid.Nil
 	add := func(set AccountSet, total, part *int64) {
 		signed := amount
 

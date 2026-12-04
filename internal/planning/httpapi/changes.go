@@ -95,6 +95,7 @@ func (s *Server) updateScheduleMatching(
 		ToleranceBP: in.MatchToleranceBp,
 		GraceDays:   in.GraceDays,
 		WindowDays:  in.MatchWindowDays,
+		BrokerageID: in.BrokerageId.change(),
 	}
 
 	if in.StartsOn != nil {

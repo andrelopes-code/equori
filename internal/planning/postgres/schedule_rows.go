@@ -15,6 +15,7 @@ func toSchedule(row PlanningSchedule) domain.Schedule {
 		CounterpartID: row.CounterpartID,
 		PayeeID:       row.PayeeID.UUID,
 		GoalID:        row.GoalID.UUID,
+		BrokerageID:   row.BrokerageID.UUID,
 		Description:   row.Description,
 		Currency:      money.Currency(row.Currency),
 		ToleranceBP: int(

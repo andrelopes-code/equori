@@ -64,7 +64,9 @@ type ScheduleInput struct {
 	PayeeID                  uuid.UUID
 	// GoalID names the goal that holds the counterpart by allocations; uuid.Nil without one
 	// (planning coherence A255).
-	GoalID      uuid.UUID
+	GoalID uuid.UUID
+	// BrokerageID names the brokerage a savings schedule funds; uuid.Nil without one (A278).
+	BrokerageID uuid.UUID
 	Description string
 	Amount      money.Money
 	Rule        domain.Rule
@@ -73,14 +75,6 @@ type ScheduleInput struct {
 	// ToleranceBP, GraceDays and WindowDays take their defaults when nil.
 	ToleranceBP, GraceDays, WindowDays *int
 	PaidBy                             uuid.UUID // uuid.Nil: none; realizes the occurrence on the rule's first date (plan B T3)
-}
-
-// ScheduleChange holds the description and the matching settings to change; a nil field keeps its value.
-type ScheduleChange struct {
-	Description *string
-	// StartsOn moves the first date of the schedule earlier (A198).
-	StartsOn                           *time.Time
-	ToleranceBP, GraceDays, WindowDays *int
 }
 
 func (s *Service) CreateSchedule(
@@ -169,6 +163,7 @@ func newSchedule(in ScheduleInput) domain.Schedule {
 		CounterpartID: in.CounterpartID,
 		PayeeID:       in.PayeeID,
 		GoalID:        in.GoalID,
+		BrokerageID:   in.BrokerageID,
 		Description:   in.Description,
 		Currency:      in.Amount.Currency(),
 		ToleranceBP:   domain.DefaultToleranceBP,
@@ -214,59 +209,6 @@ func (s *Service) persistSchedule(
 	return created, err
 }
 
-// Update renames a schedule, ended or not, moves its start earlier and changes its matching
-// settings. The matching applies to transactions recorded, corrected or voided afterwards;
-// realized occurrences stay.
-func (s *Service) Update(
-	ctx context.Context,
-	booksID int64,
-	id uuid.UUID,
-	in ScheduleChange,
-) (domain.Schedule, error) {
-	return s.changeSchedule(ctx, booksID, id, func(repo Repository, sch *domain.Schedule) error {
-		if in.Description != nil {
-			sch.Description = *in.Description
-		}
-
-		if in.ToleranceBP != nil {
-			sch.ToleranceBP = *in.ToleranceBP
-		}
-
-		if in.GraceDays != nil {
-			sch.GraceDays = *in.GraceDays
-		}
-
-		if in.WindowDays != nil {
-			sch.WindowDays = *in.WindowDays
-		}
-
-		if err := sch.Validate(); err != nil {
-			return err
-		}
-
-		if _, err := repo.UpdateScheduleDescription(ctx, booksID, id, sch.Description); err != nil {
-			return err
-		}
-
-		if _, err := repo.UpdateScheduleMatching(
-			ctx,
-			booksID,
-			id,
-			sch.ToleranceBP,
-			sch.GraceDays,
-			sch.WindowDays,
-		); err != nil {
-			return err
-		}
-
-		if in.StartsOn == nil {
-			return nil
-		}
-
-		return s.moveStart(ctx, repo, booksID, *sch, *in.StartsOn)
-	})
-}
-
 // checkAccounts applies the counterpart rule of P7 amendment A46 and the currency rule of
 // P8 amendment A72: the amount is in the currency of account_id, and a transfer or savings
 // counterpart holds that currency too.
@@ -276,10 +218,7 @@ func (s *Service) checkAccounts(ctx context.Context, booksID int64, sch domain.S
 		return err
 	}
 
-	accounts := make(map[uuid.UUID]Account, len(facts))
-	for _, a := range facts {
-		accounts[a.ID] = a
-	}
+	accounts := indexAccounts(facts)
 
 	account, err := checkAccountSide(accounts, sch)
 	if err != nil {
@@ -287,6 +226,10 @@ func (s *Service) checkAccounts(ctx context.Context, booksID int64, sch domain.S
 	}
 
 	if err := checkCounterpart(accounts, sch, account); err != nil {
+		return err
+	}
+
+	if err := checkScheduleBrokerage(accounts, sch); err != nil {
 		return err
 	}
 

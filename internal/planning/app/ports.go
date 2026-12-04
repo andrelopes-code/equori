@@ -116,6 +116,13 @@ type Repository interface {
 	// InsertSchedule stores s with its terms and returns it with its id.
 	InsertSchedule(ctx context.Context, booksID int64, s domain.Schedule) (domain.Schedule, error)
 	Schedule(ctx context.Context, booksID int64, id uuid.UUID) (domain.Schedule, error)
+	// UpdateScheduleBrokerage sets the brokerage a schedule funds, uuid.Nil for none, and
+	// returns it.
+	UpdateScheduleBrokerage(
+		ctx context.Context,
+		booksID int64,
+		id, brokerageID uuid.UUID,
+	) (domain.Schedule, error)
 	// UpdateScheduleDescription sets the description of a schedule and returns it.
 	UpdateScheduleDescription(
 		ctx context.Context,

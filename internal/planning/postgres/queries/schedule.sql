@@ -14,7 +14,8 @@ INSERT INTO
         generated_until,
         calendar,
         created_at,
-        goal_id
+        goal_id,
+        brokerage_id
     )
 VALUES
     (
@@ -31,7 +32,8 @@ VALUES
         @generated_until,
         @calendar,
         @created_at,
-        sqlc.narg (goal_id)
+        sqlc.narg (goal_id),
+        sqlc.narg (brokerage_id)
     )
 RETURNING
     *;
@@ -109,6 +111,16 @@ SET
     match_tolerance_bp = @match_tolerance_bp,
     grace_days = @grace_days,
     match_window_days = @match_window_days
+WHERE
+    books_id = @books_id
+    AND id = @id
+RETURNING
+    *;
+
+-- name: UpdateScheduleBrokerage :one
+UPDATE planning_schedule
+SET
+    brokerage_id = sqlc.narg (brokerage_id)
 WHERE
     books_id = @books_id
     AND id = @id

@@ -33,7 +33,7 @@ func (q *Queries) DeleteTerms(ctx context.Context, arg DeleteTermsParams) error 
 
 const getSchedule = `-- name: GetSchedule :one
 SELECT
-    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id
+    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id, brokerage_id
 FROM
     planning_schedule
 WHERE
@@ -67,6 +67,7 @@ func (q *Queries) GetSchedule(ctx context.Context, arg GetScheduleParams) (Plann
 		&i.Calendar,
 		&i.MatchWindowDays,
 		&i.GoalID,
+		&i.BrokerageID,
 	)
 	return i, err
 }
@@ -144,7 +145,8 @@ INSERT INTO
         generated_until,
         calendar,
         created_at,
-        goal_id
+        goal_id,
+        brokerage_id
     )
 VALUES
     (
@@ -161,10 +163,11 @@ VALUES
         $11,
         $12,
         $13,
-        $14
+        $14,
+        $15
     )
 RETURNING
-    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id
+    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id, brokerage_id
 `
 
 type InsertScheduleParams struct {
@@ -182,6 +185,7 @@ type InsertScheduleParams struct {
 	Calendar         string
 	CreatedAt        time.Time
 	GoalID           uuid.NullUUID
+	BrokerageID      uuid.NullUUID
 }
 
 func (q *Queries) InsertSchedule(ctx context.Context, arg InsertScheduleParams) (PlanningSchedule, error) {
@@ -200,6 +204,7 @@ func (q *Queries) InsertSchedule(ctx context.Context, arg InsertScheduleParams) 
 		arg.Calendar,
 		arg.CreatedAt,
 		arg.GoalID,
+		arg.BrokerageID,
 	)
 	var i PlanningSchedule
 	err := row.Scan(
@@ -220,6 +225,7 @@ func (q *Queries) InsertSchedule(ctx context.Context, arg InsertScheduleParams) 
 		&i.Calendar,
 		&i.MatchWindowDays,
 		&i.GoalID,
+		&i.BrokerageID,
 	)
 	return i, err
 }
@@ -496,7 +502,7 @@ func (q *Queries) ListPauses(ctx context.Context, arg ListPausesParams) ([]ListP
 
 const listSchedules = `-- name: ListSchedules :many
 SELECT
-    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id
+    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id, brokerage_id
 FROM
     planning_schedule
 WHERE
@@ -544,6 +550,7 @@ func (q *Queries) ListSchedules(ctx context.Context, arg ListSchedulesParams) ([
 			&i.Calendar,
 			&i.MatchWindowDays,
 			&i.GoalID,
+			&i.BrokerageID,
 		); err != nil {
 			return nil, err
 		}
@@ -612,7 +619,7 @@ func (q *Queries) ListTerms(ctx context.Context, arg ListTermsParams) ([]Plannin
 
 const lockSchedule = `-- name: LockSchedule :one
 SELECT
-    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id
+    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id, brokerage_id
 FROM
     planning_schedule
 WHERE
@@ -647,6 +654,7 @@ func (q *Queries) LockSchedule(ctx context.Context, arg LockScheduleParams) (Pla
 		&i.Calendar,
 		&i.MatchWindowDays,
 		&i.GoalID,
+		&i.BrokerageID,
 	)
 	return i, err
 }
@@ -783,7 +791,7 @@ func (q *Queries) SchedulesBehind(ctx context.Context, horizon time.Time) ([]Sch
 
 const schedulesOfBooks = `-- name: SchedulesOfBooks :many
 SELECT
-    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id
+    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id, brokerage_id
 FROM
     planning_schedule
 WHERE
@@ -819,6 +827,7 @@ func (q *Queries) SchedulesOfBooks(ctx context.Context, booksID int64) ([]Planni
 			&i.Calendar,
 			&i.MatchWindowDays,
 			&i.GoalID,
+			&i.BrokerageID,
 		); err != nil {
 			return nil, err
 		}
@@ -893,6 +902,49 @@ func (q *Queries) ShiftTermsFirstSequence(ctx context.Context, arg ShiftTermsFir
 	return err
 }
 
+const updateScheduleBrokerage = `-- name: UpdateScheduleBrokerage :one
+UPDATE planning_schedule
+SET
+    brokerage_id = $1
+WHERE
+    books_id = $2
+    AND id = $3
+RETURNING
+    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id, brokerage_id
+`
+
+type UpdateScheduleBrokerageParams struct {
+	BrokerageID uuid.NullUUID
+	BooksID     int64
+	ID          uuid.UUID
+}
+
+func (q *Queries) UpdateScheduleBrokerage(ctx context.Context, arg UpdateScheduleBrokerageParams) (PlanningSchedule, error) {
+	row := q.db.QueryRow(ctx, updateScheduleBrokerage, arg.BrokerageID, arg.BooksID, arg.ID)
+	var i PlanningSchedule
+	err := row.Scan(
+		&i.ID,
+		&i.BooksID,
+		&i.Kind,
+		&i.AccountID,
+		&i.CounterpartID,
+		&i.PayeeID,
+		&i.Description,
+		&i.Currency,
+		&i.MatchToleranceBp,
+		&i.GraceDays,
+		&i.EndsOn,
+		&i.GeneratedUntil,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Calendar,
+		&i.MatchWindowDays,
+		&i.GoalID,
+		&i.BrokerageID,
+	)
+	return i, err
+}
+
 const updateScheduleDescription = `-- name: UpdateScheduleDescription :one
 UPDATE planning_schedule
 SET
@@ -901,7 +953,7 @@ WHERE
     books_id = $2
     AND id = $3
 RETURNING
-    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id
+    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id, brokerage_id
 `
 
 type UpdateScheduleDescriptionParams struct {
@@ -931,6 +983,7 @@ func (q *Queries) UpdateScheduleDescription(ctx context.Context, arg UpdateSched
 		&i.Calendar,
 		&i.MatchWindowDays,
 		&i.GoalID,
+		&i.BrokerageID,
 	)
 	return i, err
 }
@@ -945,7 +998,7 @@ WHERE
     books_id = $4
     AND id = $5
 RETURNING
-    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id
+    id, books_id, kind, account_id, counterpart_id, payee_id, description, currency, match_tolerance_bp, grace_days, ends_on, generated_until, created_at, updated_at, calendar, match_window_days, goal_id, brokerage_id
 `
 
 type UpdateScheduleMatchingParams struct {
@@ -983,6 +1036,7 @@ func (q *Queries) UpdateScheduleMatching(ctx context.Context, arg UpdateSchedule
 		&i.Calendar,
 		&i.MatchWindowDays,
 		&i.GoalID,
+		&i.BrokerageID,
 	)
 	return i, err
 }

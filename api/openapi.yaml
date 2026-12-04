@@ -6448,8 +6448,8 @@ paths:
       x-book-role: write
       summary: Rename a schedule, start it earlier or change how transactions are matched to its occurrences (P7 amendments A198, A199).
       description: |
-        Each field is optional; absent fields keep their value. The description applies to every occurrence of
-        the schedule, an ended schedule included. starts_on moves the first date of the schedule before the
+        Each field is optional; absent fields keep their value. The description and brokerage_id apply to every
+        occurrence of the schedule, an ended schedule included. starts_on moves the first date of the schedule before the
         current one, on the rhythm of its recurrence: the occurrences that exist stay, the dates gained before
         them are inserted, a recorded transaction realizes one it fits, and one that is overdue is skipped.
         422 validation_failed on starts_on when it is not before the current start, is off the rhythm, or the
@@ -6475,6 +6475,15 @@ paths:
                   type: integer
                 match_window_days:
                   type: integer
+                brokerage_id:
+                  type: string
+                  format: uuid
+                  nullable: true
+                  x-go-type: brokerageChange
+                  x-go-type-skip-optional-pointer: true
+                  description: |
+                    The brokerage a savings schedule funds (A278): a UUID sets it, null clears it, absent keeps it.
+                    422 validation_failed on brokerage_id as on create.
       responses:
         "200":
           description: OK.
@@ -15357,6 +15366,14 @@ components:
           description: |
             For the kinds savings and transfer: the goal that holds counterpart_id by allocations. Realizing an
             occurrence allocates its amount to that goal; unrealizing deletes that allocation (A255).
+        brokerage_id:
+          type: string
+          format: uuid
+          description: |
+            For the kind savings without goal_id: the open brokerage without a parent account that the schedule
+            funds. The plan counts the occurrences into the set of that brokerage and into savings_brokerage;
+            occurrences are still realized on account_id and counterpart_id (A278). 422 validation_failed on
+            brokerage_id otherwise.
         description:
           type: string
           minLength: 1
@@ -15431,6 +15448,14 @@ components:
           description: |
             For the kinds savings and transfer: the goal that holds counterpart_id by allocations. Realizing an
             occurrence allocates its amount to that goal; unrealizing deletes that allocation (A255).
+        brokerage_id:
+          type: string
+          format: uuid
+          description: |
+            For the kind savings without goal_id: the open brokerage without a parent account that the schedule
+            funds. The plan counts the occurrences into the set of that brokerage and into savings_brokerage;
+            occurrences are still realized on account_id and counterpart_id (A278). 422 validation_failed on
+            brokerage_id otherwise.
         description:
           type: string
         match_tolerance_bp:
