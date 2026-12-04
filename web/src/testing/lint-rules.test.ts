@@ -1,5 +1,5 @@
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 // The rows lint paths that do not exist on disk (a real file is linted by its own tsconfig entry). The project service needs
 // each one listed to type-check it against tsconfig.json.
@@ -179,10 +179,18 @@ const rows = [
   },
 ];
 
-// The first row builds the TypeScript program for the whole project, which outgrows the 5 s default.
+// A row lints one text against the program already built.
 const lintTimeoutMs = 30_000;
 
+// The first lint builds the TypeScript program for the whole project: 59 s on 2026-12-04 beside
+// other sessions on this machine. It runs once, before the rows, under its own limit.
+const programTimeoutMs = 180_000;
+
 describe("lint rules", () => {
+  beforeAll(async () => {
+    await eslint.lintText("", { filePath: "src/features/accounts/x.ts" });
+  }, programTimeoutMs);
+
   it.each(rows)(
     "$name",
     async ({ filePath, code, rule }) => {
