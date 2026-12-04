@@ -17,7 +17,6 @@ import {
 import { fakeApi, json, problem } from "@/testing/fake-api";
 import { optionalName } from "@/testing/optional-name";
 import { renderApp } from "@/testing/render-app";
-import { findSettledOption } from "@/testing/settled-option";
 
 const createdID = "e0000000-0000-4000-8000-0000000000aa";
 const newInstitutionID = "e0000000-0000-4000-8000-0000000000bb";
@@ -200,7 +199,9 @@ describe("New account", () => {
     });
     await userEvent.click(institution);
     await userEvent.type(institution, "Nubank");
-    await userEvent.click(await findSettledOption(/^Nubank/));
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^Nubank/ }),
+    );
 
     const group = await screen.findByRole("group", { name: label });
     expect(
@@ -258,7 +259,9 @@ describe("New account", () => {
     });
     await userEvent.click(institution);
     await userEvent.type(institution, "Nubank");
-    await userEvent.click(await findSettledOption(/^Nubank/));
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^Nubank/ }),
+    );
 
     expect(
       screen.queryByRole("group", {
@@ -355,7 +358,9 @@ describe("New account", () => {
     });
     await userEvent.click(institution);
     await userEvent.type(institution, "Banco do Bra");
-    await userEvent.click(await findSettledOption(/^Banco do Brasil/));
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^Banco do Brasil/ }),
+    );
     expect(sent).toEqual([]);
 
     await userEvent.click(
@@ -581,7 +586,9 @@ describe("Edit account", () => {
     await userEvent.click(institution);
     await userEvent.clear(institution);
     await userEvent.type(institution, "Banco do Bra");
-    await userEvent.click(await findSettledOption(/^Banco do Brasil/));
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^Banco do Brasil/ }),
+    );
     expect(sent).toEqual([]);
 
     await userEvent.click(
@@ -611,7 +618,9 @@ describe("Edit account", () => {
     await userEvent.click(institution);
     await userEvent.clear(institution);
     await userEvent.type(institution, "Itaú Unibanco");
-    await userEvent.click(await findSettledOption(/ITAÚ UNIBANCO/));
+    await userEvent.click(
+      await screen.findByRole("option", { name: /ITAÚ UNIBANCO/ }),
+    );
 
     await userEvent.click(
       screen.getByRole("button", { name: catalogEn["detail.save"] }),
