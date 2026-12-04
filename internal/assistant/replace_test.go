@@ -277,3 +277,74 @@ func (e proposalEnv) proposeNote(t *testing.T, conv uuid.UUID) string {
 
 	return out.ID
 }
+
+// S804: a record_transaction that repeats the account, date and amount of an open or executed
+// proposal is refused; replaces or distinct accept it.
+func TestRepeatedTransactionRefused(t *testing.T) {
+	t.Parallel()
+	e := newProposalEnv(t)
+	conv := e.conversation(t)
+	wallet := e.h.Account("Wallet", "asset", "cash", nil)
+	rides := e.h.Account("Rides", "expense", "", nil)
+
+	record := func(amount string, meta app.ProposalMeta) (proposed, error) {
+		args := fmt.Sprintf(
+			`{"date":"2026-10-20","description":"Uber","amount":%q,`+
+				`"from_account_id":%q,"to_account_id":%q}`,
+			amount,
+			wallet,
+			rides,
+		)
+
+		content, err := assistant.ProposeForTest(
+			e.h.App.Assistant,
+			t.Context(),
+			e.h.OwnerID(),
+			conv,
+			"record_transaction",
+			json.RawMessage(args),
+			meta,
+		)
+		if err != nil {
+			return proposed{}, err
+		}
+
+		var out proposed
+		if err := json.Unmarshal(content, &out); err != nil {
+			t.Fatal(err)
+		}
+
+		return out, nil
+	}
+	accepted := func(amount string, meta app.ProposalMeta) proposed {
+		t.Helper()
+
+		out, err := record(amount, meta)
+		if err != nil {
+			t.Fatalf("record %s: %v", amount, err)
+		}
+
+		return out
+	}
+	refused := func(amount, id, status string) {
+		t.Helper()
+
+		_, err := record(amount, app.ProposalMeta{})
+
+		tf, ok := errors.AsType[*app.ToolFailure](err)
+		if !ok || !strings.Contains(string(tf.Content), id) ||
+			!strings.Contains(string(tf.Content), status) {
+			t.Fatalf("record %s: err = %v", amount, err)
+		}
+	}
+
+	first := accepted("6.00", app.ProposalMeta{})
+	refused("6", first.ID, "pending")
+
+	next := accepted("6", app.ProposalMeta{Replaces: first.ID})
+	e.confirmOK(t, next.ID)
+	refused("6.0", next.ID, "executed")
+
+	accepted("6", app.ProposalMeta{Distinct: true})
+	accepted("6.01", app.ProposalMeta{})
+}

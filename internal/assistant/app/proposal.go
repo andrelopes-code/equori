@@ -97,6 +97,10 @@ func (s *Service) Propose(
 		return nil, err
 	}
 
+	if err := s.checkRepeat(ctx, booksID, p, meta); err != nil {
+		return nil, err
+	}
+
 	p.CreatedAt = s.now()
 	p.ExpiresAt = p.CreatedAt.Add(domain.ProposalTTL)
 
