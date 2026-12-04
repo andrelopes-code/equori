@@ -1020,7 +1020,7 @@ schemas:
     properties:
       id: {type: string, format: uuid}
       tool: {type: string, pattern: "^[a-z][a-z0-9_]{0,63}$"}
-      status: {type: string, enum: [pending, executing, executed, failed, rejected, stale, discarded, expired, waiting, blocked]}
+      status: {type: string, enum: [pending, executing, executed, failed, rejected, stale, discarded, expired, waiting, blocked, replaced]}
       suggested: {type: boolean}
       reason: {type: string, maxLength: 200}
       summary: {type: string, maxLength: 200}

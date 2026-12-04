@@ -5507,7 +5507,7 @@ export interface components {
             id: string;
             tool: string;
             /** @enum {string} */
-            status: "pending" | "executing" | "executed" | "failed" | "rejected" | "stale" | "discarded" | "expired" | "waiting" | "blocked";
+            status: "pending" | "executing" | "executed" | "failed" | "rejected" | "stale" | "discarded" | "expired" | "waiting" | "blocked" | "replaced";
             suggested: boolean;
             reason?: string;
             summary?: string;

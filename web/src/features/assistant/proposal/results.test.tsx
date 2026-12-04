@@ -154,6 +154,7 @@ describe("ResultBlock", () => {
     "stale",
     "discarded",
     "blocked",
+    "replaced",
   ] as const)("labels the state %s with a word", (status) => {
     renderWithRouter(<ResultBlock proposal={{ ...rule, status }} />, routed);
 

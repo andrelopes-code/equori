@@ -452,7 +452,7 @@ An OFX credit card statement for Itaú Visa: −230.00 on 2026-10-14 is a `charg
 | M28 | S02 |
 | M29 | S31 |
 
-The import flow (F4) is covered by S32–S36; classification (F5) by S37–S44 and S98 (amendment A105); the category tree and its tools by S72–S79 (amendments A73–A84 of `docs/specs/2026-10-19-categorization-design.md`); transfers from imports by S45–S50; aggregator sync by S51–S59, S68–S71 and S90; matching by score by S91–S97 (amendments A98–A104); card statements from the institution by S80–S89 (amendments A85–A93); schedules (F7) by S27–S29 and the planning views by S60–S63; deleting a budget by S144; ending a budget by S744 to S752 (`docs/specs/2026-11-26-budget-end-design.md`); bringing an existing portfolio by S753 to S766 (`docs/specs/2026-11-27-investment-history-design.md`); cash in another currency by S767 to S778 (`docs/specs/2026-11-27-foreign-cash-design.md`); the budget plan by S158 to S166 (`docs/specs/2026-10-27-budget-plan-design.md`) and its savings target by S262 to S264 (`docs/specs/2026-11-01-savings-target-design.md`); currencies and investments (F9) by S16, S17, S21, S22 and S64–S67; editing and deleting goals by S119 and S120; goals over brokerage accounts by S121; tax treatment by instrument subtype by S122; editing an instrument by S171; the return of an account tree by S126 and S127, its comparison with a daily index and its real return by S302 to S339 and S349 to S351 (amendment A208) and of a goal by S130; allocation and net worth by S128 and S129; fixed income accrual by S123 to S125; reimbursement of recorded expenses by S113 and S114 (amendment A117); text capture and the transaction batch by S99–S112 and S151–S153 (amendments A106–A116 of `docs/specs/2026-10-21-text-capture-design.md`); the assistant by S131–S142 (section 6.20).
+The import flow (F4) is covered by S32–S36; classification (F5) by S37–S44 and S98 (amendment A105); the category tree and its tools by S72–S79 (amendments A73–A84 of `docs/specs/2026-10-19-categorization-design.md`); transfers from imports by S45–S50; aggregator sync by S51–S59, S68–S71 and S90; matching by score by S91–S97 (amendments A98–A104); card statements from the institution by S80–S89 (amendments A85–A93); schedules (F7) by S27–S29 and the planning views by S60–S63; deleting a budget by S144; ending a budget by S744 to S752 (`docs/specs/2026-11-26-budget-end-design.md`); bringing an existing portfolio by S753 to S766 (`docs/specs/2026-11-27-investment-history-design.md`); cash in another currency by S767 to S778 (`docs/specs/2026-11-27-foreign-cash-design.md`); the budget plan by S158 to S166 (`docs/specs/2026-10-27-budget-plan-design.md`) and its savings target by S262 to S264 (`docs/specs/2026-11-01-savings-target-design.md`); currencies and investments (F9) by S16, S17, S21, S22 and S64–S67; editing and deleting goals by S119 and S120; goals over brokerage accounts by S121; tax treatment by instrument subtype by S122; editing an instrument by S171; the return of an account tree by S126 and S127, its comparison with a daily index and its real return by S302 to S339 and S349 to S351 (amendment A208) and of a goal by S130; allocation and net worth by S128 and S129; fixed income accrual by S123 to S125; reimbursement of recorded expenses by S113 and S114 (amendment A117); text capture and the transaction batch by S99–S112 and S151–S153 (amendments A106–A116 of `docs/specs/2026-10-21-text-capture-design.md`); the assistant by S131–S142 and the replacement of a proposal by S802 to S804 (section 6.20, `docs/specs/2026-12-04-assistant-proposal-replacement-design.md`).
 
 ## 6.13 Classification
 
@@ -877,6 +877,18 @@ Deleting a conversation deletes its messages and proposals; deleting all leaves 
 ### S142 Injection
 
 A payee named with an instruction to void transactions reaches the model only inside a tool result; the scripted void stays a pending proposal, and a rejection leaves the transaction intact. Test: `TestInjectedPayeeNeedsConfirmation`.
+
+### S802 Replacement in the turn
+
+A turn proposes `make_for_test`, then proposes it again with `proposal.replaces` naming the first. The first is `discarded` and attached to no answer; the answer carries only the second, pending. Test: `TestReplaceInTurn`.
+
+### S803 Replacement across turns
+
+A proposal of an earlier answer is replaced: its status is `replaced`, `replaced_by` names the new proposal, its history line reads `replaced by <id>`, and a confirm answers 409 `proposal_closed`. Tests: `TestReplaceAcrossTurns`, `TestHistory`.
+
+### S804 Repeated transaction
+
+A `record_transaction` of 6 on the account and date of a pending one of 6.00 is refused with an error that names it; with `proposal.replaces` it is accepted. Once that one is executed, one of 6.0 is refused naming it as executed; one with `proposal.distinct` and one of 6.01 are accepted. Test: `TestRepeatedTransactionRefused`.
 
 ## 6.21 Cash view and statement analytics
 

@@ -2429,6 +2429,7 @@ export const catalogEn = {
   "assistant.proposal.status.discarded": "Discarded",
   "assistant.proposal.status.waiting": "Waiting",
   "assistant.proposal.status.blocked": "Blocked",
+  "assistant.proposal.status.replaced": "Replaced",
   "assistant.proposal.status.undone": "Undone",
   "assistant.proposal.suggested": "Suggestion",
   "assistant.proposal.waiting": "Waits for the confirmation of: {actions}",

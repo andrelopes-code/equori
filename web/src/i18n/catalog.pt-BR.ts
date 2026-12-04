@@ -2444,6 +2444,7 @@ export const catalogPtBR: Catalog = {
   "assistant.proposal.status.discarded": "Descartada",
   "assistant.proposal.status.waiting": "Aguardando",
   "assistant.proposal.status.blocked": "Bloqueada",
+  "assistant.proposal.status.replaced": "Substituída",
   "assistant.proposal.status.undone": "Desfeita",
   "assistant.proposal.suggested": "Sugestão",
   "assistant.proposal.waiting": "Aguarda a confirmação de: {actions}",

@@ -88,6 +88,7 @@ const (
 	AssistantProposalStatusFailed    AssistantProposalStatus = "failed"
 	AssistantProposalStatusPending   AssistantProposalStatus = "pending"
 	AssistantProposalStatusRejected  AssistantProposalStatus = "rejected"
+	AssistantProposalStatusReplaced  AssistantProposalStatus = "replaced"
 	AssistantProposalStatusStale     AssistantProposalStatus = "stale"
 	AssistantProposalStatusWaiting   AssistantProposalStatus = "waiting"
 )
@@ -110,6 +111,8 @@ func (e AssistantProposalStatus) Valid() bool {
 	case AssistantProposalStatusPending:
 		return true
 	case AssistantProposalStatusRejected:
+		return true
+	case AssistantProposalStatusReplaced:
 		return true
 	case AssistantProposalStatusStale:
 		return true

@@ -211,3 +211,29 @@ func TestPromptReadsTheRegionalArticleBeforeAnInvestmentWrite(t *testing.T) {
 		t.Errorf("the MCP instructions lack %q", rule)
 	}
 }
+
+// Spec 2026-12-04 PR11: the chat tells the model to replace a proposal instead of asking for its
+// rejection, and to mark a second equal transaction.
+func TestPromptReplacesProposals(t *testing.T) {
+	t.Parallel()
+
+	got := app.Prompt(
+		app.PromptInput{
+			Today:  time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC),
+			Locale: locale.Locale{Language: "pt", Region: "BR"},
+		},
+	)
+
+	for _, want := range []string{
+		"To correct a proposal of this conversation that is still pending or waiting, call the " +
+			"same tool with the corrected arguments and proposal.replaces set to its proposal_id. " +
+			"Never ask the user to reject a proposal, and never mention a proposal you replaced " +
+			"in this turn.",
+		"When record_transaction records a second transaction with the account, date and amount " +
+			"of another proposal, set proposal.distinct true.",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("prompt lacks %q", want)
+		}
+	}
+}
