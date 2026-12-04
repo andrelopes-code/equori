@@ -14,7 +14,7 @@ Scheduled occurrences show on Transactions and on the Account screen, where the 
 
 A saving or a transfer into an account that several goals share can name one of those goals: marking an occurrence paid sets its amount aside for that goal, and undoing it takes the amount back. The Goals screen opens the form with the goal filled in.
 
-The tools. list_schedules lists the schedules with their terms; with schedule_id, one schedule with the versions of its terms and its pauses; with from and to (31 days when to is absent, at most 366), the occurrences of the period, optionally in one state: expected, overdue, realized or skipped; with month, what is committed to that month. find_recurring finds expenses that repeat on an account and are not scheduled yet. project_balance projects the balance of account_id to a date at most 12 months ahead from its schedules.
+The tools. list_schedules lists the schedules with their terms and payee; with schedule_id, one schedule with the versions of its terms and its pauses; with from and to (31 days when to is absent, at most 366), the occurrences of the period, optionally in one state: expected, overdue, realized or skipped; with month, what is committed to that month. find_recurring finds expenses that repeat on an account and are not scheduled yet. project_balance projects the balance of account_id to a date at most 12 months ahead from its schedules.
 
 manage_schedule creates or changes a schedule; action names the operation.
 

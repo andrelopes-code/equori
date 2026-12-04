@@ -9646,6 +9646,13 @@
               "counterpart_name": {
                 "type": "string"
               },
+              "payee_id": {
+                "type": "string",
+                "description": "a transaction of another payee does not realize the schedule; one without a payee does"
+              },
+              "payee": {
+                "type": "string"
+              },
               "amount": {
                 "type": "object",
                 "properties": {
@@ -11407,6 +11414,13 @@
           "type": "string"
         },
         "counterpart_name": {
+          "type": "string"
+        },
+        "payee_id": {
+          "type": "string",
+          "description": "a transaction of another payee does not realize the schedule; one without a payee does"
+        },
+        "payee": {
           "type": "string"
         },
         "amount": {

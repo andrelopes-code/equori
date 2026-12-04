@@ -46,6 +46,8 @@ type scheduleView struct {
 	Kind            string      `json:"kind"`
 	AccountName     string      `json:"account_name"`
 	CounterpartName string      `json:"counterpart_name"`
+	PayeeID         string      `json:"payee_id,omitzero"         jsonschema:"a transaction of another payee does not realize the schedule; one without a payee does"`
+	Payee           string      `json:"payee,omitzero"`
 	Amount          tool.Money  `json:"amount"`
 	Frequency       string      `json:"frequency"`
 	NextExpectedOn  tool.Date   `json:"next_expected_on,omitzero"`
@@ -107,10 +109,12 @@ func toTermsView(s domain.Schedule, t domain.Terms) (termsView, error) {
 	}, err
 }
 
-// toScheduleView names the schedule's accounts; detail adds its terms versions and pauses.
+// toScheduleView names the schedule's accounts and payee; detail adds its terms versions and
+// pauses.
 func toScheduleView(
 	s domain.Schedule,
 	accounts map[uuid.UUID]Account,
+	payees map[uuid.UUID]string,
 	today time.Time,
 	next map[uuid.UUID]time.Time,
 	detail bool,
@@ -137,6 +141,10 @@ func toScheduleView(
 	}
 	if d, ok := next[s.ID]; ok {
 		v.NextExpectedOn = tool.DateOf(d)
+	}
+
+	if s.PayeeID != uuid.Nil {
+		v.PayeeID, v.Payee = s.PayeeID.String(), payees[s.PayeeID]
 	}
 
 	if !detail {
@@ -203,7 +211,7 @@ func listSchedules(svc *app.Service, l Ledger, clk clock.Clock) tool.Tool {
 			return listSchedulesOut{}, err
 		}
 
-		accounts, err := l.Accounts(ctx, booksID)
+		accounts, payees, err := scheduleNames(ctx, l, booksID)
 		if err != nil {
 			return listSchedulesOut{}, err
 		}
@@ -220,7 +228,7 @@ func listSchedules(svc *app.Service, l Ledger, clk clock.Clock) tool.Tool {
 
 		out := listSchedulesOut{Schedules: []scheduleView{}, Occurrences: []occurrenceView{}}
 
-		descriptions, err := fillSchedules(accounts, schedules, next, in, q, &out)
+		descriptions, err := fillSchedules(accounts, payees, schedules, next, in, q, &out)
 		if err != nil {
 			return listSchedulesOut{}, err
 		}
@@ -239,8 +247,25 @@ func listSchedules(svc *app.Service, l Ledger, clk clock.Clock) tool.Tool {
 	})
 }
 
+// scheduleNames returns the names of the book's accounts and payees.
+func scheduleNames(
+	ctx context.Context,
+	l Ledger,
+	booksID int64,
+) (map[uuid.UUID]Account, map[uuid.UUID]string, error) {
+	accounts, err := l.Accounts(ctx, booksID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	payees, err := l.PayeeNames(ctx, booksID)
+
+	return accounts, payees, err
+}
+
 func fillSchedules(
 	accounts map[uuid.UUID]Account,
+	payees map[uuid.UUID]string,
 	schedules []domain.Schedule,
 	next map[uuid.UUID]time.Time,
 	in listSchedulesIn,
@@ -252,7 +277,7 @@ func fillSchedules(
 	for _, s := range schedules {
 		descriptions[s.ID] = s.Description
 
-		v, err := toScheduleView(s, accounts, q.today, next, q.scheduleID != uuid.Nil)
+		v, err := toScheduleView(s, accounts, payees, q.today, next, q.scheduleID != uuid.Nil)
 		if err != nil {
 			return nil, err
 		}

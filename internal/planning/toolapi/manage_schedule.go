@@ -36,12 +36,12 @@ func manageSchedule(svc *app.Service, l Ledger, clk clock.Clock) tool.Tool {
 			return scheduleView{}, err
 		}
 
-		accounts, err := l.Accounts(ctx, booksID)
+		accounts, payees, err := scheduleNames(ctx, l, booksID)
 		if err != nil {
 			return scheduleView{}, err
 		}
 
-		return toScheduleView(s, accounts, clk.Today(ctx), nil, true)
+		return toScheduleView(s, accounts, payees, clk.Today(ctx), nil, true)
 	})
 }
 

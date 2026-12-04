@@ -57,6 +57,8 @@ type toolSchedule struct {
 	Kind            string    `json:"kind"`
 	AccountName     string    `json:"account_name"`
 	CounterpartName string    `json:"counterpart_name"`
+	PayeeID         string    `json:"payee_id"`
+	Payee           string    `json:"payee"`
 	Amount          toolMoney `json:"amount"`
 	Frequency       string    `json:"frequency"`
 	NextExpectedOn  string    `json:"next_expected_on"`
@@ -177,6 +179,8 @@ func TestManageScheduleCreate(t *testing.T) {
 	s := got.Schedules[0]
 	if s.Description != "Rent" || s.Kind != "bill" || s.AccountName != "Nubank checking" ||
 		s.CounterpartName != "Rent" ||
+		s.PayeeID != f.landlord ||
+		s.Payee != "Landlord" ||
 		s.Amount != (toolMoney{"2100.00", "BRL"}) ||
 		s.Frequency != "monthly" ||
 		s.NextExpectedOn != "2026-11-05" {
