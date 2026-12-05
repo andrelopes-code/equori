@@ -347,7 +347,7 @@ describe("Portfolio positions page", () => {
     );
   });
 
-  it("PP5: keeps a long instrument name on one line with its whole text in its title", async () => {
+  it("PP7: names a traded instrument by its code, the whole name in its title", async () => {
     const name = "Petróleo Brasileiro S.A. Petrobras Preferenciais Nominativas";
     const fetch = portfolioApi({
       "GET /api/v1/instruments": () =>
@@ -363,7 +363,9 @@ describe("Portfolio positions page", () => {
     const lines = await within(grid).findAllByTitle(name);
     for (const line of lines) {
       expect(line).toHaveAttribute("data-truncate");
-      expect(within(line).getByRole("link", { name })).toBeInTheDocument();
+      expect(
+        within(line).getByRole("link", { name: "PETR4" }),
+      ).toBeInTheDocument();
     }
   });
 
@@ -482,7 +484,7 @@ describe("Portfolio positions page", () => {
     const { container } = await renderApp("/portfolio/positions", { fetch });
     const grid = await list();
 
-    await within(grid).findByRole("link", { name: "SAP SE" });
+    await within(grid).findByRole("link", { name: "SAP" });
     const euro = new Intl.NumberFormat("en-DE", {
       style: "currency",
       currency: "EUR",

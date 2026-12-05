@@ -21,6 +21,7 @@ Measured on `/portfolio` with the demo book at 1440 px, before this change:
 | PP4 | The holdings section keeps Columns (`ghost`) and Record income (`outline`); the trade leaves it.                                                                                                                                                                                                                                                                                     |
 | PP5 | An instrument name keeps one line: a long name ends in an ellipsis with the whole name in its `title`, and the code never shrinks (`ui/display/instrument-name`). Applies to every table that draws it.                                                                                                                                                                              |
 | PP6 | The holdings grid and the where table run edge to edge in their surface sections: `variant="ruled"`, no frame of their own, the lower corners on the section radius (`SectionBleed`). The table of `assets-allocation` keeps its frame.                                                                                                   |
+| PP7 | Amendment of 2026-12-05, asked by the owner: the holdings grid names a traded instrument (stock, ETF, REIT, receipt, option, future, crypto) by its code alone, the whole name in its `title`. A fixed income title and a fund keep their name and code: their code is chosen by the book. |
 
 ## Cross-cutting questions
 
