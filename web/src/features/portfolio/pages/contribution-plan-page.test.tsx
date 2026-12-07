@@ -226,6 +226,20 @@ describe("Contribution plan page", () => {
       "Ações exterioraplicação por valorR$ 3.000,0075%",
       "Ações Brasilaplicação por valorR$ 1.000,0025%",
     ]);
+    // The assets with no purchase stay folded under their count until the reader opens them.
+    const fold = screen.getByRole("button", {
+      name: (name) =>
+        name.startsWith(catalogPtBR["contributionPlan.list.none"]),
+    });
+    expect(fold).toHaveAttribute("aria-expanded", "false");
+    // The count stands apart from the title, in words, not as a digit glued to it.
+    expect(within(fold).getByText("2 itens")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("list", {
+        name: catalogPtBR["contributionPlan.list.none"],
+      }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(fold);
     const none = screen.getByRole("list", {
       name: catalogPtBR["contributionPlan.list.none"],
     });

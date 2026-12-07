@@ -316,6 +316,8 @@ export const contributionPlanPtBR: Record<
   "contributionPlan.list.assets": "Ativos do plano",
   "contributionPlan.list.waiting": "Esperando",
   "contributionPlan.list.none": "Sem compra neste mês",
+  "contributionPlan.list.noneOne": "1 item",
+  "contributionPlan.list.noneMany": "{count} itens",
   "contributionPlan.list.holdsIgnored":
     "Todos os ativos estavam esperando. Este aporte foi dividido sem as condições.",
   "contributionPlan.list.waits": "espera",

@@ -314,6 +314,8 @@ export const contributionPlanEn = {
   "contributionPlan.list.assets": "Assets of the plan",
   "contributionPlan.list.waiting": "Waiting",
   "contributionPlan.list.none": "No purchase this month",
+  "contributionPlan.list.noneOne": "1 item",
+  "contributionPlan.list.noneMany": "{count} items",
   "contributionPlan.list.holdsIgnored":
     "Every asset was waiting. This contribution was divided without the conditions.",
   "contributionPlan.list.waits": "waits",

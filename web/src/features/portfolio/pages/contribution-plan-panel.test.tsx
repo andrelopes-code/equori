@@ -393,6 +393,14 @@ describe("Contribution plan, the panel", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("unfolds the assets with no purchase when the panel opens on one of them", async () => {
+    await open([stocks, crypto({ target_bp: 0, question_effects: ["warn"] })]);
+
+    expect(await panel("ABTC11")).toBeInTheDocument();
+    const none = screen.getByRole("list", { name: "Sem compra neste mês" });
+    expect(within(none).getByText("ABTC11")).toBeInTheDocument();
+  });
+
   it("opens by keyboard, takes the focus and gives it back on Escape", async () => {
     const user = await open([stocks, crypto()]);
     await panel("ABTC11");

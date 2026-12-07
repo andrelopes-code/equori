@@ -141,6 +141,7 @@ The approved mock is the contract of layout, sizes and states; this section hold
 ### Purchase list
 
 - It lists every asset of the plan: "Comprar agora", the leftover, "Esperando" (held assets), "Sem compra neste mês". A group by rule or undivided is one row. Without an amount, or with a missing price, the rows stay without amounts, so the criteria stay reachable.
+- Amendment of 2026-12-07, asked by the owner: "Sem compra neste mês" starts folded. Its line holds the title and, at its end, the count in words ("2 itens"). It unfolds when the reader opens it, and by itself while the open panel is one of its rows (the first load, "Revisar").
 - A row opens the panel beside the list; the row chosen, or close, or Escape closes it. Focus goes to the panel title and back to the row.
 - The panel opens by itself at the first load only, on the first asset that waits, else on the first with a due answer; otherwise the list keeps the whole width.
 - With the panel closed a row holds code, group, a bar of its share, order, cost, share. With the panel open it holds two lines without the group name. The last place of a row shows, in order of priority, "revisar", "só este mês", "aviso" or the share. When `holds_ignored`, it shows "esperaria" and a sentence above the list says that the contribution was divided without the conditions.

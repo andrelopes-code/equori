@@ -6,6 +6,7 @@ import type {
   ListSections,
 } from "@/features/portfolio/contribution-plan/list/list-rows";
 import styles from "@/features/portfolio/contribution-plan/list/plan-list.module.css";
+import { PlanListFold } from "@/features/portfolio/contribution-plan/list/plan-list-fold";
 import { PlanListGroup } from "@/features/portfolio/contribution-plan/list/plan-list-group";
 import { PlanLeftoverRow } from "@/features/portfolio/contribution-plan/list/plan-leftover-row";
 import { PlanRow } from "@/features/portfolio/contribution-plan/list/plan-row";
@@ -49,10 +50,6 @@ export function PlanList({ view, sections, openKey, onOpen }: PlanListProps) {
   const buyTitle = t(
     split ? "contributionPlan.list.buy" : "contributionPlan.list.assets",
   );
-  const groups = [
-    { key: "wait", title: t("contributionPlan.list.waiting"), rows: wait },
-    { key: "none", title: t("contributionPlan.list.none"), rows: none },
-  ].filter((g) => g.rows.length > 0);
 
   return (
     <div className={styles.list}>
@@ -87,17 +84,27 @@ export function PlanList({ view, sections, openKey, onOpen }: PlanListProps) {
         </>
       )}
 
-      {groups.map((group) => (
+      {wait.length > 0 && (
         <PlanListGroup
-          key={group.key}
-          title={group.title}
-          rows={group.rows}
+          title={t("contributionPlan.list.waiting")}
+          rows={wait}
           view={view}
           base={base}
           openKey={openKey}
           onOpen={onOpen}
         />
-      ))}
+      )}
+
+      {none.length > 0 && (
+        <PlanListFold
+          title={t("contributionPlan.list.none")}
+          rows={none}
+          view={view}
+          base={base}
+          openKey={openKey}
+          onOpen={onOpen}
+        />
+      )}
     </div>
   );
 }
