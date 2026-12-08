@@ -35,12 +35,13 @@ type noteOut struct {
 	OK bool `json:"ok" jsonschema:"always true"`
 }
 
-// noteFake is the write tool note_for_test: its counter shows how often the handler ran and basis
-// simulates data that changes after a proposal.
+// noteFake is the write tool note_for_test: its counter shows how often the handler ran, basis
+// simulates data that changes after a proposal, and bump makes the handler itself change basis.
 type noteFake struct {
 	count atomic.Int64
 	basis atomic.Value
 	fail  atomic.Bool
+	bump  atomic.Bool
 }
 
 func newNoteFake() *noteFake {
@@ -74,6 +75,10 @@ func (f *noteFake) group() tool.Group {
 			}
 
 			f.count.Add(1)
+
+			if f.bump.Load() {
+				f.basis.Store(fmt.Sprintf("v%d", f.count.Load()+1))
+			}
 
 			return noteOut{OK: true}, nil
 		})}}
@@ -268,6 +273,35 @@ func TestConfirmStale(t *testing.T) {
 	if n := e.note.count.Load(); n != 0 {
 		t.Fatalf("handler ran %d times", n)
 	}
+}
+
+// A pending proposal whose data only the confirmed sibling changed takes the new preview and
+// stays confirmable: two changes to one transaction confirm one after the other.
+func TestConfirmRebasesSibling(t *testing.T) {
+	t.Parallel()
+	e := newProposalEnv(t)
+	conv := e.conversation(t)
+	first := e.proposeNote(t, conv)
+	second := e.proposeNote(t, conv)
+	e.note.bump.Store(true)
+
+	e.confirmOK(t, first)
+	e.expectStatus(t, second, "pending")
+	e.confirmOK(t, second)
+	e.expectStatus(t, second, "executed")
+}
+
+// A change made outside the confirmed sibling still makes a pending proposal stale.
+func TestConfirmKeepsForeignChangeStale(t *testing.T) {
+	t.Parallel()
+	e := newProposalEnv(t)
+	conv := e.conversation(t)
+	parent := e.make(t, conv, nil)
+	sibling := e.proposeNote(t, conv)
+	e.note.basis.Store("v2")
+
+	e.confirmOK(t, parent.ID)
+	e.h.ExpectProblem(e.post(sibling, "confirm"), http.StatusConflict, "proposal_stale", "")
 }
 
 func TestProposalPreviewCarriesItemsAndRecurrence(t *testing.T) {

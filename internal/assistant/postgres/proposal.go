@@ -135,6 +135,21 @@ func (r *Repository) PromoteProposal(
 	return n > 0, err
 }
 
+func (r *Repository) RebaseProposal(
+	ctx context.Context,
+	booksID int64,
+	p domain.Proposal,
+	oldBasis string,
+) error {
+	return r.q.RebaseProposal(ctx, RebaseProposalParams{
+		Preview:  p.Preview,
+		NewBasis: p.Basis,
+		BooksID:  booksID,
+		ID:       p.ID,
+		OldBasis: oldBasis,
+	})
+}
+
 func (r *Repository) Proposal(
 	ctx context.Context,
 	booksID, memberID int64,

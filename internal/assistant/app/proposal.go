@@ -273,6 +273,11 @@ func (s *Service) Confirm(
 		return domain.Proposal{}, err
 	}
 
+	fresh, err := s.freshSiblings(ctx, booksID, p, now)
+	if err != nil {
+		return domain.Proposal{}, err
+	}
+
 	res, err := s.tools.Call(ctx, p.Tool, p.Arguments)
 	if err != nil {
 		return domain.Proposal{}, err
@@ -291,6 +296,10 @@ func (s *Service) Confirm(
 	p.Status, p.Result, p.DecidedAt = status, res.Content, now
 
 	if status == domain.ProposalExecuted {
+		if err := s.rebase(ctx, booksID, fresh); err != nil {
+			return p, err
+		}
+
 		return p, s.promote(ctx, booksID, p.ConversationID)
 	}
 

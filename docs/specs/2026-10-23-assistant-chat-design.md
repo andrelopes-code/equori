@@ -217,6 +217,7 @@ Decision: delivery A. It has the highest success per request, the unit the free 
   1. Claim: `UPDATE assistant_proposal SET status = 'executing' WHERE id = $1 AND user_id = $2 AND status = 'pending' AND expires_at > $now RETURNING …`. No row: 404 `proposal_not_found` when no proposal of the user has the ID; 409 `proposal_expired` when it is pending and expired; 409 `proposal_closed` otherwise.
   2. Run `Registry.Preview` again. A tool error, or a basis different from the stored one, sets `stale` and answers 409 `proposal_stale`.
   3. Run `Registry.Call` with the stored arguments. A result sets `executed`; a tool error sets `failed`. Both answer 200 with the proposal, its `result` and `decided_at`.
+  4. Amendment of 2026-12-08: before step 3, each other pending proposal of the conversation whose preview still matches its basis is recorded. After an `executed` result, each recorded proposal takes its new preview and basis. A change made only by the confirmed proposal does not make a sibling stale; a change made elsewhere still does.
 - `POST /api/v1/assistant/proposals/{id}/reject` (operation `rejectAssistantProposal`) sets `rejected` on a pending proposal; otherwise the same 404 and 409 codes.
 - The claim makes execution happen at most once: a second confirm finds the status `executing` or `executed` and answers `proposal_closed`. A proposal left `executing` by a crash stays so; the panel shows it as in progress and offers no action.
 

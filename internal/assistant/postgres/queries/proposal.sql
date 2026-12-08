@@ -161,3 +161,14 @@ WHERE
     books_id = @books_id
     AND id = @id
     AND status = 'waiting';
+
+-- name: RebaseProposal :exec
+UPDATE assistant_proposal
+SET
+    preview = @preview,
+    basis = @new_basis
+WHERE
+    books_id = @books_id
+    AND id = @id
+    AND status = 'pending'
+    AND basis = @old_basis;

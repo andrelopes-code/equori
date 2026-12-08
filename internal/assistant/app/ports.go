@@ -128,6 +128,8 @@ type ConversationRepository interface {
 	) error
 	// PromoteProposal moves a waiting proposal to pending with the arguments, preview, basis and expiry of p.
 	PromoteProposal(ctx context.Context, booksID int64, p domain.Proposal) (bool, error)
+	// RebaseProposal stores the preview and basis of p on its pending row whose basis is still oldBasis.
+	RebaseProposal(ctx context.Context, booksID int64, p domain.Proposal, oldBasis string) error
 }
 
 // Tools is the chat's tool set: what a proposal previews, executes and classifies.

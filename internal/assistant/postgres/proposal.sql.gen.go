@@ -409,6 +409,37 @@ func (q *Queries) ProposalByID(ctx context.Context, arg ProposalByIDParams) (Ass
 	return i, err
 }
 
+const rebaseProposal = `-- name: RebaseProposal :exec
+UPDATE assistant_proposal
+SET
+    preview = $1,
+    basis = $2
+WHERE
+    books_id = $3
+    AND id = $4
+    AND status = 'pending'
+    AND basis = $5
+`
+
+type RebaseProposalParams struct {
+	Preview  []byte
+	NewBasis string
+	BooksID  int64
+	ID       uuid.UUID
+	OldBasis string
+}
+
+func (q *Queries) RebaseProposal(ctx context.Context, arg RebaseProposalParams) error {
+	_, err := q.db.Exec(ctx, rebaseProposal,
+		arg.Preview,
+		arg.NewBasis,
+		arg.BooksID,
+		arg.ID,
+		arg.OldBasis,
+	)
+	return err
+}
+
 const rejectProposal = `-- name: RejectProposal :execrows
 UPDATE assistant_proposal p
 SET
