@@ -19,6 +19,7 @@ import { useState } from "react";
 import { ProblemError, errorText, fieldErrors } from "@/api/problem";
 import type { components } from "@/api/schema.gen";
 import { useCreateAssertion } from "@/features/accounts/api";
+import { AssertionDifference } from "@/features/accounts/reconciliation/assertion-difference";
 import { useT } from "@/i18n/i18n-provider";
 import { useToday } from "@/i18n/today";
 import { DateInput } from "@/ui/form-fields/date-input";
@@ -133,6 +134,12 @@ export function AssertionDialog({
                   )}
                 </Field>
               </FormRow>
+              <AssertionDifference
+                account={account}
+                date={date}
+                asserted={owed ? -amount : amount}
+                scale={scale}
+              />
             </FormLayout>
           </DialogBody>
           <DialogFooter>

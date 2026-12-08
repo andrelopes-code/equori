@@ -413,6 +413,14 @@ export const accountsEn = {
   "reconciliation.amountOwed": "Amount the institution says is owed",
   "reconciliation.amountHint":
     "The comparison uses the cleared balance at the end of the date.",
+  "reconciliation.preview.settled": "Your balance on {date}",
+  "reconciliation.preview.owed": "Owed by your records on {date}",
+  "reconciliation.preview.difference": "Difference",
+  "reconciliation.preview.reconciled":
+    "The balances match: the account is reconciled.",
+  "reconciliation.preview.yield": "The difference is recorded as yield.",
+  "reconciliation.preview.open":
+    "The difference stays open for you to resolve.",
   "reconciliation.submit": "Compare and reconcile",
   "reconciliation.result.reconciled":
     "The balances match. The account is reconciled.",

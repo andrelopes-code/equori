@@ -410,6 +410,14 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
   "reconciliation.amountOwed": "Valor que a instituição diz estar devido",
   "reconciliation.amountHint":
     "A comparação usa o saldo efetivado no fim da data.",
+  "reconciliation.preview.settled": "Seu saldo em {date}",
+  "reconciliation.preview.owed": "Seu valor devido em {date}",
+  "reconciliation.preview.difference": "Diferença",
+  "reconciliation.preview.reconciled":
+    "Os saldos batem: a conta fica conferida.",
+  "reconciliation.preview.yield": "A diferença vira rendimento.",
+  "reconciliation.preview.open":
+    "A diferença fica em aberto para você resolver.",
   "reconciliation.submit": "Comparar saldos",
   "reconciliation.result.reconciled":
     "Os saldos batem. A conta está conferida.",

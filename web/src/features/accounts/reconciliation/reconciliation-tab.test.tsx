@@ -122,6 +122,37 @@ describe("Reconciliation", () => {
     ).toHaveAttribute("href", "/transactions/tx-yield");
   });
 
+  it("shows the difference and its outcome before the comparison", async () => {
+    const dates: (string | null)[] = [];
+    await renderApp(`/accounts/${reserveID}?tab=reconciliation`, {
+      fetch: api(reserveID, {
+        [`GET /api/v1/accounts/${reserveID}/balance`]: (req) => {
+          const query = new URL(req.url).searchParams;
+          dates.push(query.get("date"));
+          return json(200, {
+            account_id: reserveID,
+            date: query.get("date"),
+            basis: query.get("basis"),
+            balance: money(1000000),
+          });
+        },
+      }),
+    });
+    const form = await openForm();
+    await userEvent.type(
+      within(form).getByRole("textbox", {
+        name: catalogEn["reconciliation.amount"],
+      }),
+      "1008341",
+    );
+
+    expect(await within(form).findByText("R$83.41")).toBeInTheDocument();
+    expect(
+      within(form).getByText(catalogEn["reconciliation.preview.yield"]),
+    ).toBeInTheDocument();
+    expect(dates).toEqual(["2026-10-17"]);
+  });
+
   it("opens the form from the address", async () => {
     await renderApp(`/accounts/${reserveID}?tab=reconciliation&assert=true`, {
       fetch: api(reserveID),
