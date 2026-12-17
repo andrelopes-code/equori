@@ -421,3 +421,38 @@ func TestCashPaymentsOfAnotherUsersCategory(t *testing.T) {
 		"to",
 	)
 }
+
+// TestS810 checks CV11: a transaction without an asset or liability posting moves no money.
+func TestS810(t *testing.T) {
+	t.Parallel()
+	h := apitest.New(t, apitest.Today("2027-01-31"))
+	checking := h.Account("Checking", "asset", "checking", opened(nil))
+	salary := h.Account("Salary", "income", "", opened(nil))
+	deferred := h.Account("Income to recognize", "equity", "", opened(nil))
+	h.Record("2026-12-09", apitest.Posting(checking, 500000), apitest.Posting(salary, -500000))
+	h.Record("2026-12-09", apitest.Posting(salary, 200000), apitest.Posting(deferred, -200000))
+	h.Record("2027-01-01", apitest.Posting(deferred, 200000), apitest.Posting(salary, -200000))
+
+	for _, c := range []struct {
+		view, from, to string
+		want           map[string]int64
+	}{
+		{"accrual", "2026-12-01", "2026-12-31", map[string]int64{salary: 300000}},
+		{"accrual", "2027-01-01", "2027-01-31", map[string]int64{salary: 200000}},
+		{"cash", "2026-12-01", "2026-12-31", map[string]int64{salary: 500000}},
+		{"cash", "2027-01-01", "2027-01-31", map[string]int64{}},
+	} {
+		t.Run(c.view+" "+c.from, func(t *testing.T) {
+			expectTotals(t, totals(t, h, "income", c.view, c.from, c.to), c.want)
+		})
+	}
+
+	months := indicators(t, h, "2027-01").Months
+	if got := months[10].Income; got != (amount{Amount: 500000, Currency: "BRL"}) {
+		t.Errorf("indicators income 2026-12 = %+v, want 5000.00", got)
+	}
+
+	if got := months[11].Income; got != (amount{Currency: "BRL"}) {
+		t.Errorf("indicators income 2027-01 = %+v, want 0", got)
+	}
+}

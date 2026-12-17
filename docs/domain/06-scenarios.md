@@ -932,6 +932,10 @@ Statement 2026-11 of S145 receives 263.34 on 2026-11-10: November 2026 Food › 
 | `GET /indexes/selic/rates?...` | 404 `not_found` |
 | range of 7,321 days | 422 `validation_failed` on `to` |
 
+### S810 Transaction that moves no money
+
+Salary 5,000.00 enters Checking on 2026-12-09. On the same date 2,000.00 of it moves from Salary to the equity account Income to recognize, and on 2027-01-01 it moves back (CV11). Accrual view: December 2026 Salary 3,000.00, January 2027 Salary 2,000.00. Cash view: December 2026 Salary 5,000.00, January 2027 nothing. The financial indicators read income 5,000.00 for December 2026 and 0 for January 2027. Test: `TestS810`.
+
 ## 6.22 Financial indicators
 
 `GET /reports/indicators?month=` (`docs/specs/2026-10-26-analytics-design.md`, section 4) returns 12 month entries, oldest first, the last one the month asked. Ratios are basis points truncated toward zero.

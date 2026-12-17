@@ -264,6 +264,18 @@ WHERE
             AND qa.instrument = st.base_currency
             AND q.card_role IN ('charge', 'credit')
     )
+    AND EXISTS (
+        SELECT
+            1
+        FROM
+            ledger_posting m
+            JOIN ledger_account ma ON ma.id = m.account_id
+        WHERE
+            m.transaction_id = p.transaction_id
+            AND m.books_id = p.books_id
+            AND NOT m.voided
+            AND ma.account_class IN ('asset', 'liability')
+    )
 GROUP BY
     1,
     p.account_id
@@ -281,7 +293,8 @@ type CashOffCardMonthTotalsRow struct {
 	Total     int64
 }
 
-// CV1 per month: category postings in [from, to] of transactions without a card line.
+// CV1 per month: category postings in [from, to] of transactions without a card line;
+// CV11: a transaction without an asset or liability posting moves no money and is left out.
 func (q *Queries) CashOffCardMonthTotals(ctx context.Context, arg CashOffCardMonthTotalsParams) ([]CashOffCardMonthTotalsRow, error) {
 	rows, err := q.db.Query(ctx, cashOffCardMonthTotals, arg.BooksID, arg.FromDate, arg.ToDate)
 	if err != nil {
@@ -329,6 +342,18 @@ WHERE
             AND qa.instrument = st.base_currency
             AND q.card_role IN ('charge', 'credit')
     )
+    AND EXISTS (
+        SELECT
+            1
+        FROM
+            ledger_posting m
+            JOIN ledger_account ma ON ma.id = m.account_id
+        WHERE
+            m.transaction_id = p.transaction_id
+            AND m.books_id = p.books_id
+            AND NOT m.voided
+            AND ma.account_class IN ('asset', 'liability')
+    )
 GROUP BY
     p.account_id
 `
@@ -344,7 +369,8 @@ type CashOffCardTotalsRow struct {
 	Total     int64
 }
 
-// CV1: category postings in [from, to] of transactions without a card line, per category.
+// CV1: category postings in [from, to] of transactions without a card line, per category;
+// CV11: a transaction without an asset or liability posting moves no money and is left out.
 func (q *Queries) CashOffCardTotals(ctx context.Context, arg CashOffCardTotalsParams) ([]CashOffCardTotalsRow, error) {
 	rows, err := q.db.Query(ctx, cashOffCardTotals, arg.BooksID, arg.FromDate, arg.ToDate)
 	if err != nil {
