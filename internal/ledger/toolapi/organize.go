@@ -52,7 +52,7 @@ func (manageAccountsAndPayeesKind) Values() []string {
 		"property",
 		"loan",
 		"credit_card",
-		"other",
+		"payable",
 	}
 }
 
@@ -65,7 +65,7 @@ type manageAccountsAndPayeesIn struct {
 	AccountID     string                        `json:"account_id,omitzero"     jsonschema:"account or category to change or merge, from list_accounts"`
 	Name          string                        `json:"name,omitzero"           jsonschema:"new or renamed name"`
 	Class         manageAccountsAndPayeesClass  `json:"class,omitzero"          jsonschema:"for create_account: class; income and expense create categories"`
-	Kind          manageAccountsAndPayeesKind   `json:"kind,omitzero"           jsonschema:"for create_account of an asset or liability: kind of account"`
+	Kind          manageAccountsAndPayeesKind   `json:"kind,omitzero"           jsonschema:"for create_account of an asset or liability: account kind"`
 	Currency      string                        `json:"currency,omitzero"       jsonschema:"for create_account: ISO currency code, default the base currency"`
 	ParentID      string                        `json:"parent_id,omitzero"      jsonschema:"for create_account and update_account: parent account or category"`
 	InstitutionID string                        `json:"institution_id,omitzero" jsonschema:"institution from list_payees_and_tags"`

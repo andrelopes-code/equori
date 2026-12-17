@@ -9960,7 +9960,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "for create_account of an asset or liability: kind of account",
+          "description": "for create_account of an asset or liability: account kind",
           "enum": [
             "checking",
             "savings",
@@ -9973,7 +9973,7 @@
             "property",
             "loan",
             "credit_card",
-            "other"
+            "payable"
           ]
         },
         "currency": {

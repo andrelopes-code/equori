@@ -72,6 +72,28 @@ func TestManageAccountsCreateCategory(t *testing.T) {
 	}
 }
 
+func TestManageAccountsCreateLiabilityKinds(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, apitest.Today("2026-10-23"))
+
+	for _, kind := range []string{"credit_card", "loan", "payable"} {
+		var out manageOut
+		toolOutput(t, f.h, "manage_accounts_and_payees", map[string]any{
+			"action": "create_account", "name": "Owed " + kind, "class": "liability", "kind": kind,
+		}, &out)
+
+		var a struct {
+			Class string `json:"class"`
+			Kind  string `json:"kind"`
+		}
+		f.h.MustDo(http.MethodGet, "/api/v1/accounts/"+out.ID, nil, http.StatusOK, &a)
+
+		if a.Class != "liability" || a.Kind != kind {
+			t.Errorf("kind %s: account = %+v", kind, a)
+		}
+	}
+}
+
 func TestManageAccountsCreatedCategoryAcceptsEarlierTransactions(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t, apitest.Today("2026-10-23"))
