@@ -12,6 +12,7 @@ import { Tag } from "@slotted/react/tag";
 
 import type { components } from "@/api/schema.gen";
 import type { MessageKey } from "@/i18n/catalog.en";
+import { useSystemName } from "@/features/categories";
 import { OriginalAmount } from "@/features/transactions/transaction-detail/original-amount";
 import { formatDate, formatReferenceMonth } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
@@ -43,6 +44,7 @@ export function PostingsTable({
   scale: (code: string) => number;
 }) {
   const t = useT();
+  const systemName = useSystemName();
   const [locale] = useAppLocale();
   const fmt = useMoneyFormat();
   return (
@@ -62,8 +64,10 @@ export function PostingsTable({
         </TableHead>
         <TableBody>
           {postings.map((posting) => {
+            const account = accounts.get(posting.account_id);
             const name =
-              accounts.get(posting.account_id)?.name ??
+              systemName(account?.system_role) ??
+              account?.name ??
               t("postings.unknownAccount");
             return (
               <TableRow key={posting.id}>

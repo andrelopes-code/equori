@@ -17,6 +17,7 @@ export type {
   CategoryIconName,
 } from "@/features/categories/model/category-paths";
 export { useCategoryEntries } from "@/features/categories/model/use-category-entries";
+export { useSystemName } from "@/features/categories/model/use-system-name";
 export { categoryTotalsQuery } from "@/features/categories/api";
 export type { CategoryView } from "@/features/categories/api";
 export { CategoryViewControl } from "@/features/categories/category-view/category-view-control";

@@ -52,6 +52,27 @@ describe("PostingsEditor", () => {
       baseAmount: 5483,
     });
   });
+
+  // The server stores the name of a system account in English.
+  it("names a system account in the reader's language", async () => {
+    renderWithProviders(
+      <Host rows={[row("checking", -500), row("food", 500)]} />,
+      { fetch: fakeApi({}) },
+    );
+
+    await userEvent.click(
+      screen.getByRole("combobox", {
+        name: catalogEn["entry.row.account"].replace("{index}", "1"),
+      }),
+    );
+
+    expect(
+      await screen.findByRole("option", {
+        name: catalogEn["system.opening_balances"],
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "opening" })).toBeNull();
+  });
 });
 
 let last: EntryRow[] = [];
@@ -60,6 +81,7 @@ const accounts: Account[] = [
   account("checking", "asset", "BRL"),
   account("wallet", "asset", "USD"),
   account("food", "expense", "BRL"),
+  { ...account("opening", "equity", "BRL"), system_role: "opening_balances" },
 ];
 
 function Host({ rows }: { rows: EntryRow[] }) {

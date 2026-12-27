@@ -6,7 +6,7 @@ import { Text } from "@slotted/react/typography";
 import { useMemo } from "react";
 
 import type { components } from "@/api/schema.gen";
-import { useCategoryEntries } from "@/features/categories";
+import { useCategoryEntries, useSystemName } from "@/features/categories";
 import { imbalance } from "@/features/transactions/entry-model/entry-kind";
 import type { EntryRow } from "@/features/transactions/entry-model/entry-kind";
 import { PostingRow } from "@/features/transactions/transaction-form/posting-row";
@@ -38,6 +38,7 @@ export function PostingsEditor({
   const [locale] = useAppLocale();
   const fmt = useMoneyFormat();
   const entries = useCategoryEntries(accounts);
+  const systemName = useSystemName();
 
   const byId = useMemo(
     () => new Map(accounts.map((a) => [a.id, a])),
@@ -50,7 +51,7 @@ export function PostingsEditor({
       .filter((a) => a.closed_on === undefined)
       .map((a) => ({
         id: a.id,
-        label: paths.get(a.id) ?? a.name,
+        label: paths.get(a.id) ?? systemName(a.system_role) ?? a.name,
         group:
           a.class === "asset" || a.class === "liability"
             ? t("entry.group.accounts")
@@ -60,7 +61,7 @@ export function PostingsEditor({
         avatar: null,
       }))
       .sort((a, b) => collator.compare(a.label, b.label));
-  }, [accounts, entries, locale, t]);
+  }, [accounts, entries, locale, systemName, t]);
   const left = imbalance(rows, byId, baseCurrency);
 
   const set = (index: number, patch: Partial<EntryRow>) => {

@@ -1431,6 +1431,9 @@ export const catalogEn = {
   "problem.transaction_in_use":
     "This transaction is used by a schedule or a statement and cannot change that way.",
   "problem.forbidden": "This account may not do that.",
+  "system.opening_balances": "Opening balances",
+  "system.adjustments": "Adjustments",
+  "system.transfers_in_transit": "Transfers in transit",
   "system.uncategorized_expense": "Uncategorized expense",
   "system.uncategorized_income": "Uncategorized income",
   "system.yield": "Yield",

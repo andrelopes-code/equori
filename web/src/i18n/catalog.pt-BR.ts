@@ -1439,6 +1439,9 @@ export const catalogPtBR: Catalog = {
   "problem.transaction_in_use":
     "Esta transação é usada por um agendamento ou uma fatura e não pode mudar assim.",
   "problem.forbidden": "Esta conta não pode fazer isso.",
+  "system.opening_balances": "Saldos iniciais",
+  "system.adjustments": "Ajustes",
+  "system.transfers_in_transit": "Transferências em trânsito",
   "system.uncategorized_expense": "Despesa sem categoria",
   "system.uncategorized_income": "Receita sem categoria",
   "system.yield": "Rendimentos",

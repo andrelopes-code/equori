@@ -2,6 +2,7 @@ import { Text } from "@slotted/react/typography";
 import { useNavigate } from "@tanstack/react-router";
 
 import type { components } from "@/api/schema.gen";
+import { useSystemName } from "@/features/categories";
 import { postingDetail } from "@/features/transactions/transaction-detail/posting-detail";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
@@ -22,6 +23,7 @@ interface PostingsListProps {
 // (spec 2026-11-21-mobile-transaction-detail, MD5).
 export function PostingsList({ postings, accounts, scale }: PostingsListProps) {
   const t = useT();
+  const systemName = useSystemName();
   const [locale] = useAppLocale();
   const fmt = useMoneyFormat();
   const amountTone = useAmountTone();
@@ -34,6 +36,7 @@ export function PostingsList({ postings, accounts, scale }: PostingsListProps) {
           key={posting.id}
           mark={undefined}
           title={
+            systemName(accounts.get(posting.account_id)?.system_role) ??
             accounts.get(posting.account_id)?.name ??
             t("postings.unknownAccount")
           }
