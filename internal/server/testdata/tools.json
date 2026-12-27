@@ -2145,7 +2145,7 @@
               },
               "open": {
                 "type": "boolean",
-                "description": "the month of today; targets split the larger of received and the plan's reference"
+                "description": "month not closed; targets split the larger of received and the plan's reference"
               },
               "received": {
                 "type": "object",

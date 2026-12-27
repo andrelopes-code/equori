@@ -11,16 +11,16 @@ import (
 )
 
 // splitMonth is one month of the income split: the income received and each bucket's target
-// on it, its real amount and whether it kept to the target (income buckets A233). The open
-// month, the month of today, splits the larger of the income received and the reference of its
-// plan, and only a ceiling already passed misses its target there (A233, amended on
-// 2026-12-02). Unallocated
-// is the income that no bucket and no spending took (A235). Retained is the yield that stayed in
-// the investments, outside Received; absent at zero (planning coherence A252).
+// on it, its real amount and whether it kept to the target (income buckets A233). An open month,
+// the month of today or a later one, splits the larger of the income received and the reference
+// of its plan, and only a ceiling already passed misses its target there (A233, amended on
+// 2026-12-27). Unallocated is the income that no bucket and no spending took (A235). Retained is
+// the yield that stayed in the investments, outside Received; absent at zero (planning coherence
+// A252).
 type splitMonth struct {
 	Month       string        `json:"month"`
 	From        string        `json:"from,omitzero"`
-	Open        bool          `json:"open,omitzero"     jsonschema:"the month of today; targets split the larger of received and the plan's reference"`
+	Open        bool          `json:"open,omitzero"     jsonschema:"month not closed; targets split the larger of received and the plan's reference"`
 	Received    tool.Money    `json:"received"`
 	Unallocated tool.Money    `json:"unallocated"`
 	Retained    tool.Money    `json:"retained,omitzero"`
@@ -146,7 +146,7 @@ func methodBuckets(methods []domain.Method, from time.Time) []domain.Bucket {
 	return nil
 }
 
-// keptOf is the verdict of a bucket in a month: final in a closed month; in the open month, false
+// keptOf is the verdict of a bucket in a month: final in a closed month; in an open month, false
 // only for a ceiling past its target.
 func keptOf(b domain.Bucket, open bool, v domain.Verdict, target int64) bool {
 	if open {

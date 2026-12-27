@@ -95,3 +95,69 @@ func TestS801OpenMonth(t *testing.T) {
 		t.Errorf("december split = %+v, want open: Fun missed, Needs and Freedom not yet", dec)
 	}
 }
+
+// S811: a month after today is open as well. Income recorded ahead, such as a vacation advance
+// moved to the month it pays, is only part of what that month receives (income buckets A233,
+// amended on 2026-12-27).
+func TestS811MonthAheadIsOpen(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, "2026-12-27")
+	food := f.h.Account("Food", "expense", "", nil)
+	cashback := f.h.Account("Cashback", "income", "", nil)
+	f.salarySchedule()
+	f.h.Record(
+		"2027-01-01",
+		apitest.Posting(f.checking, 144000),
+		apitest.Posting(cashback, -144000),
+	)
+	f.saveBucketsFrom(
+		"2026-12",
+		bucket("Needs", 8000, false, food),
+		bucket("Freedom", 2000, true),
+	)
+
+	var history struct {
+		Months []struct {
+			Month    string `json:"month"`
+			Received money  `json:"received"`
+			Base     money  `json:"base"`
+			Open     bool   `json:"open"`
+		} `json:"months"`
+	}
+	f.h.MustDo(
+		http.MethodGet,
+		bucketsPath+"/history?month=2027-01",
+		nil,
+		http.StatusOK,
+		&history,
+	)
+
+	january := history.Months[5]
+	if january.Month != "2027-01" || january.Received.Amount != 144000 ||
+		january.Base.Amount != 500000 || !january.Open {
+		t.Errorf("january = %+v, want received 144000, base 500000, open", january)
+	}
+
+	var out struct {
+		Split []struct {
+			Open    bool `json:"open"`
+			Buckets []struct {
+				Target toolAmount `json:"target"`
+				Kept   bool       `json:"kept"`
+			} `json:"buckets"`
+		} `json:"split"`
+	}
+	toolOutput(
+		t,
+		f.h,
+		"get_budgets_and_goals",
+		map[string]any{"month": "2027-01", "kind": "split"},
+		&out,
+	)
+
+	jan := out.Split[5]
+	if !jan.Open || jan.Buckets[0].Target.Amount != "4000.00" ||
+		jan.Buckets[1].Target.Amount != "1000.00" || !jan.Buckets[1].Kept {
+		t.Errorf("january split = %+v, want open, targets of 5000.00, Freedom not missed", jan)
+	}
+}

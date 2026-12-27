@@ -29,8 +29,8 @@ type BucketHistory struct {
 // accumulated balance of rollover budgets paid; Deposited and Withdrawn hold what went into the
 // goal set and what left it, for the bucket that takes goals (A254). GoalPaid holds, per bucket, the
 // spending of its categories that a goal paid (A256). Base is the income the targets split:
-// Received, or in the Open month, the month of today, the larger of Received and the reference
-// of its plan (A233, amended on 2026-12-02).
+// Received, or in an Open month, the month of today or a later one, the larger of Received and the
+// reference of its plan (A233, amended on 2026-12-27).
 type BucketMonth struct {
 	Month             time.Time
 	From              time.Time
@@ -78,17 +78,17 @@ func (s *Service) BucketHistory(
 	return out, err
 }
 
-// setBases sets the base of each month: the income received, and for the month of today, open,
-// the larger of it and the reference of the month's plan. A month a few days old has received
-// only part of its income, so its targets would split a partial income (A233, amended on
-// 2026-12-02).
+// setBases sets the base of each month: the income received, and for an open month, the month of
+// today or a later one, the larger of it and the reference of the month's plan. A month that has
+// not closed holds only part of its income, so its targets would split a partial income (A233,
+// amended on 2026-12-27).
 func (s *Service) setBases(ctx context.Context, booksID int64, months []BucketMonth) error {
 	today := domain.MonthOf(s.clk.Today(ctx))
 	for i := range months {
 		m := &months[i]
 		m.Base = m.Received
 
-		if !m.Month.Equal(today) {
+		if m.Month.Before(today) {
 			continue
 		}
 

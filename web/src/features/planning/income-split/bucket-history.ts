@@ -58,8 +58,8 @@ export interface TrackRow {
 
 export interface TrackMonth {
   received: number;
-  // The income the targets split: the income received, or in the open month, the month of today,
-  // the larger of it and the reference of the plan (A233, amended on 2026-12-02).
+  // The income the targets split: the income received, or in an open month, the month of today or
+  // a later one, the larger of it and the reference of the plan (A233, amended on 2026-12-27).
   base: number;
   open: boolean;
   // The income that no bucket and no spending took; negative when balances paid spending (A235).

@@ -299,8 +299,8 @@ type BudgetBucketInput struct {
 // BudgetBucketMonth received is the income of the month without retained, the yields and realized gains whose transaction has no
 // posting in an account of the spending set (A252). unallocated is received minus the expenses by transaction date
 // and the money set aside: an accrual figure, not money left in accounts (A235). base is the income the targets
-// split: received, or in the open month, the month of today, the larger of received and the reference of its plan;
-// in the open month only a ceiling bucket past its target has missed it (A233, amended on 2026-12-02).
+// split: received, or in an open month, the month of today or a later one, the larger of received and the reference
+// of its plan; in an open month only a ceiling bucket past its target has missed it (A233, amended on 2026-12-27).
 type BudgetBucketMonth struct {
 	Base    Money              `json:"base"`
 	Buckets []BudgetBucketReal `json:"buckets"`
