@@ -18,22 +18,28 @@ func (changeTransactionAction) Values() []string {
 	return []string{"correct", "make_transfer", "reimburse"}
 }
 
+type changeTransactionSplitsItem struct {
+	ToAccountID string `json:"to_account_id" jsonschema:"destination"`
+	Amount      string `json:"amount"        jsonschema:"positive part"`
+}
+
 type changeTransactionAllocationsItem struct {
 	ExpenseID string `json:"expense_id" jsonschema:"transaction_id of the expense repaid"`
-	Amount    string `json:"amount"     jsonschema:"positive decimal amount allocated to it"`
+	Amount    string `json:"amount"     jsonschema:"positive amount allocated to it"`
 }
 
 type changeTransactionIn struct {
-	TransactionID string                             `json:"transaction_id"           jsonschema:"ID of the transaction, from search_transactions"`
-	Action        changeTransactionAction            `json:"action"                   jsonschema:"correct changes the fields given, and on an installment purchase only description, payee_id and tags; make_transfer replaces the category side with another own account; reimburse links this incoming transaction to the expenses it repays"`
-	Reason        string                             `json:"reason,omitzero"          jsonschema:"for correct: why the transaction changes, kept in its history"`
+	TransactionID string                             `json:"transaction_id"           jsonschema:"from search_transactions"`
+	Action        changeTransactionAction            `json:"action"                   jsonschema:"correct changes the fields given, on an installment purchase only description, payee_id and tags; make_transfer replaces the category side with another own account; reimburse links this incoming transaction to the expenses it repays"`
+	Reason        string                             `json:"reason,omitzero"          jsonschema:"for correct: why it changes, kept in its history"`
 	Date          tool.Date                          `json:"date,omitzero"            jsonschema:"for correct: new date"`
 	Description   string                             `json:"description,omitzero"     jsonschema:"for correct: new description"`
 	PayeeID       string                             `json:"payee_id,omitzero"        jsonschema:"for correct: new payee from list_payees_and_tags"`
 	Tags          []string                           `json:"tags,omitzero"            jsonschema:"for correct: the complete new list of tags"`
-	Amount        string                             `json:"amount,omitzero"          jsonschema:"for correct: new positive amount of a transaction with one source and one destination"`
-	FromAccountID string                             `json:"from_account_id,omitzero" jsonschema:"for correct: new source account or category"`
-	ToAccountID   string                             `json:"to_account_id,omitzero"   jsonschema:"for correct: new destination account or category; for make_transfer: the own account that receives the money"`
+	Amount        string                             `json:"amount,omitzero"          jsonschema:"for correct: new positive amount; with splits when there are several destinations"`
+	FromAccountID string                             `json:"from_account_id,omitzero" jsonschema:"for correct: new source"`
+	ToAccountID   string                             `json:"to_account_id,omitzero"   jsonschema:"for correct: new destination; for make_transfer: the own account that receives the money"`
+	Splits        []changeTransactionSplitsItem      `json:"splits,omitzero"          jsonschema:"for correct: all destinations after the change, adding up to amount"`
 	Allocations   []changeTransactionAllocationsItem `json:"allocations,omitzero"     jsonschema:"for reimburse: the expenses repaid and the part of this transaction each takes"`
 }
 
@@ -46,6 +52,7 @@ type changeTransactionOut struct {
 type changePlan struct {
 	current  domain.Transaction
 	next     domain.Transaction // correct
+	split    bool               // correct with splits
 	transfer domain.Account     // make_transfer
 	allocs   []app.AllocationRequest
 	expenses []domain.Transaction
@@ -54,9 +61,9 @@ type changePlan struct {
 func changeTransaction(svc *app.Service) tool.Tool {
 	return tool.NewWrite(tool.Spec{
 		Name: "change_transaction",
-		Description: "Proposes a change to an existing transaction: correct its date, description, payee, tags, amount or accounts, and on an installment purchase only its description, payee or tags; " +
-			"turn its category side into a transfer to another own account; or make this incoming transaction the reimbursement of recorded expenses. " +
-			"Use it when the user asks to fix, edit or relink a transaction. " +
+		Description: "Proposes a change to an existing transaction: correct its fields or divide it with splits, turn it " +
+			"into a transfer, or make it the reimbursement of recorded expenses. " +
+			"Use it to fix, edit or relink a transaction. " +
 			"Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; " +
 			"nor to move a purchase to the next statement: settle_statement does. " +
 			"The user confirms before the change applies.",
@@ -95,6 +102,9 @@ func previewChange(
 	switch in.Action {
 	case "correct":
 		pv.Changes, err = correctionChanges(ctx, svc, booksID, p, accounts)
+		if !p.current.KeepsEntries(p.next) {
+			pv.Lines = entryLines(partsOfPostings(p.next.Postings, accounts))
+		}
 	case "make_transfer":
 		pv.Changes = transferChanges(p, accounts)
 	default:

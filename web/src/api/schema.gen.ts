@@ -5548,6 +5548,8 @@ export interface components {
                 after?: components["schemas"]["AssistantValue"];
             }[];
             items?: components["schemas"]["AssistantPreviewItem"][];
+            /** @description The postings of the transaction to write, when the changes do not state its effect: several origins or destinations, an equity account, or an income or expense that decreases. */
+            lines?: components["schemas"]["AssistantPreviewLine"][];
             recurrence?: components["schemas"]["AssistantRecurrence"];
         };
         AssistantPreviewItem: {
@@ -5560,6 +5562,12 @@ export interface components {
             side?: string;
             quantity?: components["schemas"]["AssistantValue"];
             price?: components["schemas"]["AssistantValue"];
+        };
+        AssistantPreviewLine: {
+            name: string;
+            /** @enum {string} */
+            class: "asset" | "liability" | "equity" | "income" | "expense";
+            amount: components["schemas"]["AssistantValue"];
         };
         AssistantRecurrence: {
             frequency: string;

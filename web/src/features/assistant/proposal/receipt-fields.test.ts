@@ -38,6 +38,12 @@ describe("receiptFields", () => {
     expect(fields.rows).toEqual([category]);
   });
 
+  it("leaves the accounts to the lines of the transaction", () => {
+    const fields = receiptFields([date, account, category, description], true);
+
+    expect(fields.rows).toEqual([description, date]);
+  });
+
   it("leaves the amount undefined without an amount change", () => {
     expect(receiptFields([description]).amount).toBeUndefined();
   });

@@ -936,6 +936,18 @@ Statement 2026-11 of S145 receives 263.34 on 2026-11-10: November 2026 Food › 
 
 Salary 5,000.00 enters Checking on 2026-12-09. On the same date 2,000.00 of it moves from Salary to the equity account Income to recognize, and on 2027-01-01 it moves back (CV11). Accrual view: December 2026 Salary 3,000.00, January 2027 Salary 2,000.00. Cash view: December 2026 Salary 5,000.00, January 2027 nothing. The financial indicators read income 5,000.00 for December 2026 and 0 for January 2027. Test: `TestS810`.
 
+### S812 Purchase with two origins
+
+Tool `record_transaction`, rules AE1 and AE4 (`docs/specs/2026-12-27-assistant-entries-several-lines-design.md`, A279). A purchase of 100.00 takes 70.00 from Checking and 30.00 from Personal loan and reaches Housing. Postings: Checking −70.00, Personal loan −30.00, Housing +100.00. Lines of the preview: Checking −70.00, Personal loan +30.00, Housing +100.00. Sources of 90.00 are refused. Test: `TestS812`.
+
+### S813 Recorded purchase divided in two categories
+
+Tool `change_transaction`, rule AE3. A purchase of 120.00 from Checking to Food becomes Food 80.00 and Transport 40.00: version 2, Checking −120.00 unchanged. Parts of 110.00 are refused. Test: `TestS813`.
+
+### S814 Income moved to another month by the assistant
+
+Tool `record_transaction`, rule AE4. 2,000.00 goes from the equity account Income to recognize to Salary on 2026-12-09 and back on 2027-01-01. Lines of the first preview: Income to recognize +2,000.00, Salary −2,000.00; of the second: Salary +2,000.00, Income to recognize −2,000.00. The balance of Income to recognize on 2027-01-01 is 0. Test: `TestS814`.
+
 ## 6.22 Financial indicators
 
 `GET /reports/indicators?month=` (`docs/specs/2026-10-26-analytics-design.md`, section 4) returns 12 month entries, oldest first, the last one the month asked. Ratios are basis points truncated toward zero.

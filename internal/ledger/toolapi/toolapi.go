@@ -3,6 +3,7 @@ package toolapi
 
 import (
 	"context"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -14,6 +15,16 @@ import (
 	"github.com/andrelopes-code/equori/internal/platform/page"
 	"github.com/andrelopes-code/equori/internal/platform/tool"
 )
+
+// entryPart is one origin or destination of an entry; its amount is positive.
+type entryPart struct {
+	account domain.Account
+	amount  money.Money
+}
+
+type partInput struct {
+	accountField, accountID, amount string
+}
 
 func Tools(svc *app.Service, files ConversationFile) []tool.Tool {
 	return []tool.Tool{
@@ -161,4 +172,108 @@ func percentBP(s string) (int, bool) {
 	n, err := strconv.Atoi(whole + (frac + "00")[:2])
 
 	return n, err == nil && whole != ""
+}
+
+// planParts resolves the parts of the argument list, whose amounts add up to total.
+func planParts(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	list string,
+	inputs []partInput,
+	total money.Money,
+) ([]entryPart, error) {
+	parts := make([]entryPart, len(inputs))
+
+	left := total
+	for i, in := range inputs {
+		item := list + "[" + strconv.Itoa(i) + "]."
+
+		id, err := requiredID(in.accountID, item+in.accountField)
+		if err != nil {
+			return nil, err
+		}
+
+		if parts[i].account, err = svc.Account(ctx, booksID, id); err != nil {
+			return nil, err
+		}
+
+		parts[i].amount, err = tool.ParsePositive(item+"amount", in.amount, total)
+		if err != nil {
+			return nil, err
+		}
+
+		if left, err = left.Sub(parts[i].amount); err != nil {
+			return nil, err
+		}
+	}
+
+	if !left.IsZero() {
+		return nil, tool.InvalidArgument(list, "must add up to amount")
+	}
+
+	return parts, nil
+}
+
+func allIn(currency money.Currency, parts []entryPart) bool {
+	return !slices.ContainsFunc(parts, func(p entryPart) bool {
+		return p.account.Instrument != currency
+	})
+}
+
+// partsOfPostings returns the origins and the destinations of recorded postings.
+func partsOfPostings(
+	postings []domain.Posting,
+	accounts map[uuid.UUID]domain.Account,
+) (origins, dests []entryPart) {
+	for _, po := range postings {
+		account := accounts[po.AccountID]
+		if po.Amount.IsNegative() {
+			origins = append(origins, entryPart{account: account, amount: po.Amount.Neg()})
+		} else {
+			dests = append(dests, entryPart{account: account, amount: po.Amount})
+		}
+	}
+
+	return origins, dests
+}
+
+// entryLines returns one line per origin and destination of an entry whose effect the fields of a
+// preview do not state (A279 AE4), and nil for a purchase, an income or a transfer.
+func entryLines(origins, dests []entryPart) []tool.Line {
+	if len(origins) == 1 && len(dests) == 1 && plainPair(origins[0].account, dests[0].account) {
+		return nil
+	}
+
+	var lines []tool.Line
+	for _, o := range origins {
+		lines = append(lines, entryLine(o.account, o.amount.Neg()))
+	}
+
+	for _, d := range dests {
+		lines = append(lines, entryLine(d.account, d.amount))
+	}
+
+	return lines
+}
+
+func plainPair(from, to domain.Account) bool {
+	switch {
+	case from.IsBalance():
+		return to.IsBalance() || to.Class == domain.ClassExpense
+	case from.Class == domain.ClassIncome:
+		return to.IsBalance()
+	default:
+		return false
+	}
+}
+
+// entryLine states a posting by what it does to the account: a posting that is negative in the
+// ledger increases a liability, an income or equity.
+func entryLine(a domain.Account, posted money.Money) tool.Line {
+	if a.Class != domain.ClassAsset && a.Class != domain.ClassExpense {
+		posted = posted.Neg()
+	}
+
+	return tool.Line{Name: a.Name, Class: string(a.Class), Amount: tool.MoneyValue(posted)}
 }

@@ -2839,6 +2839,7 @@ export const catalogEn = {
   "assistant.body.requested": "Requested",
   "assistant.body.reason": "Reason: {reason}",
   "assistant.body.items.new": "New transaction",
+  "assistant.body.items.lines": "Postings",
   "assistant.body.items.existing.one": "Existing transaction",
   "assistant.body.items.existing.other": "{count} existing transactions",
   "nav.planning": "Planning",

@@ -12,27 +12,33 @@ import (
 	"github.com/andrelopes-code/equori/internal/platform/tool"
 )
 
+type recordTransactionSourcesItem struct {
+	FromAccountID string `json:"from_account_id" jsonschema:"origin"`
+	Amount        string `json:"amount"          jsonschema:"positive part"`
+}
+
 type recordTransactionSplitsItem struct {
-	ToAccountID string `json:"to_account_id" jsonschema:"expense category or account receiving this part"`
-	Amount      string `json:"amount"        jsonschema:"positive decimal amount of this part"`
+	ToAccountID string `json:"to_account_id" jsonschema:"destination"`
+	Amount      string `json:"amount"        jsonschema:"positive part"`
 }
 
 type recordTransactionIn struct {
-	Date             tool.Date                     `json:"date"                       jsonschema:"transaction date"`
-	Description      string                        `json:"description"                jsonschema:"short description, such as the merchant or the purpose"`
-	Amount           string                        `json:"amount"                     jsonschema:"positive decimal amount in the currency of from_account_id, such as 125.90"`
-	FromAccountID    string                        `json:"from_account_id"            jsonschema:"account or category the money leaves: a checking, cash or card account for a purchase, an income category for income"`
-	ToAccountID      string                        `json:"to_account_id,omitzero"     jsonschema:"account or category the money reaches: an expense category for a purchase, an asset account for income or a transfer; absent when splits is set"`
-	Splits           []recordTransactionSplitsItem `json:"splits,omitzero"            jsonschema:"several destinations whose amounts add up to amount"`
-	PayeeID          string                        `json:"payee_id,omitzero"          jsonschema:"payee from list_payees_and_tags"`
-	Tags             []string                      `json:"tags,omitzero"              jsonschema:"tags of the transaction"`
-	Installments     int                           `json:"installments,omitzero"      jsonschema:"number of installments, 2 to 48, for a purchase on a credit card account"`
-	OriginalAmount   string                        `json:"original_amount,omitzero"   jsonschema:"for a foreign purchase on a card: positive amount charged in original_currency"`
-	OriginalCurrency string                        `json:"original_currency,omitzero" jsonschema:"for a foreign purchase on a card: ISO 4217 code of the charged currency"`
-	ExchangeRate     string                        `json:"exchange_rate,omitzero"     jsonschema:"for a foreign purchase: decimal rate from original_currency to the card's currency, such as 5.4830"`
-	ToAmount         string                        `json:"to_amount,omitzero"         jsonschema:"for an exchange between accounts in two currencies: positive amount received in the currency of to_account_id"`
-	Fee              string                        `json:"fee,omitzero"               jsonschema:"for an exchange: positive fee in the base currency"`
-	FeeCategoryID    string                        `json:"fee_category_id,omitzero"   jsonschema:"for an exchange: expense category of the fee; the fees account when absent"`
+	Date             tool.Date                      `json:"date"                       jsonschema:"transaction date"`
+	Description      string                         `json:"description"                jsonschema:"such as the merchant or the purpose"`
+	Amount           string                         `json:"amount"                     jsonschema:"positive decimal amount in the currency of from_account_id, such as 125.90"`
+	FromAccountID    string                         `json:"from_account_id,omitzero"   jsonschema:"account or category the money leaves; absent with sources"`
+	Sources          []recordTransactionSourcesItem `json:"sources,omitzero"           jsonschema:"several origins, in the base currency, adding up to amount"`
+	ToAccountID      string                         `json:"to_account_id,omitzero"     jsonschema:"account or category the money reaches; absent with splits"`
+	Splits           []recordTransactionSplitsItem  `json:"splits,omitzero"            jsonschema:"several destinations adding up to amount"`
+	PayeeID          string                         `json:"payee_id,omitzero"          jsonschema:"payee from list_payees_and_tags"`
+	Tags             []string                       `json:"tags,omitzero"              jsonschema:"tags"`
+	Installments     int                            `json:"installments,omitzero"      jsonschema:"2 to 48, on a credit card account"`
+	OriginalAmount   string                         `json:"original_amount,omitzero"   jsonschema:"for a foreign purchase: positive amount charged in original_currency"`
+	OriginalCurrency string                         `json:"original_currency,omitzero" jsonschema:"ISO 4217 code of original_amount"`
+	ExchangeRate     string                         `json:"exchange_rate,omitzero"     jsonschema:"decimal rate from original_currency to the card's currency, such as 5.4830"`
+	ToAmount         string                         `json:"to_amount,omitzero"         jsonschema:"for an exchange: positive amount received in the currency of to_account_id"`
+	Fee              string                         `json:"fee,omitzero"               jsonschema:"for an exchange: positive fee in the base currency"`
+	FeeCategoryID    string                         `json:"fee_category_id,omitzero"   jsonschema:"for an exchange: expense category of the fee; the fees account when absent"`
 }
 
 type recordTransactionOut struct {
@@ -46,10 +52,11 @@ func recordTransaction(svc *app.Service) tool.Tool {
 		Name: "record_transaction",
 		Description: "Proposes a new transaction: money moves from one account or category to another. " +
 			"A purchase moves from a checking, cash or card account to an expense category; income moves from an income category to an asset account; a transfer moves between two own accounts. " +
-			"With installments on a card it records an installment purchase; with original_amount on a card it records a foreign purchase; with to_amount between two currencies it records an exchange. " +
-			"Use it when the user asks to record, add or log a transaction. " +
+			"sources and splits record several origins and destinations, such as a purchase with a loan. " +
+			"On a card, installments records an installment purchase and original_amount a foreign purchase; between two currencies, to_amount records an exchange. " +
+			"Use it to record, add or log a transaction. " +
 			"Do not use it to change an existing transaction: change_transaction does. " +
-			"The user confirms the proposal before anything is recorded.",
+			"The user confirms before anything is recorded.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordTransactionIn) (tool.Preview, error) {
 		return previewRecord(ctx, svc, booksID, in)
@@ -69,7 +76,11 @@ func previewRecord(
 		return tool.Preview{}, err
 	}
 
-	pv := tool.Preview{Action: "record_transaction", Changes: recordMainChanges(in, p)}
+	pv := tool.Preview{
+		Action:  "record_transaction",
+		Changes: recordMainChanges(in, p),
+		Lines:   entryLines(p.origins, p.dests),
+	}
 
 	if p.payeeID != uuid.Nil {
 		names, err := svc.PayeeNames(ctx, booksID, []uuid.UUID{p.payeeID})

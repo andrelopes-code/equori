@@ -12,12 +12,13 @@ type Item = components["schemas"]["AssistantPreviewItem"];
 
 interface ItemRowsProps {
   items: readonly Item[];
-  // Whether the proposal creates these transactions or touches recorded ones.
-  role: "new" | "existing";
+  // Whether the proposal creates these transactions, touches recorded ones or lists the postings
+  // of one.
+  role: "new" | "existing" | "lines";
   struck?: boolean;
 }
 
-// Families read: typography. A caption that says whether the transactions are new or recorded,
+// Families read: typography. A caption that says what the rows are (ItemRowsProps),
 // then a framed list, one 44 px row each: the initials, the description over its date and
 // account, the amount at the end (spec 2026-11-15, section 7, amendment 2026-11-26).
 export function ItemRows({ items, role, struck = false }: ItemRowsProps) {
@@ -28,12 +29,16 @@ export function ItemRows({ items, role, struck = false }: ItemRowsProps) {
     items.length === 1
       ? t("assistant.body.items.existing.one")
       : t("assistant.body.items.existing.other", { count: items.length });
-  const caption = role === "new" ? t("assistant.body.items.new") : existing;
+  const captions = {
+    new: t("assistant.body.items.new"),
+    existing,
+    lines: t("assistant.body.items.lines"),
+  };
 
   return (
     <div className={styles.items}>
       <Text size="xs" tone="muted">
-        {caption}
+        {captions[role]}
       </Text>
 
       <ul className={styles.txs}>

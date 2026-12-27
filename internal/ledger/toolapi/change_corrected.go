@@ -24,6 +24,15 @@ func correctedTransaction(
 		return next, err
 	}
 
+	if len(in.Splits) > 0 {
+		if err := applyCorrectedSplits(ctx, svc, booksID, &next, in); err != nil {
+			return next, err
+		}
+
+		// The origin is the first posting of a transaction with splits.
+		return next, applyCorrectedAccounts(ctx, svc, booksID, &next, in, 0, 1)
+	}
+
 	from, to, two := sides(cur)
 	if err := checkCorrectedSides(in, two); err != nil {
 		return next, err
@@ -175,11 +184,16 @@ func correctionChanges(
 
 	out = append(out, payee...)
 
-	return append(out, tagAndPostingChanges(cur, next, accounts)...), nil
+	out = append(out, tagChanges(cur, next)...)
+	if p.split {
+		return append(out, splitChanges(cur, next, accounts)...), nil
+	}
+
+	return append(out, postingChanges(cur, next, accounts)...), nil
 }
 
 func headerChanges(cur, next domain.Transaction) []tool.Change {
-	var out []tool.Change
+	out := []tool.Change{}
 	if !cur.Date.Equal(next.Date) {
 		out = append(
 			out,
@@ -229,18 +243,22 @@ func payeeChanges(
 	}, nil
 }
 
-func tagAndPostingChanges(
+func tagChanges(cur, next domain.Transaction) []tool.Change {
+	before, after := strings.Join(cur.Tags, ", "), strings.Join(next.Tags, ", ")
+	if before == after {
+		return nil
+	}
+
+	return []tool.Change{
+		{Field: "tags", Before: tool.TextValue(before), After: tool.TextValue(after)},
+	}
+}
+
+func postingChanges(
 	cur, next domain.Transaction,
 	accounts map[uuid.UUID]domain.Account,
 ) []tool.Change {
 	var out []tool.Change
-	if a, b := strings.Join(cur.Tags, ", "), strings.Join(next.Tags, ", "); a != b {
-		out = append(
-			out,
-			tool.Change{Field: "tags", Before: tool.TextValue(a), After: tool.TextValue(b)},
-		)
-	}
-
 	if from, to, ok := sides(cur); ok {
 		if a, b := cur.Postings[to].Amount, next.Postings[to].Amount; a != b {
 			out = append(
@@ -251,25 +269,24 @@ func tagAndPostingChanges(
 
 		for _, i := range []int{from, to} {
 			a, b := accounts[cur.Postings[i].AccountID], accounts[next.Postings[i].AccountID]
-			if a.ID == b.ID {
-				continue
-			}
-
-			field := "account"
-			if b.IsCategory() {
-				field = "category"
-			}
-
-			out = append(
-				out,
-				tool.Change{
-					Field:  field,
-					Before: tool.TextValue(a.Name),
-					After:  tool.TextValue(b.Name),
-				},
-			)
+			out = append(out, accountChanges(a, b)...)
 		}
 	}
 
 	return out
+}
+
+func accountChanges(before, after domain.Account) []tool.Change {
+	if before.ID == after.ID {
+		return nil
+	}
+
+	field := "account"
+	if after.IsCategory() {
+		field = "category"
+	}
+
+	return []tool.Change{
+		{Field: field, Before: tool.TextValue(before.Name), After: tool.TextValue(after.Name)},
+	}
 }

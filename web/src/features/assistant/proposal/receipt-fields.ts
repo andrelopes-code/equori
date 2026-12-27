@@ -8,12 +8,16 @@ export interface ReceiptFields {
   rows: Change[];
 }
 
-export function receiptFields(changes: readonly Change[]): ReceiptFields {
+// With lined, the lines of the transaction state its accounts and categories (A279 AE5).
+export function receiptFields(
+  changes: readonly Change[],
+  lined = false,
+): ReceiptFields {
   const find = (field: string) => changes.find((c) => c.field === field);
   const rows = [
     find("description"),
-    find("category") ?? find("to_account"),
-    find("account"),
+    lined ? undefined : (find("category") ?? find("to_account")),
+    lined ? undefined : find("account"),
     find("date"),
   ].filter((change) => change !== undefined);
 

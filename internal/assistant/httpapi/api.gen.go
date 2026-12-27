@@ -78,6 +78,33 @@ func (e AssistantMessageRole) Valid() bool {
 	}
 }
 
+// Defines values for AssistantPreviewLineClass.
+const (
+	Asset     AssistantPreviewLineClass = "asset"
+	Equity    AssistantPreviewLineClass = "equity"
+	Expense   AssistantPreviewLineClass = "expense"
+	Income    AssistantPreviewLineClass = "income"
+	Liability AssistantPreviewLineClass = "liability"
+)
+
+// Valid indicates whether the value is a known member of the AssistantPreviewLineClass enum.
+func (e AssistantPreviewLineClass) Valid() bool {
+	switch e {
+	case Asset:
+		return true
+	case Equity:
+		return true
+	case Expense:
+		return true
+	case Income:
+		return true
+	case Liability:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AssistantProposalStatus.
 const (
 	AssistantProposalStatusBlocked   AssistantProposalStatus = "blocked"
@@ -402,8 +429,11 @@ type AssistantPreview struct {
 	} `json:"changes"`
 	Destructive *bool                   `json:"destructive,omitempty"`
 	Items       *[]AssistantPreviewItem `json:"items,omitempty"`
-	Recurrence  *AssistantRecurrence    `json:"recurrence,omitempty"`
-	Target      *string                 `json:"target,omitempty"`
+
+	// Lines The postings of the transaction to write, when the changes do not state its effect: several origins or destinations, an equity account, or an income or expense that decreases.
+	Lines      *[]AssistantPreviewLine `json:"lines,omitempty"`
+	Recurrence *AssistantRecurrence    `json:"recurrence,omitempty"`
+	Target     *string                 `json:"target,omitempty"`
 }
 
 // AssistantPreviewItem defines model for AssistantPreviewItem.
@@ -417,6 +447,16 @@ type AssistantPreviewItem struct {
 	Quantity    *AssistantValue     `json:"quantity,omitempty"`
 	Side        *string             `json:"side,omitempty"`
 }
+
+// AssistantPreviewLine defines model for AssistantPreviewLine.
+type AssistantPreviewLine struct {
+	Amount AssistantValue            `json:"amount"`
+	Class  AssistantPreviewLineClass `json:"class"`
+	Name   string                    `json:"name"`
+}
+
+// AssistantPreviewLineClass defines model for AssistantPreviewLine.Class.
+type AssistantPreviewLineClass string
 
 // AssistantProposal defines model for AssistantProposal.
 type AssistantProposal struct {

@@ -2,8 +2,11 @@ package toolapi
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/andrelopes-code/equori/internal/ledger/app"
 	"github.com/andrelopes-code/equori/internal/ledger/domain"
@@ -32,7 +35,7 @@ func planChange(
 		"reason": in.Reason != "", "date": !in.Date.IsZero(), "description": in.Description != "",
 		"payee_id": in.PayeeID != "", "tags": in.Tags != nil, "amount": in.Amount != "",
 		"from_account_id": in.FromAccountID != "", "to_account_id": in.ToAccountID != "",
-		"allocations": len(in.Allocations) > 0,
+		"splits": len(in.Splits) > 0, "allocations": len(in.Allocations) > 0,
 	}
 	switch in.Action {
 	case "correct":
@@ -61,6 +64,7 @@ func planCorrect(
 		"amount",
 		"from_account_id",
 		"to_account_id",
+		"splits",
 	}
 	if err := unusedFields("correct", given, used...); err != nil {
 		return p, err
@@ -74,8 +78,9 @@ func planCorrect(
 		return p, err
 	}
 
-	var err error
+	p.split = len(in.Splits) > 0
 
+	var err error
 	if p.next, err = correctedTransaction(ctx, svc, booksID, p.current, in); err != nil {
 		return p, err
 	}
@@ -200,7 +205,7 @@ func installmentFields(cur domain.Transaction, given map[string]bool) error {
 	}
 
 	var blocked []string
-	for _, f := range []string{"date", "amount", "from_account_id", "to_account_id"} {
+	for _, f := range []string{"date", "amount", "from_account_id", "to_account_id", "splits"} {
 		if given[f] {
 			blocked = append(blocked, f)
 		}
@@ -225,4 +230,110 @@ func sides(t domain.Transaction) (from, to int, ok bool) {
 	}
 
 	return 1, 0, true
+}
+
+// applyCorrectedSplits replaces the destinations of next, a copy of the current transaction, by
+// the splits of in; the origin keeps its posting (A279 AE3).
+func applyCorrectedSplits(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	next *domain.Transaction,
+	in changeTransactionIn,
+) error {
+	if in.ToAccountID != "" {
+		return tool.InvalidArgument("splits", "cannot be combined with to_account_id")
+	}
+
+	origin, ok := singleOrigin(next.Postings)
+	if !ok {
+		return tool.InvalidArgument("splits", "applies only to a transaction with one source; "+
+			"void this one and record it again with sources")
+	}
+
+	total := origin.Amount.Neg()
+
+	var err error
+	if in.Amount != "" {
+		if total, err = tool.ParsePositive("amount", in.Amount, total); err != nil {
+			return err
+		}
+	}
+
+	inputs := make([]partInput, len(in.Splits))
+	for i, s := range in.Splits {
+		inputs[i] = partInput{"to_account_id", s.ToAccountID, s.Amount}
+	}
+
+	parts, err := planParts(ctx, svc, booksID, "splits", inputs, total)
+	if err != nil {
+		return err
+	}
+
+	settings, err := svc.Settings(ctx, booksID)
+	if err != nil {
+		return err
+	}
+
+	if total.Currency() != settings.BaseCurrency || !allIn(settings.BaseCurrency, parts) {
+		return tool.InvalidArgument("splits", "takes accounts in the base currency only")
+	}
+
+	origin.Amount, origin.Weight = total.Neg(), money.Money{}
+	next.Postings = append([]domain.Posting{origin}, splitPostings(next.Postings, parts)...)
+
+	return nil
+}
+
+func singleOrigin(postings []domain.Posting) (domain.Posting, bool) {
+	var origins []domain.Posting
+	for _, po := range postings {
+		if po.Amount.IsNegative() {
+			origins = append(origins, po)
+		}
+	}
+
+	if len(origins) != 1 {
+		return domain.Posting{}, false
+	}
+
+	return origins[0], true
+}
+
+// splitPostings builds the destination postings; an account that already received a part keeps
+// its memo.
+func splitPostings(current []domain.Posting, parts []entryPart) []domain.Posting {
+	postings := make([]domain.Posting, len(parts))
+	for i, p := range parts {
+		postings[i] = domain.Posting{AccountID: p.account.ID, Amount: p.amount}
+
+		if j := slices.IndexFunc(current, func(po domain.Posting) bool {
+			return po.AccountID == p.account.ID
+		}); j >= 0 {
+			postings[i].Memo = current[j].Memo
+		}
+	}
+
+	return postings
+}
+
+// splitChanges states what splits change of the origin; the lines of the preview state the
+// destinations.
+func splitChanges(
+	cur, next domain.Transaction,
+	accounts map[uuid.UUID]domain.Account,
+) []tool.Change {
+	before, _ := singleOrigin(cur.Postings)
+	after, _ := singleOrigin(next.Postings)
+
+	var out []tool.Change
+	if before.Amount != after.Amount {
+		out = append(out, tool.Change{
+			Field:  "amount",
+			Before: tool.MoneyValue(before.Amount.Neg()),
+			After:  tool.MoneyValue(after.Amount.Neg()),
+		})
+	}
+
+	return append(out, accountChanges(accounts[before.AccountID], accounts[after.AccountID])...)
 }

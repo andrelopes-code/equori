@@ -142,7 +142,7 @@ func (basis) Values() []string { return []string{string(app.BasisBooked), string
 
 type balanceClass string
 
-func (balanceClass) Values() []string { return []string{"asset", "liability", "equity"} }
+func (balanceClass) Values() []string { return []string{"asset", "liability"} }
 
 type getBalancesIn struct {
 	Date  tool.Date    `json:"date,omitzero"  jsonschema:"balances at the end of this date; today when absent"`
@@ -170,7 +170,7 @@ type getBalancesOut struct {
 func getBalances(svc *app.Service) tool.Tool {
 	return tool.New(tool.Spec{
 		Name: "get_balances",
-		Description: "Returns the balance of every asset, liability and equity account at a date, by class and then account name; " +
+		Description: "Returns the balance of every asset and liability account at a date, by class and then account name; " +
 			"accounts with a zero balance are omitted. " +
 			"Use it for how much is in accounts, cards owed or net position at a date. " +
 			"Do not use it for spending by category: get_category_totals returns it; " +

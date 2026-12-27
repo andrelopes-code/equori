@@ -138,6 +138,63 @@ describe("OperationBody", () => {
     expect(screen.getByText("Dining")).toBeVisible();
   });
 
+  // A279 AE5: the lines take the place of the account and the category.
+  it("draws the lines of a transaction whose fields do not state its effect", () => {
+    drawBody({
+      action: "record_transaction",
+      changes: [
+        { field: "date", after: { date: "2026-12-09" } },
+        { field: "description", after: { text: "Vacation pay" } },
+        { field: "amount", after: usd("2000.00") },
+        { field: "account", after: { text: "Income to recognize" } },
+        { field: "category", after: { text: "Salary" } },
+        { field: "tags", after: { text: "vacation" } },
+      ],
+      lines: [
+        {
+          name: "Income to recognize",
+          class: "equity",
+          amount: usd("2000.00"),
+        },
+        { name: "Salary", class: "income", amount: usd("-2000.00") },
+      ],
+    });
+
+    expect(screen.getByText("12/09")).toBeVisible();
+    expect(screen.getByText("vacation")).toBeVisible();
+    expect(
+      screen.getByText(catalogEn["assistant.body.items.lines"]),
+    ).toBeVisible();
+    expect(screen.getAllByText("Income to recognize")).toHaveLength(1);
+
+    const salary = screen.getByText("Salary").closest("li") as HTMLElement;
+
+    expect(within(salary).getByText("\u2212$2,000.00")).toBeVisible();
+    expect(
+      within(salary).getByText(catalogEn["assistant.value.class.income"]),
+    ).toBeVisible();
+  });
+
+  it("draws the lines a correction leaves under the transaction it changes", () => {
+    drawBody({
+      action: "change_transaction.correct",
+      changes: [],
+      items: [{ description: "Market", amount: usd("-120.00") }],
+      lines: [
+        { name: "Checking", class: "asset", amount: usd("-120.00") },
+        { name: "Food", class: "expense", amount: usd("80.00") },
+        { name: "Transport", class: "expense", amount: usd("40.00") },
+      ],
+    });
+
+    expect(screen.getByText("Market")).toBeVisible();
+
+    const food = screen.getByText("Food").closest("li") as HTMLElement;
+
+    expect(within(food).getByText("$80.00")).toBeVisible();
+    expect(screen.getByText("Transport")).toBeVisible();
+  });
+
   it("draws a schedule with its amount, its period and six month tiles", () => {
     drawBody({
       action: "manage_schedule.create",

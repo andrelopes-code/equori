@@ -6,6 +6,7 @@ import (
 	"github.com/andrelopes-code/equori/internal/ledger/app"
 	"github.com/andrelopes-code/equori/internal/ledger/domain"
 	"github.com/andrelopes-code/equori/internal/platform/money"
+	"github.com/andrelopes-code/equori/internal/platform/tool"
 )
 
 // categorized reports an entry between a category and an account of another currency: an income
@@ -29,7 +30,11 @@ func recordPostings(
 	}
 
 	total := money.Money{}
-	postings := []domain.Posting{{AccountID: p.from.ID, Amount: p.amount.Neg()}}
+
+	postings := make([]domain.Posting, len(p.origins), len(p.origins)+len(p.dests))
+	for i, o := range p.origins {
+		postings[i] = domain.Posting{AccountID: o.account.ID, Amount: o.amount.Neg()}
+	}
 
 	for i, d := range p.dests {
 		value, err := svc.BaseValue(ctx, booksID, d.amount, in.Date.Time)
@@ -51,7 +56,8 @@ func recordPostings(
 		}
 	}
 
-	// The origin leaves what the destinations receive, so the weights add up to zero.
+	// The origin leaves what the destinations receive, so the weights add up to zero. An entry with
+	// several origins holds the base currency alone (A279 AE2).
 	if total.Currency() != p.amount.Currency() {
 		postings[0].Weight = total.Neg()
 	}
@@ -73,4 +79,103 @@ func categorizedPostings(p recordPlan) []domain.Posting {
 	}
 
 	return []domain.Posting{from, to}
+}
+
+// planOrigins reads where the money comes from, one account or the parts of sources, and the
+// amount in its currency.
+func planOrigins(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	in recordTransactionIn,
+	p *recordPlan,
+) error {
+	if len(in.Sources) > 0 {
+		return planSources(ctx, svc, booksID, in, p)
+	}
+
+	id, err := requiredID(in.FromAccountID, "from_account_id")
+	if err != nil {
+		return err
+	}
+
+	if p.from, err = svc.Account(ctx, booksID, id); err != nil {
+		return err
+	}
+
+	if p.amount, err = planAmount(ctx, svc, in, p.from.Instrument); err != nil {
+		return err
+	}
+
+	p.origins = []entryPart{{account: p.from, amount: p.amount}}
+
+	return nil
+}
+
+// planSources reads an entry with several origins, all in the base currency (A279 AE1, AE2).
+func planSources(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	in recordTransactionIn,
+	p *recordPlan,
+) error {
+	if in.FromAccountID != "" || in.Installments != 0 || in.OriginalAmount != "" ||
+		in.ToAmount != "" || in.Fee != "" || in.FeeCategoryID != "" {
+		return tool.InvalidArgument("sources", "cannot be combined with from_account_id, "+
+			"installments, original_amount, to_amount, fee or fee_category_id")
+	}
+
+	settings, err := svc.Settings(ctx, booksID)
+	if err != nil {
+		return err
+	}
+
+	if p.amount, err = planAmount(ctx, svc, in, settings.BaseCurrency); err != nil {
+		return err
+	}
+
+	inputs := make([]partInput, len(in.Sources))
+	for i, s := range in.Sources {
+		inputs[i] = partInput{"from_account_id", s.FromAccountID, s.Amount}
+	}
+
+	if p.origins, err = planParts(
+		ctx,
+		svc,
+		booksID,
+		"sources",
+		inputs,
+		p.amount,
+	); err != nil {
+		return err
+	}
+
+	p.from = p.origins[0].account
+
+	return checkSourcesCurrency(in, *p, p.origins)
+}
+
+// checkSourcesCurrency refuses a part of an entry with sources outside the base currency, the
+// currency of its amount: several origins and destinations have no single rate to balance on.
+func checkSourcesCurrency(in recordTransactionIn, p recordPlan, parts []entryPart) error {
+	if len(in.Sources) == 0 || allIn(p.amount.Currency(), parts) {
+		return nil
+	}
+
+	return tool.InvalidArgument("sources", "takes accounts in the base currency only")
+}
+
+func planAmount(
+	ctx context.Context,
+	svc *app.Service,
+	in recordTransactionIn,
+	currency money.Currency,
+) (money.Money, error) {
+	unit, err := svc.AmountOf(ctx, 0, currency)
+	if err != nil {
+		return money.Money{}, err
+	}
+
+	return tool.ParsePositive("amount", in.Amount, unit)
 }

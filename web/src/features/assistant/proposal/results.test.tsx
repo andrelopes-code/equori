@@ -51,6 +51,35 @@ const rule: Proposal = {
 
 // Spec 2026-11-15 section 5: a result replaces its proposal.
 describe("Receipt", () => {
+  it("draws the lines of a transaction in place of its accounts", () => {
+    const moved: Proposal = {
+      ...recorded,
+      preview: {
+        ...recorded.preview,
+        lines: [
+          {
+            name: "Checking",
+            class: "asset",
+            amount: { amount: "-42.90", currency: "BRL" },
+          },
+          {
+            name: "Loan",
+            class: "liability",
+            amount: { amount: "10.00", currency: "BRL" },
+          },
+        ],
+      },
+    };
+
+    renderWithRouter(<Receipt proposal={moved} />, routed);
+
+    expect(screen.getAllByText("Checking")).toHaveLength(1);
+    expect(screen.getByText("Loan")).toBeInTheDocument();
+    expect(
+      screen.getByText(catalogEn["assistant.value.class.liability"]),
+    ).toBeInTheDocument();
+  });
+
   // Spec 2026-11-15 section 5 (Receipt).
   it("draws a receipt for a recorded transaction", () => {
     renderWithRouter(<Receipt proposal={recorded} />, routed);

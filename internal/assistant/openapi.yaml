@@ -1060,6 +1060,10 @@ schemas:
       items:
         type: array
         items: {$ref: "#/components/schemas/AssistantPreviewItem"}
+      lines:
+        type: array
+        description: "The postings of the transaction to write, when the changes do not state its effect: several origins or destinations, an equity account, or an income or expense that decreases."
+        items: {$ref: "#/components/schemas/AssistantPreviewLine"}
       recurrence: {$ref: "#/components/schemas/AssistantRecurrence"}
   AssistantPreviewItem:
     type: object
@@ -1074,6 +1078,14 @@ schemas:
       side: {type: string, pattern: "^[a-z_]{2,40}$"}
       quantity: {$ref: "#/components/schemas/AssistantValue"}
       price: {$ref: "#/components/schemas/AssistantValue"}
+  AssistantPreviewLine:
+    type: object
+    additionalProperties: false
+    required: [name, class, amount]
+    properties:
+      name: {type: string}
+      class: {type: string, enum: [asset, liability, equity, income, expense]}
+      amount: {$ref: "#/components/schemas/AssistantValue"}
   AssistantRecurrence:
     type: object
     additionalProperties: false

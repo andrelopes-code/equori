@@ -2,7 +2,6 @@ package toolapi
 
 import (
 	"context"
-	"strconv"
 
 	"github.com/google/uuid"
 
@@ -12,16 +11,13 @@ import (
 	"github.com/andrelopes-code/equori/internal/platform/tool"
 )
 
-type destination struct {
-	account domain.Account
-	amount  money.Money
-}
-
-// recordPlan is a record_transaction request resolved against the book's accounts.
+// recordPlan is a record_transaction request resolved against the book's accounts; from is the
+// account of the first origin.
 type recordPlan struct {
 	from     domain.Account
 	amount   money.Money
-	dests    []destination
+	origins  []entryPart
+	dests    []entryPart
 	payeeID  uuid.UUID
 	toAmount money.Money // set for an exchange
 	fee      *money.Money
@@ -40,21 +36,8 @@ func planRecord(
 ) (recordPlan, error) {
 	var p recordPlan
 
-	fromID, err := requiredID(in.FromAccountID, "from_account_id")
+	err := planOrigins(ctx, svc, booksID, in, &p)
 	if err != nil {
-		return p, err
-	}
-
-	if p.from, err = svc.Account(ctx, booksID, fromID); err != nil {
-		return p, err
-	}
-
-	unit, err := svc.AmountOf(ctx, 0, p.from.Instrument)
-	if err != nil {
-		return p, err
-	}
-
-	if p.amount, err = tool.ParsePositive("amount", in.Amount, unit); err != nil {
 		return p, err
 	}
 
@@ -62,12 +45,11 @@ func planRecord(
 		return p, err
 	}
 
-	targets, err := recordTargetsOf(in)
-	if err != nil {
+	if p.dests, err = planDestinations(ctx, svc, booksID, in, p.amount); err != nil {
 		return p, err
 	}
 
-	if err = planRecordDestinations(ctx, svc, booksID, in, targets, unit, &p); err != nil {
+	if err = checkSourcesCurrency(in, p, p.dests); err != nil {
 		return p, err
 	}
 
@@ -82,81 +64,38 @@ func planRecord(
 	return p, nil
 }
 
-type recordTarget struct {
-	field, id, amount string
-}
-
-func recordTargetsOf(in recordTransactionIn) ([]recordTarget, error) {
-	var targets []recordTarget
-	switch {
-	case len(in.Splits) > 0 && in.ToAccountID != "":
-		return nil, tool.InvalidArgument("splits", "cannot be combined with to_account_id")
-	case len(in.Splits) > 0:
-		for i, s := range in.Splits {
-			targets = append(
-				targets,
-				recordTarget{
-					"splits[" + strconv.Itoa(i) + "].to_account_id",
-					s.ToAccountID,
-					s.Amount,
-				},
-			)
-		}
-	case in.ToAccountID == "":
-		return nil, tool.InvalidArgument("to_account_id", "is required without splits")
-	default:
-		targets = []recordTarget{{"to_account_id", in.ToAccountID, in.Amount}}
-	}
-
-	return targets, nil
-}
-
-func planRecordDestinations(
+func planDestinations(
 	ctx context.Context,
 	svc *app.Service,
 	booksID int64,
 	in recordTransactionIn,
-	targets []recordTarget,
-	unit money.Money,
-	p *recordPlan,
-) error {
-	sum := money.Money{}
-	for i, tg := range targets {
-		id, err := requiredID(tg.id, tg.field)
-		if err != nil {
-			return err
+	total money.Money,
+) ([]entryPart, error) {
+	switch {
+	case len(in.Splits) > 0 && in.ToAccountID != "":
+		return nil, tool.InvalidArgument("splits", "cannot be combined with to_account_id")
+	case len(in.Splits) > 0:
+		inputs := make([]partInput, len(in.Splits))
+		for i, s := range in.Splits {
+			inputs[i] = partInput{"to_account_id", s.ToAccountID, s.Amount}
 		}
 
-		a, err := svc.Account(ctx, booksID, id)
-		if err != nil {
-			return err
-		}
-
-		amount := p.amount
-		if len(in.Splits) > 0 {
-			if amount, err = tool.ParsePositive(
-				"splits["+strconv.Itoa(i)+"].amount",
-				tg.amount,
-				unit,
-			); err != nil {
-				return err
-			}
-		}
-
-		if i == 0 {
-			sum = amount
-		} else if sum, err = sum.Add(amount); err != nil {
-			return err
-		}
-
-		p.dests = append(p.dests, destination{account: a, amount: amount})
+		return planParts(ctx, svc, booksID, "splits", inputs, total)
+	case in.ToAccountID == "":
+		return nil, tool.InvalidArgument("to_account_id", "is required without splits")
 	}
 
-	if len(in.Splits) > 0 && sum.Amount() != p.amount.Amount() {
-		return tool.InvalidArgument("splits", "must add up to amount")
+	id, err := requiredID(in.ToAccountID, "to_account_id")
+	if err != nil {
+		return nil, err
 	}
 
-	return nil
+	to, err := svc.Account(ctx, booksID, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return []entryPart{{account: to, amount: total}}, nil
 }
 
 func planRecordKind(

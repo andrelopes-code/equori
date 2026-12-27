@@ -2874,6 +2874,7 @@ export const catalogPtBR: Catalog = {
   "assistant.body.requested": "Pedido",
   "assistant.body.reason": "Motivo: {reason}",
   "assistant.body.items.new": "Nova transação",
+  "assistant.body.items.lines": "Lançamentos",
   "assistant.body.items.existing.one": "Transação existente",
   "assistant.body.items.existing.other": "{count} transações existentes",
   "nav.planning": "Planejamento",

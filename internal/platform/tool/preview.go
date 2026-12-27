@@ -48,6 +48,14 @@ type Item struct {
 	Price       Value  `json:"price,omitzero"`
 }
 
+// Line is one posting of the transaction an operation writes: the account, its class and an amount,
+// positive when the balance of that class grows (A279 AE4).
+type Line struct {
+	Name   string `json:"name"`
+	Class  string `json:"class"`
+	Amount Value  `json:"amount"`
+}
+
 // Recurrence is the rule of a schedule the operation creates or changes.
 type Recurrence struct {
 	Frequency string `json:"frequency"`
@@ -61,6 +69,7 @@ type Preview struct {
 	Target      string      `json:"target,omitzero"`
 	Changes     []Change    `json:"changes"`
 	Items       []Item      `json:"items,omitzero"`
+	Lines       []Line      `json:"lines,omitzero"`
 	Recurrence  *Recurrence `json:"recurrence,omitzero"`
 	Destructive bool        `json:"destructive,omitzero"`
 	// Basis is hidden state the changes do not show, such as a version.

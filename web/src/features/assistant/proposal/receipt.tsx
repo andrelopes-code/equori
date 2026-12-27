@@ -4,6 +4,7 @@ import { Text } from "@slotted/react/typography";
 import type { components } from "@/api/schema.gen";
 import { catalogKey } from "@/features/assistant/model/catalog-key";
 import { AssistantIcon } from "@/features/assistant/panel/assistant-icon";
+import { EntryLines } from "@/features/assistant/proposal/bodies/entry-lines";
 import { proposalScreen } from "@/features/assistant/proposal/proposal-screen";
 import { receiptFields } from "@/features/assistant/proposal/receipt-fields";
 import styles from "@/features/assistant/proposal/results.module.css";
@@ -28,7 +29,8 @@ export function Receipt({ proposal }: ReceiptProps) {
   const served = useServed();
   const valueText = useValueText();
 
-  const { amount, rows } = receiptFields(proposal.preview.changes);
+  const { changes, lines = [] } = proposal.preview;
+  const { amount, rows } = receiptFields(changes, lines.length > 0);
   const screen = proposalScreen(proposal.tool, proposal.result);
   const opens = screen !== undefined && served({ href: screen });
   const decidedAt = proposal.decided_at;
@@ -103,6 +105,8 @@ export function Receipt({ proposal }: ReceiptProps) {
           );
         })}
       </div>
+
+      <EntryLines lines={lines} />
 
       <UndoAction proposal={proposal} />
     </article>
