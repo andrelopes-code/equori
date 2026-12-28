@@ -72,15 +72,15 @@ func (s *Service) RecordImported(
 	ctx context.Context,
 	booksID int64,
 	recordID uuid.UUID,
-	p ImportedPosting,
+	posting ImportedPosting,
 ) (uuid.UUID, error) {
 	ids, err := s.RecordImportedBatch(
 		ctx,
 		booksID,
-		[]ImportedRecord{{RecordID: recordID, Posting: p}},
+		[]ImportedRecord{{RecordID: recordID, Posting: posting}},
 	)
-	if le, ok := errors.AsType[*LineError](err); ok {
-		return uuid.Nil, le.Err
+	if lineError, ok := errors.AsType[*LineError](err); ok {
+		return uuid.Nil, lineError.Err
 	}
 
 	if err != nil {
@@ -99,58 +99,76 @@ func (s *Service) RecordImported(
 func (s *Service) RecordImportedBatch(
 	ctx context.Context,
 	booksID int64,
-	recs []ImportedRecord,
+	records []ImportedRecord,
 ) ([]uuid.UUID, error) {
-	ids := make([]uuid.UUID, len(recs))
-	if len(recs) == 0 {
+	ids := make([]uuid.UUID, len(records))
+
+	if len(records) == 0 {
 		return ids, nil
 	}
 
 	err := s.repo.InTx(ctx, func(r Repository) error {
-		b, err := s.loadImportBatch(ctx, r, booksID, recs)
+		batch, err := s.loadImportBatch(ctx, r, booksID, records)
 		if err != nil {
 			return err
 		}
 
-		for i, rec := range recs {
-			if id, ok := b.existing[rec.RecordID]; ok {
-				ids[i] = id
-				continue
-			}
-
-			if err := b.leaf[rec.Posting.AccountID]; err != nil {
-				return &LineError{Index: i, Err: err}
-			}
-
-			// A retained amount leaves no counterpart of the line's amount to pair with (A268).
-			if d := rec.Decision; d != nil && d.TransferTo != uuid.Nil && d.Retained.IsZero() {
-				id, transfer, err := s.completePairing(ctx, r, booksID, rec)
-				if err != nil {
-					return err
-				}
-
-				if id != uuid.Nil {
-					ids[i] = id
-					continue
-				}
-
-				if !transfer {
-					rec = withoutTransfer(rec)
-				}
-			}
-
-			id, err := s.insertImported(ctx, r, booksID, b, i, rec)
+		for index, record := range records {
+			id, err := s.recordLine(ctx, r, booksID, batch, index, record)
 			if err != nil {
 				return err
 			}
 
-			ids[i] = id
+			ids[index] = id
 		}
 
 		return nil
 	})
 
 	return ids, err
+}
+
+// recordLine returns the transaction of one line of a batch: the one that already carries its
+// record, the pairing candidate it completes, or a new one.
+func (s *Service) recordLine(
+	ctx context.Context,
+	r Repository,
+	booksID int64,
+	batch importBatch,
+	index int,
+	record ImportedRecord,
+) (uuid.UUID, error) {
+	if id, ok := batch.existing[record.RecordID]; ok {
+		return id, nil
+	}
+
+	if err := batch.leaf[record.Posting.AccountID]; err != nil {
+		return uuid.Nil, &LineError{Index: index, Err: err}
+	}
+
+	// A retained amount leaves no counterpart of the line's amount to pair with (A268).
+	if pairsWithCandidate(record.Decision) {
+		id, transfer, err := s.completePairing(ctx, r, booksID, record)
+		if err != nil {
+			return uuid.Nil, err
+		}
+
+		if id != uuid.Nil {
+			return id, nil
+		}
+
+		if !transfer {
+			record = withoutTransfer(record)
+		}
+	}
+
+	return s.insertImported(ctx, r, booksID, batch, index, record)
+}
+
+// pairsWithCandidate reports whether a line decided as a transfer looks for the other
+// account's line to complete.
+func pairsWithCandidate(decision *ImportDecision) bool {
+	return decision != nil && decision.TransferTo != uuid.Nil && decision.Retained.IsZero()
 }
 
 // importedTransaction books rec against the decided category parts, or against the
@@ -182,8 +200,8 @@ func importedTransaction(
 		t.Postings[0].Status = domain.StatusPending
 	}
 
-	if d := rec.Decision; d != nil {
-		addDecision(&t, d, rec.Posting.Amount)
+	if decision := rec.Decision; decision != nil {
+		addDecision(&t, decision, rec.Posting.Amount)
 	}
 
 	if len(t.Postings) == 1 {
@@ -194,19 +212,20 @@ func importedTransaction(
 }
 
 // addDecision appends the category parts and the transfer leg of d to t.
-func addDecision(t *domain.Transaction, d *ImportDecision, amount money.Money) {
-	t.PayeeID, t.Tags = d.PayeeID, d.AddTags
-	for _, p := range d.Parts {
+func addDecision(t *domain.Transaction, decision *ImportDecision, amount money.Money) {
+	t.PayeeID, t.Tags = decision.PayeeID, decision.AddTags
+
+	for _, part := range decision.Parts {
 		t.Postings = append(
 			t.Postings,
-			domain.Posting{AccountID: p.AccountID, Amount: p.Amount},
+			domain.Posting{AccountID: part.AccountID, Amount: part.Amount},
 		)
 	}
 
-	if d.TransferTo != uuid.Nil {
+	if decision.TransferTo != uuid.Nil {
 		t.Postings = append(
 			t.Postings,
-			domain.Posting{AccountID: d.TransferTo, Amount: amount.Neg()},
+			domain.Posting{AccountID: decision.TransferTo, Amount: amount.Neg()},
 		)
 	}
 }
@@ -228,12 +247,15 @@ func addUncategorized(t *domain.Transaction, amount money.Money, expense, income
 // account's line pairs with it; Classification's payee and tags stay, its categories do not
 // apply to a payment (A88).
 func cardPayment(rec ImportedRecord, transit domain.Account) ImportedRecord {
-	d := ImportDecision{TransferTo: transit.ID}
-	if rec.Decision != nil {
-		d.PayeeID, d.AddTags, d.Cause = rec.Decision.PayeeID, rec.Decision.AddTags, rec.Decision.Cause
+	decision := ImportDecision{TransferTo: transit.ID}
+
+	if classified := rec.Decision; classified != nil {
+		decision.PayeeID = classified.PayeeID
+		decision.AddTags = classified.AddTags
+		decision.Cause = classified.Cause
 	}
 
-	rec.Decision = &d
+	rec.Decision = &decision
 
 	return rec
 }
@@ -266,17 +288,17 @@ func (s *Service) completePairing(
 		return uuid.Nil, len(ids) == 0, err
 	}
 
-	c, err := r.LockTransaction(ctx, booksID, ids[0])
+	candidate, err := r.LockTransaction(ctx, booksID, ids[0])
 	if err != nil {
 		return uuid.Nil, false, err
 	}
 
-	target, accounts, err := s.transferAccounts(ctx, r, booksID, line.AccountID, c)
+	target, accounts, err := s.transferAccounts(ctx, r, booksID, line.AccountID, candidate)
 	if err != nil {
 		return uuid.Nil, false, err
 	}
 
-	next, err := c.Transfer(c.Version, target, rec.RecordID, accounts)
+	next, err := candidate.Transfer(candidate.Version, target, rec.RecordID, accounts)
 	if errors.Is(err, domain.ErrReconciled) || errors.Is(err, domain.ErrValidation) {
 		return uuid.Nil, false, nil
 	}
@@ -285,7 +307,9 @@ func (s *Service) completePairing(
 		return uuid.Nil, false, err
 	}
 
-	return c.ID, false, s.saveTransfer(ctx, r, c, next, accounts, rec.Decision.Cause)
+	err = s.saveTransfer(ctx, r, candidate, next, accounts, rec.Decision.Cause)
+
+	return candidate.ID, false, err
 }
 
 // statementDue is the statement of a card bill: the one due on the bill's due date, else
