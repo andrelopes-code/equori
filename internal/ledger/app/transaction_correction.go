@@ -131,6 +131,7 @@ func (s *Service) applyCorrection(
 	rebuilt []uuid.UUID,
 ) error {
 	var corrected domain.Transaction
+
 	var err error
 	switch {
 	case prev.HasReconciled() && prev.KeepsAccountSide(next, accounts):

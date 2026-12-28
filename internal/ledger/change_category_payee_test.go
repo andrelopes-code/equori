@@ -48,6 +48,7 @@ func TestChangeTransactionCorrectCategory(t *testing.T) {
 		}
 
 		p := previewTool(t, f.h, "change_transaction", args)
+
 		want := tool.Change{
 			Field: "category", Before: tool.TextValue(c.before), After: tool.TextValue(c.after),
 		}
@@ -274,6 +275,7 @@ func TestRecordTransactionPayeeName(t *testing.T) {
 	}
 
 	p := previewTool(t, f.h, "record_transaction", args)
+
 	want := tool.Change{Field: "payee", After: tool.TextValue("Padaria Central")}
 	if !slices.Contains(p.Changes, want) {
 		t.Fatalf("preview = %+v", p.Changes)

@@ -51,6 +51,7 @@ func TestGenerateKeepsTheRefusal(t *testing.T) {
 
 				return err
 			}()
+
 			var refusal *llm.RefusalError
 			if !errors.As(err, &refusal) || !errors.Is(err, tt.want) {
 				t.Fatalf("err = %v, want RefusalError wrapping %v", err, tt.want)
@@ -86,6 +87,7 @@ func TestGenerateCutsTheMessageOfTheRefusal(t *testing.T) {
 
 		return err
 	}()
+
 	var refusal *llm.RefusalError
 	if !errors.As(err, &refusal) {
 		t.Fatalf("err = %v, want RefusalError", err)
@@ -110,6 +112,7 @@ func TestGenerateRefusalWithABodyThatIsNotJSON(t *testing.T) {
 
 		return err
 	}()
+
 	var refusal *llm.RefusalError
 	if !errors.As(err, &refusal) || !errors.Is(err, llm.ErrInvalidRequest) {
 		t.Fatalf("err = %v, want RefusalError wrapping ErrInvalidRequest", err)
