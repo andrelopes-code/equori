@@ -28,6 +28,7 @@ type statementLineView struct {
 	CardRole      string     `json:"card_role"`
 	Amount        tool.Money `json:"amount"`
 	Installment   string     `json:"installment,omitzero" jsonschema:"n/N for an installment"`
+	Provisional   bool       `json:"provisional,omitzero" jsonschema:"true when the institution may still bill the line on the next statement: it is dated within 10 days before the closing date and no bank line confirmed its statement"`
 	key           string
 }
 
@@ -168,6 +169,7 @@ func statementLines(
 			Description:   p.Description,
 			CardRole:      p.CardRole,
 			Amount:        amounts.of(p.Amount),
+			Provisional:   p.Provisional,
 			key:           p.TransactionID.String() + ":" + strconv.Itoa(i),
 		}
 		if p.Installment != nil {

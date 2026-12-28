@@ -237,3 +237,25 @@ func TestPromptReplacesProposals(t *testing.T) {
 		}
 	}
 }
+
+// A284: a word the user read on a screen is looked up in the help pages, and one article that is
+// silent does not end the search.
+func TestPromptSearchesTheHelpBeforeSayingItIsSilent(t *testing.T) {
+	t.Parallel()
+
+	chat := app.Prompt(app.PromptInput{
+		Today:  time.Date(2026, 12, 28, 12, 0, 0, 0, time.UTC),
+		Locale: locale.Locale{Language: "pt", Region: "BR"},
+	})
+
+	for name, got := range map[string]string{"chat": chat, "mcp": app.Instructions()} {
+		for _, want := range []string{
+			"The help pages hold the words the user's screens show",
+			"call get_help with the next closest topic before you say that",
+		} {
+			if !strings.Contains(got, want) {
+				t.Errorf("%s lacks %q", name, want)
+			}
+		}
+	}
+}

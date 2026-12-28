@@ -8,6 +8,7 @@ import (
 
 	"github.com/andrelopes-code/equori/internal/assistant/app"
 	"github.com/andrelopes-code/equori/internal/assistant/domain"
+	"github.com/andrelopes-code/equori/internal/assistant/guide"
 	"github.com/andrelopes-code/equori/internal/assistant/llmapi"
 	"github.com/andrelopes-code/equori/internal/assistant/toolapi"
 	"github.com/andrelopes-code/equori/internal/platform/llm"
@@ -16,7 +17,19 @@ import (
 
 // Tools returns the assistant's own tools for language models (ADR 012).
 func (m *Module) Tools() tool.Group {
-	return tool.Group{Tools: toolapi.Tools(m.screens, m.calculators, m.baseCurrency)}
+	return tool.Group{
+		Tools: toolapi.Tools(m.screens, m.pagesOf, m.calculators, m.baseCurrency),
+	}
+}
+
+// pagesOf returns the help pages of a topic in the words the member's screens show.
+func (m *Module) pagesOf(ctx context.Context, booksID int64, topic string) ([]guide.Page, error) {
+	l, err := m.locale(ctx, booksID)
+	if err != nil {
+		return nil, err
+	}
+
+	return guide.Pages(m.helpPages, topic, l)
 }
 
 // UseTools sets the chat's tools; it fails when a tool that writes has no preview (spec 8.1).

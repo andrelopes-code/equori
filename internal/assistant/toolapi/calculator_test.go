@@ -376,7 +376,7 @@ func callOpenCalculator(
 
 	reg, err := tool.NewRegistry(
 		slog.New(slog.NewTextHandler(io.Discard, nil)),
-		tool.Group{Tools: toolapi.Tools(nil, calcs, base)},
+		tool.Group{Tools: toolapi.Tools(nil, nil, calcs, base)},
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -479,7 +479,7 @@ func checkNames(t *testing.T, calcs []toolapi.Calculator) {
 		questions[m[1]] = m[2]
 	}
 
-	description := toolapi.Tools(nil, calcs, baseOf("BRL", false))[1].Spec().Description
+	description := toolapi.Tools(nil, nil, calcs, baseOf("BRL", false))[1].Spec().Description
 
 	for _, c := range calcs {
 		want, ok := questions[c.ID]

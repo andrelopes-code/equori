@@ -19,7 +19,7 @@ None. `model/help-pages.ts` loads the Markdown through `import.meta.glob` with t
 
 ## Guide topic
 
-`getting_started`, for both `/help` and `/help/$page` (`web/src/navigation/navigation-map.json`).
+`getting_started`, for both `/help` and `/help/$page` (`web/src/navigation/navigation-map.json`). The assistant also reads each page with the topics `helpPages` of `internal/assistant/guide/pages.go` names.
 
 ## Design
 

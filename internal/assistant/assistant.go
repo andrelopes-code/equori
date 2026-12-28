@@ -5,6 +5,7 @@ package assistant
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"time"
@@ -30,6 +31,7 @@ type Module struct {
 	resolver    *llmapi.Resolver
 	http        *httpapi.Server
 	screens     []guide.Screen
+	helpPages   fs.FS
 	calculators []toolapi.Calculator
 
 	// The agent needs the chat set and the router, which are built after the module.
@@ -86,6 +88,7 @@ func New(pool *pgxpool.Pool, cfg Config, log *slog.Logger) (*Module, error) {
 		resolver:     llmapi.NewResolver(svc, cfg.Instance, build, log),
 		http:         httpapi.NewServer(svc, log),
 		screens:      screens,
+		helpPages:    cfg.HelpPages,
 		calculators:  calculators,
 		baseCurrency: cfg.BaseCurrency,
 		locale:       cfg.Locale,

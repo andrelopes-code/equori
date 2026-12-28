@@ -22,24 +22,35 @@ type helpScreen struct {
 }
 
 type getHelpOut struct {
-	Topic   string       `json:"topic"`
-	Article string       `json:"article" jsonschema:"Markdown text of the article"`
-	Screens []helpScreen `json:"screens" jsonschema:"screens of the topic; empty when the topic has none"`
+	Topic     string       `json:"topic"`
+	Article   string       `json:"article"    jsonschema:"Markdown text of the article"`
+	HelpPages []guide.Page `json:"help_pages" jsonschema:"pages of the Help screen on the topic; they define the labels and marks the user's screens show"`
+	Screens   []helpScreen `json:"screens"    jsonschema:"screens of the topic; empty when the topic has none"`
 }
 
-func getHelp(screens []guide.Screen) tool.Tool {
+func getHelp(screens []guide.Screen, pages HelpPages) tool.Tool {
 	return tool.New(tool.Spec{
 		Name:        "get_help",
-		Description: "Returns an article of the equori guide: a concept of this app, how a task is done and its screens with their paths. Use it for how-to and where-is questions, for concepts such as postings, statements or reconciliation, for the fields and the values a tool takes, before a write whose facts are not all known, and for tasks the assistant cannot do, such as adding bank credentials. Do not use it for the book's own data: the other tools return it. Topics:\n" + guide.Index(),
+		Description: "Returns an article of the equori guide and its help pages: a concept, how a task is done, its screens and their paths. Use it for how-to and where-is questions, for what a label on a screen means, for concepts such as reconciliation, for the fields and values a tool takes, before a write whose facts are not all known, and for tasks you cannot do, such as adding bank credentials. Do not use it for the book's data: other tools return it. Topics:\n" + guide.Index(),
 		Effect:      tool.ReadOnly,
 		Idempotent:  true,
-	}, func(_ context.Context, _ int64, in getHelpIn) (getHelpOut, error) {
+	}, func(ctx context.Context, booksID int64, in getHelpIn) (getHelpOut, error) {
 		article, ok := guide.Article(string(in.Topic))
 		if !ok {
 			return getHelpOut{}, tool.InvalidArgument("topic", "is not an article of the guide")
 		}
 
-		out := getHelpOut{Topic: string(in.Topic), Article: article, Screens: []helpScreen{}}
+		help, err := pages(ctx, booksID, string(in.Topic))
+		if err != nil {
+			return getHelpOut{}, err
+		}
+
+		out := getHelpOut{
+			Topic:     string(in.Topic),
+			Article:   article,
+			HelpPages: help,
+			Screens:   []helpScreen{},
+		}
 		for _, s := range screens {
 			for _, topic := range s.Topics {
 				if topic == string(in.Topic) {

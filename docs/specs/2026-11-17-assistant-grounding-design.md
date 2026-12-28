@@ -48,6 +48,30 @@ The income split leaves the article `budgets` and gets the topic `income_split`.
 - The navigation map lists `income_split` on the screens that list `budgets` and on the categories screen.
 - The guide holds 26 topics.
 
+### A282 Help pages in get_help
+
+`get_help` returns, with the article of a topic, the pages of the help screen on that topic (`help_pages`: path and Markdown text).
+
+- Reason: on 2026-12-28 the assistant answered that the guide does not define the label "Fatura provisória". The help page `statement` defines it, and no tool returned that page. 90 of the 360 bold labels of the English help pages appear in no article.
+- A page is in the language of the member, followed by the passage of the region of the book. A language without pages reads the English ones.
+- `helpPages` of `internal/assistant/guide/pages.go` assigns each page to its topics. A page without a topic fails `TestEveryHelpPageBelongsToATopic`.
+- The lines that draw a figure or a video are left out.
+
+### A283 Provisional lines in get_statement
+
+A line of `get_statement` holds `provisional`, the field the statement screen draws as "Provisional statement" (A136).
+
+### A284 Search before a refusal
+
+A244 gains three changes: a help page counts as a source; the answer to a question about a label opens with its meaning; a silent topic is followed by a call with the next closest one before the assistant says that the guide does not cover the question.
+
+A282 to A284 answer the questions of section 3 as this document does, except:
+
+- R1, R2: the passage of a help page is the extension point "Help passages" of `docs/contributing/regions.md`. A region without a passage gets the neutral page.
+- S1: No operation. The outputs of `get_help` and `get_statement` gain one field each.
+- S3: Does not apply: no screen changes.
+- X2: `TestPages` and `TestGetHelpReturnsHelpPagesInTheMembersLanguage` run in Brazil and in a neutral region.
+
 ## 3. Cross-cutting questions
 
 - R1: Does not apply: no value varies by country.

@@ -21,7 +21,8 @@ A page holds one kind only.
 2. Write `content/<language>/<id>.md` for every language of `web/src/i18n/languages.ts`. The first line is the title as a level-one heading; the paragraph after it is the lead the help index shows.
 3. Add `{ id, kind }` to `helpPages`.
 4. Add the id to the tasks of `/help/$page` in `web/src/navigation/navigation-map.json`, so the assistant can link the page.
-5. When a selected screen explains itself through the page, draw `HelpLink` with the page id in its header actions.
+5. Add the id to its topics in `helpPages` of `internal/assistant/guide/pages.go`, so the assistant answers from the page.
+6. When a selected screen explains itself through the page, draw `HelpLink` with the page id in its header actions.
 
 `help-pages.test.ts` fails when a page lacks a language or opens without a title, and when a bold text is neither a label of the catalog of its language (`…` stands for a placeholder) nor a term of the glossary.
 

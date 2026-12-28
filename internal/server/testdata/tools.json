@@ -3129,7 +3129,7 @@
   },
   {
     "name": "get_help",
-    "description": "Returns an article of the equori guide: a concept of this app, how a task is done and its screens with their paths. Use it for how-to and where-is questions, for concepts such as postings, statements or reconciliation, for the fields and the values a tool takes, before a write whose facts are not all known, and for tasks the assistant cannot do, such as adding bank credentials. Do not use it for the book's own data: the other tools return it. Topics:\ngetting_started: first steps and the areas of the app\naccounts_and_categories: accounts, categories, institutions\ntransactions_and_postings: recording, changing, categorizing, voiding\ncapture: several transactions as text\ncredit_cards_and_statements: cards, limits, cycles, statements, payments\ninstallments: installment purchases\nforeign_purchases_and_exchange: other currencies, exchanges\nrefunds_reimbursements_and_disputes: refunds, reimbursements, disputes\ntransfers: between own accounts\nimports_and_bank_connections: statement files, bank links\ncategorization_rules_and_payees: rules, payees, tags\nreconciliation: checking a balance against the bank\nschedules_and_occurrences: recurring bills, income, subscriptions\nbudgets: monthly budgets, budget plan\nincome_split: income buckets\ngoals: savings goals, shared accounts\ninvestments: brokerages, trades, prices, portfolio\ninvestment_operations: notes, corporate actions, custody, day trades\nfixed_income: contracts, rates, terms, applications\nfixed_income_payments: coupons, amortization, redemption\ninvestment_income: dividends and other holding income\ninvestments_br: Brazil: product index, tax year\nfixed_income_br: Brazil: CDB, LCI, LCA, CRI, debentures, IOF\ngovernment_bonds_br: Brazil: Tesouro Direto, tax\nequities_br: Brazil: stocks, FII, ETF, BDR, DARF\nfunds_br: Brazil: open funds, come-cotas\ncontribution_plan: target split of a contribution\nreports: views, indicators, net worth\nprivacy_and_the_assistant: privacy mode and assistant limits\nsettings_language_and_region: language, region, currency, members, export\n",
+    "description": "Returns an article of the equori guide and its help pages: a concept, how a task is done, its screens and their paths. Use it for how-to and where-is questions, for what a label on a screen means, for concepts such as reconciliation, for the fields and values a tool takes, before a write whose facts are not all known, and for tasks you cannot do, such as adding bank credentials. Do not use it for the book's data: other tools return it. Topics:\ngetting_started: first steps and the areas of the app\naccounts_and_categories: accounts, categories, institutions\ntransactions_and_postings: recording, changing, categorizing, voiding\ncapture: several transactions as text\ncredit_cards_and_statements: cards, limits, cycles, statements, payments\ninstallments: installment purchases\nforeign_purchases_and_exchange: other currencies, exchanges\nrefunds_reimbursements_and_disputes: refunds, reimbursements, disputes\ntransfers: between own accounts\nimports_and_bank_connections: statement files, bank links\ncategorization_rules_and_payees: rules, payees, tags\nreconciliation: checking a balance against the bank\nschedules_and_occurrences: recurring bills, income, subscriptions\nbudgets: monthly budgets, budget plan\nincome_split: income buckets\ngoals: savings goals, shared accounts\ninvestments: brokerages, trades, prices, portfolio\ninvestment_operations: notes, corporate actions, custody, day trades\nfixed_income: contracts, rates, terms, applications\nfixed_income_payments: coupons, amortization, redemption\ninvestment_income: dividends and other holding income\ninvestments_br: Brazil: product index, tax year\nfixed_income_br: Brazil: CDB, LCI, LCA, CRI, debentures, IOF\ngovernment_bonds_br: Brazil: Tesouro Direto, tax\nequities_br: Brazil: stocks, FII, ETF, BDR, DARF\nfunds_br: Brazil: open funds, come-cotas\ncontribution_plan: target split of a contribution\nreports: views, indicators, net worth\nprivacy_and_the_assistant: privacy mode and assistant limits\nsettings_language_and_region: language, region, currency, members, export\n",
     "effect": "read_only",
     "idempotent": true,
     "input_schema": {
@@ -3187,6 +3187,27 @@
           "type": "string",
           "description": "Markdown text of the article"
         },
+        "help_pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string",
+                "description": "Markdown text in the language of the user's screens"
+              }
+            },
+            "required": [
+              "path",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "description": "pages of the Help screen on the topic; they define the labels and marks the user's screens show"
+        },
         "screens": {
           "type": "array",
           "items": {
@@ -3221,6 +3242,7 @@
       "required": [
         "topic",
         "article",
+        "help_pages",
         "screens"
       ],
       "additionalProperties": false
@@ -7478,6 +7500,10 @@
               "installment": {
                 "type": "string",
                 "description": "n/N for an installment"
+              },
+              "provisional": {
+                "type": "boolean",
+                "description": "true when the institution may still bill the line on the next statement: it is dated within 10 days before the closing date and no bank line confirmed its statement"
               }
             },
             "required": [

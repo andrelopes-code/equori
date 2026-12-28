@@ -2,6 +2,7 @@ package assistant
 
 import (
 	"context"
+	"io/fs"
 	"time"
 
 	"github.com/andrelopes-code/equori/internal/assistant/toolapi"
@@ -32,12 +33,16 @@ type Config struct {
 	Uses     []llm.Use
 	// Navigation is web/src/navigation/navigation-map.json (spec 9); empty means no screens.
 	Navigation []byte
+	// HelpPages holds the pages of the help screen (web/src/features/help/content), which get_help
+	// returns with an article.
+	HelpPages fs.FS
 	// Calculators is web/src/features/calculators/model/address-keys.json; empty means no
 	// calculator can be opened.
 	Calculators []byte
 	// BaseCurrency returns the base currency of a book; open_calculator reads amounts in it.
 	BaseCurrency toolapi.BaseCurrency
-	// Locale returns the language of the member and the region of the book for the system prompt.
+	// Locale returns the language of the member and the region of the book, for the system prompt
+	// and the help pages.
 	Locale func(context.Context, int64) (locale.Locale, error)
 	Clock  clock.Clock
 	// NewProvider builds a book's provider; nil builds the real adapters.

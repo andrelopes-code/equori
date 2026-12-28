@@ -1,6 +1,7 @@
 package ledger_test
 
 import (
+	"maps"
 	"net/http"
 	"testing"
 
@@ -31,6 +32,34 @@ func TestGetStatementTool(t *testing.T) {
 		"invalid_arguments",
 		"statement_id",
 	)
+}
+
+// The tool states what the screen marks as "Provisional statement": the lines the institution may
+// still bill on the next statement (A136, A283).
+func TestGetStatementToolMarksProvisionalLines(t *testing.T) {
+	t.Parallel()
+	c := newCardSetup(t, "2026-11-12")
+	late := c.purchase("2026-11-01", 713)
+	early := c.purchase("2026-10-20", 1000)
+
+	var got struct {
+		Lines []struct {
+			TransactionID string `json:"transaction_id"`
+			Provisional   bool   `json:"provisional"`
+		} `json:"lines"`
+	}
+	toolOutput(t, c.h, "get_statement", map[string]any{
+		"statement_id": statements(t, c.h, c.card)["2026-11"].ID,
+	}, &got)
+
+	provisional := map[string]bool{}
+	for _, l := range got.Lines {
+		provisional[l.TransactionID] = l.Provisional
+	}
+
+	if want := map[string]bool{late: true, early: false}; !maps.Equal(provisional, want) {
+		t.Errorf("provisional = %v, want %v", provisional, want)
+	}
 }
 
 func TestGetStatementOtherUser(t *testing.T) {

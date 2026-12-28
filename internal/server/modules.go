@@ -149,6 +149,7 @@ func (m *modules) addAssistant(pool *pgxpool.Pool, cfg Config, log *slog.Logger)
 			assistant.ChatUse,
 		},
 		Navigation:   web.NavigationMap(),
+		HelpPages:    web.HelpPages(),
 		Calculators:  web.CalculatorKeys(),
 		BaseCurrency: m.ledger.BaseCurrency,
 		Locale:       m.identity.Profile,
