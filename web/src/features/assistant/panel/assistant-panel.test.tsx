@@ -122,6 +122,7 @@ function unanswered(outcome: "failed" | "canceled") {
 async function failedTurn(
   outcome: "failed" | "canceled",
   more: ReturnType<typeof turnStream>[] = [],
+  problem = '{"status":502,"code":"assistant_failed"}',
 ) {
   const posts: unknown[] = [];
   const first = turnStream();
@@ -139,7 +140,7 @@ async function failedTurn(
   await ask("How much?");
   act(() => {
     first.write(
-      'event: turn\ndata: {"conversation_id":"c1","message_id":"m1"}\n\nevent: error\ndata: {"status":502,"code":"assistant_failed"}\n\n',
+      `event: turn\ndata: {"conversation_id":"c1","message_id":"m1"}\n\nevent: error\ndata: ${problem}\n\n`,
     );
     first.close();
   });
@@ -485,6 +486,22 @@ describe("AssistantPanel", () => {
       screen.queryByText(catalogEn["assistant.exhausted.title"]),
     ).toBeNull();
     expect(document.querySelector('[data-tone="danger"]')).toBeNull();
+  });
+
+  // AQ10: the member reads what the provider said, as received.
+  it("shows the message of the provider on a refused turn", async () => {
+    await failedTurn(
+      "failed",
+      [],
+      '{"status":502,"code":"assistant_failed","provider_message":"Your credit balance is too low."}',
+    );
+    expect(
+      await screen.findByText(catalogEn["assistant.refused.title"]),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Your credit balance is too low."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(catalogEn["assistant.failed.title"])).toBeNull();
   });
 
   // Review Focus 5: a retry while a turn runs is refused like any send during a turn.

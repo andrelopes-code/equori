@@ -15,6 +15,7 @@ const retryInfoType = "type.googleapis.com/google.rpc.RetryInfo"
 type apiError struct {
 	Error struct {
 		Message string `json:"message"`
+		Status  string `json:"status"`
 		Details []struct {
 			Type       string `json:"@type"`
 			RetryDelay string `json:"retryDelay"`
@@ -22,23 +23,24 @@ type apiError struct {
 	} `json:"error"`
 }
 
-// statusError classifies a non-200 response for the Router (spec table "Provider port").
+// statusError classifies a non-200 response for the Router (spec table "Provider port"). The
+// message reaches only llm.RefusalError.Message, never the error text: it may echo the request.
 func statusError(model string, status int, body []byte) error {
 	var e apiError
 	_ = json.Unmarshal(body, &e) // a body that is not JSON leaves e empty
 
 	prefix := fmt.Sprintf("aistudio %s: status %d", model, status)
-	if e.Error.Message != "" {
-		prefix += ": " + e.Error.Message
+	if llm.IsRefusalStatus(status) {
+		return fmt.Errorf(
+			"aistudio %s: %w",
+			model,
+			llm.NewRefusalError(status, e.Error.Status, e.Error.Message),
+		)
 	}
 
 	switch status {
 	case http.StatusTooManyRequests:
 		return fmt.Errorf("%s: %w", prefix, &llm.QuotaError{RetryAfter: retryAfter(e)})
-	case http.StatusBadRequest, http.StatusNotFound:
-		return fmt.Errorf("%s: %w", prefix, llm.ErrInvalidRequest)
-	case http.StatusUnauthorized, http.StatusForbidden:
-		return fmt.Errorf("%s: %w", prefix, llm.ErrUnauthorized)
 	case http.StatusInternalServerError,
 		http.StatusBadGateway,
 		http.StatusServiceUnavailable,

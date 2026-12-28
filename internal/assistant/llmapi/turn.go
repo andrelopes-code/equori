@@ -206,5 +206,10 @@ func mapError(err error) error {
 		return app.ErrChatUnavailable
 	}
 
-	return fmt.Errorf("%w: %w", app.ErrTurnFailed, err)
+	failed := fmt.Errorf("%w: %w", app.ErrTurnFailed, err)
+	if re, ok := errors.AsType[*llm.RefusalError](err); ok && re.Message != "" {
+		return &app.RefusedError{Message: re.Message, Err: failed}
+	}
+
+	return failed
 }

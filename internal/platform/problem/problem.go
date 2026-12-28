@@ -21,6 +21,8 @@ type Details struct {
 	RequestID string       `json:"request_id,omitempty"`
 	Errors    []FieldError `json:"errors,omitempty"`
 	RetryAt   *time.Time   `json:"retry_at,omitempty"`
+	// ProviderMessage is what the language model provider said when it refused a request.
+	ProviderMessage string `json:"provider_message,omitempty"`
 	// ArchiveVersion and InstanceVersion name the versions of archive_too_new (ADR 021).
 	ArchiveVersion  *int `json:"archive_version,omitempty"`
 	InstanceVersion *int `json:"instance_version,omitempty"`
@@ -61,6 +63,12 @@ func New(status int, code, detail string) Details {
 // WithRetryAt sets the instant after which the request can succeed.
 func WithRetryAt(d Details, at time.Time) Details {
 	d.RetryAt = &at
+	return d
+}
+
+// WithProviderMessage sets what the language model provider said about a refused request.
+func WithProviderMessage(d Details, message string) Details {
+	d.ProviderMessage = message
 	return d
 }
 

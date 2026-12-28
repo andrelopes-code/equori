@@ -140,6 +140,9 @@ schemas:
         type: string
         format: date-time
         description: Instant after which the same request can succeed.
+      provider_message:
+        type: string
+        description: What the language model provider said when it refused the request, as received and cut to 300 characters (assistant_failed, assistant quality design AQ10).
       archive_version:
         type: integer
         description: The archive_version of a refused archive (archive_too_new, ADR 021).

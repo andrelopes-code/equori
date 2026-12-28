@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
@@ -62,6 +63,22 @@ func (s *Server) problemOf(ctx context.Context, err error) problem.Details {
 	d.RequestID = httpserver.RequestID(ctx)
 
 	return d
+}
+
+// failedProblem is assistant_failed; the message of the provider reaches the member in the
+// detail and in provider_message.
+func failedProblem(err error) problem.Details {
+	detail := app.ErrTurnFailed.Error()
+
+	re, ok := errors.AsType[*app.RefusedError](err)
+	if !ok {
+		return problem.New(http.StatusBadGateway, "assistant_failed", detail)
+	}
+
+	return problem.WithProviderMessage(
+		problem.New(http.StatusBadGateway, "assistant_failed", detail+": "+re.Message),
+		re.Message,
+	)
 }
 
 func (s *Server) writeProblem(ctx context.Context, w http.ResponseWriter, err error) {

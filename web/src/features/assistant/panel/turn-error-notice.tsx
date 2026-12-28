@@ -19,7 +19,21 @@ const stateCodes = new Set([
 export function TurnErrorNotice({ error }: { error: AssistantProblem | null }) {
   const t = useT();
 
-  if (error === null || stateCodes.has(error.code)) return null;
+  if (error === null) return null;
+
+  // The provider's own words say why the turn failed (AQ10); the chat state does not show them.
+  if (error.code === "assistant_failed" && error.provider_message) {
+    return (
+      <Alert tone="danger" live="polite">
+        <AlertContent>
+          <AlertTitle>{t("assistant.refused.title")}</AlertTitle>
+          <AlertDescription>{error.provider_message}</AlertDescription>
+        </AlertContent>
+      </Alert>
+    );
+  }
+
+  if (stateCodes.has(error.code)) return null;
 
   return (
     <Alert tone="danger" live="polite">

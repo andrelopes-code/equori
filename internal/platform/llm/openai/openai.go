@@ -281,8 +281,9 @@ func (p *Provider) do(
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
-		return statusError(what, resp.StatusCode, resp.Header)
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+
+		return statusError(what, resp.StatusCode, resp.Header, body)
 	}
 
 	return read(resp.Body)

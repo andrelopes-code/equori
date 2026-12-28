@@ -1,9 +1,17 @@
 package llm
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
+	"strings"
 	"time"
+)
+
+const (
+	maxRefusalMessage = 300
+	maxRefusalType    = 64
 )
 
 var (
@@ -46,3 +54,82 @@ func (e *ExhaustedError) Error() string {
 }
 
 func (e *ExhaustedError) Is(target error) bool { return target == ErrExhausted }
+
+// RefusalError carries what the provider said when it refused the request. Err is the sentinel
+// the Router classifies by. Error leaves Message out: errors are logged and the message may
+// repeat the request.
+type RefusalError struct {
+	Status  int
+	Type    string
+	Message string
+	Err     error
+}
+
+// NewRefusalError returns the refusal of a status for which IsRefusalStatus is true. Message is
+// trimmed and cut to 300 runes.
+func NewRefusalError(status int, errType, message string) *RefusalError {
+	sentinel := ErrInvalidRequest
+	if status == http.StatusUnauthorized || status == http.StatusForbidden {
+		sentinel = ErrUnauthorized
+	}
+
+	return &RefusalError{
+		Status:  status,
+		Type:    cut(strings.TrimSpace(errType), maxRefusalType),
+		Message: cut(strings.TrimSpace(message), maxRefusalMessage),
+		Err:     sentinel,
+	}
+}
+
+func (e *RefusalError) Error() string {
+	s := fmt.Sprintf("status %d", e.Status)
+	if e.Type != "" {
+		s += ", type " + e.Type
+	}
+
+	return s + ": " + e.Err.Error()
+}
+
+func (e *RefusalError) Unwrap() error { return e.Err }
+
+// IsRefusalStatus reports whether the provider refused the request itself: a bad request, a
+// missing credit (402), a bad key, an unknown model or a request over its limits.
+func IsRefusalStatus(status int) bool {
+	switch status {
+	case http.StatusBadRequest,
+		http.StatusUnauthorized,
+		http.StatusPaymentRequired,
+		http.StatusForbidden,
+		http.StatusNotFound,
+		http.StatusRequestEntityTooLarge,
+		http.StatusUnprocessableEntity:
+		return true
+	}
+
+	return false
+}
+
+// ParseErrorBody reads {"error": {"type", "message"}}, the body of Anthropic and of OpenAI.
+// A body of another shape gives empty strings.
+func ParseErrorBody(body []byte) (errType, message string) {
+	var e struct {
+		Error struct {
+			Type    string `json:"type"`
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(body, &e); err != nil {
+		return "", ""
+	}
+
+	return e.Error.Type, e.Error.Message
+}
+
+func cut(s string, runes int) string {
+	r := []rune(s)
+	if len(r) <= runes {
+		return s
+	}
+
+	return string(r[:runes])
+}

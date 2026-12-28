@@ -503,6 +503,69 @@ func TestTurnFailed(t *testing.T) {
 	}
 }
 
+// AQ10: the error event carries the message of the provider as the problem detail and as
+// provider_message; without a message the detail stays.
+func TestTurnFailedCarriesTheMessageOfTheProvider(t *testing.T) {
+	t.Parallel()
+
+	const generic = "the language model provider refused the request"
+
+	tests := []struct {
+		name         string
+		err          error
+		wantDetail   string
+		wantProvider string
+	}{
+		{
+			name: "message",
+			err: fmt.Errorf(
+				"anthropic chat: %w",
+				llm.NewRefusalError(
+					400,
+					"invalid_request_error",
+					"Your credit balance is too low.",
+				),
+			),
+			wantDetail:   generic + ": Your credit balance is too low.",
+			wantProvider: "Your credit balance is too low.",
+		},
+		{
+			name:       "no message",
+			err:        fmt.Errorf("anthropic chat: %w", llm.NewRefusalError(400, "", "")),
+			wantDetail: generic,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			p := llmtest.New("aistudio", llmtest.Step{Model: chatModel, Err: tt.err})
+			h := turnHarness(t, p)
+			r := sendTurn(h, h.Client, map[string]any{"text": "oi"})
+
+			events := parseSSE(r.Body)
+			if r.Status != http.StatusOK ||
+				!slices.Equal(eventNames(events), []string{"turn", "error"}) {
+				t.Fatalf("status = %d: %s", r.Status, r.Body)
+			}
+
+			var problem struct {
+				Code            string `json:"code"`
+				Detail          string `json:"detail"`
+				ProviderMessage string `json:"provider_message"`
+			}
+			if err := json.Unmarshal([]byte(events[1].Data), &problem); err != nil {
+				t.Fatal(err)
+			}
+
+			if problem.Code != "assistant_failed" || problem.Detail != tt.wantDetail ||
+				problem.ProviderMessage != tt.wantProvider {
+				t.Fatalf("error event = %s", events[1].Data)
+			}
+		})
+	}
+}
+
 type blockingProvider struct {
 	entered chan struct{}
 	calls   atomic.Int64
@@ -754,7 +817,8 @@ func TestTurnNamesAccountsWithAWarning(t *testing.T) {
 	}
 
 	want := "\n\nAccounts with a warning\n- Checking: open difference of -2.10 BRL on 2026-10-20.\n" +
-		"An answer that states a figure of a listed account names the account and its warning in one sentence.\n\nChanges"
+		"State the warning of an account once in the conversation, in one sentence, in an answer that states its balance. " +
+		"Leave it out of every other answer.\n\nChanges"
 	if got := p.Requests()[0].Request.System; !strings.Contains(got, want) {
 		t.Fatalf("system lacks the block %q: %q", want, got)
 	}

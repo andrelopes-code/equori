@@ -1990,6 +1990,7 @@ export const catalogPtBR: Catalog = {
   "assistant.exhausted.title": "Limite de uso atingido",
   "assistant.unavailable.title": "Assistente indisponível",
   "assistant.failed.title": "Sem resposta",
+  "assistant.refused.title": "O provedor do modelo recusou o pedido",
   "assistant.no_answer": "Sem resposta do provedor",
   "assistant.canceled": "Interrompida",
   "assistant.retry": "Tentar de novo",

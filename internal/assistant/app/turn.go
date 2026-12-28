@@ -32,6 +32,17 @@ var (
 	ErrTooManyFiles    = errors.New("a message carries at most 5 files")
 )
 
+// RefusedError is ErrTurnFailed with what the provider said about the refusal. Message is for
+// the member who sent the request; Error leaves it out because errors are logged.
+type RefusedError struct {
+	Message string
+	Err     error
+}
+
+func (e *RefusedError) Error() string { return e.Err.Error() }
+
+func (e *RefusedError) Unwrap() error { return e.Err }
+
 // AgentRequest is what the agent sends to the model: the prompt, the earlier turns and the book's text.
 // Deadline is the instant the turn ends, on the instance clock.
 type AgentRequest struct {

@@ -1978,6 +1978,7 @@ export const catalogEn = {
   "assistant.exhausted.title": "Usage limit reached",
   "assistant.unavailable.title": "Assistant unavailable",
   "assistant.failed.title": "No answer",
+  "assistant.refused.title": "The model provider refused the request",
   "assistant.no_answer": "No answer from the provider",
   "assistant.canceled": "Stopped",
   "assistant.retry": "Try again",

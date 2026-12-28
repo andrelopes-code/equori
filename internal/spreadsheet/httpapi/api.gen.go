@@ -60,7 +60,10 @@ type Problem struct {
 		Instrument      string             `json:"instrument"`
 		QuoteInstrument string             `json:"quote_instrument"`
 	} `json:"missing_price,omitempty"`
-	RequestId *string `json:"request_id,omitempty"`
+
+	// ProviderMessage What the language model provider said when it refused the request, as received and cut to 300 characters (assistant_failed, assistant quality design AQ10).
+	ProviderMessage *string `json:"provider_message,omitempty"`
+	RequestId       *string `json:"request_id,omitempty"`
 
 	// RetryAt Instant after which the same request can succeed.
 	RetryAt *time.Time `json:"retry_at,omitempty"`

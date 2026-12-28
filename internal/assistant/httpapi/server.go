@@ -117,11 +117,7 @@ func toProblem(err error) (problem.Details, bool) {
 
 		return d, true
 	case errors.Is(err, app.ErrTurnFailed):
-		return problem.New(
-			http.StatusBadGateway,
-			"assistant_failed",
-			"the language model provider refused the request",
-		), true
+		return failedProblem(err), true
 	case errors.Is(err, app.ErrInvalidUsageRange):
 		d := problem.New(http.StatusBadRequest, "invalid_request", err.Error())
 		d.Errors = []problem.FieldError{

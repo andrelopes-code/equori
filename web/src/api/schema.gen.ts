@@ -173,7 +173,8 @@ export interface paths {
          *     empty without a file or over 4000 characters after trimming, 404 file_not_found for a file_ids entry
          *     that is not an unsent file of the member, 422 assistant_target_unknown for a target absent from the
          *     targets of getAssistantChat. An error event carries assistant_exhausted,
-         *     assistant_unavailable or assistant_failed.
+         *     assistant_unavailable or assistant_failed. An assistant_failed event carries provider_message, and
+         *     the detail repeats it, when the provider said why it refused the request (a spend limit, a missing credit, a bad key).
          */
         post: operations["sendAssistantMessage"];
         delete?: never;
@@ -5139,6 +5140,8 @@ export interface components {
              * @description Instant after which the same request can succeed.
              */
             retry_at?: string;
+            /** @description What the language model provider said when it refused the request, as received and cut to 300 characters (assistant_failed, assistant quality design AQ10). */
+            provider_message?: string;
             /** @description The archive_version of a refused archive (archive_too_new, ADR 021). */
             archive_version?: number;
             /** @description The highest archive_version the instance imports (archive_too_new, ADR 021). */
