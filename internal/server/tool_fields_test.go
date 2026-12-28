@@ -226,10 +226,14 @@ var uncoveredFields = map[string][]string{
 		"code",
 	}, // code is not offered; the identifier is read as scheme and identifier
 	"createSchedule": {
+		"brokerage_id",
 		"calendar",
 		"goal_id",
 		"recurrence",
-	}, // calendar is the region default; goal_id is set from the Goals screen (A255); recurrence beyond frequency, interval and day_of_month is not offered
+	}, // brokerage_id is set on the schedule screen (A278, SB6); calendar is the region default; goal_id is set from the Goals screen (A255); recurrence beyond frequency, interval and day_of_month is not offered
+	"updateScheduleMatching": {
+		"brokerage_id",
+	}, // set on the schedule screen (A278, SB6)
 	"createTransactionBatch": {
 		"entries",
 	}, // a call per transaction

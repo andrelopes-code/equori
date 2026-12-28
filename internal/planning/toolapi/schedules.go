@@ -156,6 +156,11 @@ func toScheduleView(
 		return v, nil
 	}
 
+	return withHistory(v, s)
+}
+
+// withHistory returns v with every version of the terms and every pause of s.
+func withHistory(v scheduleView, s domain.Schedule) (scheduleView, error) {
 	v.Terms, v.Pauses = []termsView{}, []pauseView{}
 	for _, c := range s.Terms {
 		tv, err := toTermsView(s, c)
