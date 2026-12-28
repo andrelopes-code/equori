@@ -8,16 +8,14 @@ import type { components } from "@/api/schema.gen";
 import { AccountDialogs } from "@/features/accounts/account-dialogs/account-dialogs";
 import type { AccountDialog } from "@/features/accounts/account-dialogs/account-dialogs";
 import { AccountHeader } from "@/features/accounts/account-record/account-header";
-import { CashLeafNotice } from "@/features/accounts/account-record/cash-leaf-notice";
-import { IdleCashNotice } from "@/features/accounts/account-record/idle-cash-notice";
 import { lineage } from "@/features/accounts/account-record/account-lineage";
 import { withRange } from "@/features/accounts/model/account-search";
 import type {
   AccountSearch,
   Range,
 } from "@/features/accounts/model/account-search";
+import { AccountNotices } from "@/features/accounts/account-record/account-notices";
 import { AccountOverview } from "@/features/accounts/account-record/account-overview";
-import { AccountSetupMessage } from "@/features/accounts/account-record/account-setup-message";
 import { AccountTabPanel } from "@/features/accounts/account-record/account-tab-panel";
 import {
   accountsQuery,
@@ -146,11 +144,12 @@ export function AccountRecord({ account, search, scale }: AccountRecordProps) {
       />
       <PageBody>
         <PageStack>
-          <AccountSetupMessage accountId={account.id} />
-
-          <CashLeafNotice account={account} />
-
-          <IdleCashNotice account={account} />
+          <AccountNotices
+            account={account}
+            leaf={leaf}
+            tab={accountTabs.shownTab}
+            scale={scale}
+          />
 
           {!compact && overview}
           <div aria-busy={accountTabs.refreshing || undefined}>

@@ -8,6 +8,7 @@ import {
 import { Button } from "@slotted/react/button";
 
 import type { components } from "@/api/schema.gen";
+import { MatchedBalanceAlert } from "@/features/accounts/reconciliation/matched-balance-alert";
 import { formatDate } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
@@ -25,7 +26,7 @@ interface OpenDifferenceAlertProps {
   onSettle: (resolution: Resolution) => void;
 }
 
-// The difference that waits, and the three ways to close it.
+// The difference that waits, and the three ways to close it; a balance that matches has one.
 export function OpenDifferenceAlert({
   open,
   remains,
@@ -38,6 +39,19 @@ export function OpenDifferenceAlert({
   const fmt = useMoneyFormat();
 
   const amount = fmt.money(open.difference, scale(open.difference.currency));
+
+  if (open.difference.amount === 0) {
+    return (
+      <MatchedBalanceAlert
+        date={open.date}
+        remains={remains}
+        pending={pending !== undefined}
+        onReconcile={() => {
+          onSettle("transactions_added");
+        }}
+      />
+    );
+  }
 
   return (
     <Alert tone="warning">

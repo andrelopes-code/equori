@@ -3,12 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useApi } from "@/api/api-context";
 import type { components } from "@/api/schema.gen";
 import { reconciliationQuery } from "@/features/accounts/api";
+import { openDifferenceTag } from "@/features/accounts/model/open-difference-tag";
 import { useT } from "@/i18n/i18n-provider";
 import { useMoneyFormat } from "@/privacy/use-money-format";
 
 type Account = components["schemas"]["Account"];
 
-// The one status a row writes: the difference that waits against the institution, in the warning
+// The one status a row writes: the balance that waits against the institution, in the warning
 // tone (spec 2026-12-01-phone-accounts-design, PA7). A card agrees statement by statement and a
 // parent through its sub-accounts, so neither asks; an account in agreement says nothing.
 export function useRowException(
@@ -28,7 +29,9 @@ export function useRowException(
 
   if (open === undefined) return undefined;
 
-  return t("reconciliation.tag.open", {
-    amount: fmt.money(open.difference, scale(open.difference.currency)),
-  });
+  return openDifferenceTag(
+    open,
+    (money) => fmt.money(money, scale(money.currency)),
+    t,
+  );
 }

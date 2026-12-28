@@ -279,6 +279,7 @@ export const accountsEn = {
   "balanceSheet.expandPositions": "Show the positions of {name}",
   "balanceSheet.collapsePositions": "Hide the positions of {name}",
   "reconciliation.tag.open": "Difference of {amount}",
+  "reconciliation.tag.matches": "To reconcile",
   "reconciliation.tag.never": "Never reconciled",
   "reconciliation.tag.on": "Reconciled on {date}",
   "account.lastFour": "ending {digits}",
@@ -356,6 +357,7 @@ export const accountsEn = {
   "account.figure.reconciledNote":
     "The institution's balance matched your records",
   "account.figure.openDifference": "{amount} open since {date}",
+  "account.figure.openMatch": "Matches on {date}, to reconcile",
   "account.figure.goalProgress": "{percent}% reached",
   "account.figure.goalNote": "{remaining} to go by {date}",
   "account.chart.title": "Balance",
@@ -381,7 +383,8 @@ export const accountsEn = {
   "account.closed": "{name} closed",
   "account.reopened": "{name} reopened",
   "unlock.title": "Unlock the reconciliation of {name}",
-  "unlock.hint": "Unlocking lets reconciled transactions be corrected again.",
+  "unlock.hint":
+    "Needed only to change the date, amount or accounts of a reconciled transaction.",
   "unlock.from": "Unlock from",
   "unlock.consequence":
     "Transactions cleared on {date} or later are no longer reconciled, and the reconciliations from that date are deleted.",
@@ -435,9 +438,12 @@ export const accountsEn = {
   "reconciliation.open": "Difference of {amount} on {date}",
   "reconciliation.openHint":
     "Record the missing transactions and confirm, or record the difference as yield or as an adjustment.",
+  "reconciliation.matches": "The balance matches the institution's on {date}",
+  "reconciliation.matchesHint": "Its transactions are still to be reconciled.",
   "reconciliation.resolve.adjustment": "Record adjustment of {amount}",
   "reconciliation.resolve.yield": "Record yield of {amount}",
   "reconciliation.resolve.added": "I recorded what was missing",
+  "reconciliation.resolve.matches": "Reconcile",
   "reconciliation.remains": "The balance still differs by {amount}.",
   "reconciliation.history": "Institution balances",
   "reconciliation.reported": "Institution's balance",

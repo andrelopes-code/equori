@@ -275,6 +275,7 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
   "balanceSheet.expandPositions": "Mostrar as posições de {name}",
   "balanceSheet.collapsePositions": "Ocultar as posições de {name}",
   "reconciliation.tag.open": "Diferença de {amount}",
+  "reconciliation.tag.matches": "A conferir",
   "reconciliation.tag.never": "Nunca conferida",
   "reconciliation.tag.on": "Conferida em {date}",
   "account.lastFour": "final {digits}",
@@ -351,6 +352,7 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
   "account.figure.reconciledNote":
     "O saldo da instituição bateu com seus registros",
   "account.figure.openDifference": "{amount} em aberto desde {date}",
+  "account.figure.openMatch": "Bate em {date}, falta conferir",
   "account.figure.goalProgress": "{percent}% alcançado",
   "account.figure.goalNote": "Faltam {remaining} até {date}",
   "account.chart.title": "Saldo",
@@ -378,7 +380,8 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
   "account.closed": "{name} encerrada",
   "account.reopened": "{name} reaberta",
   "unlock.title": "Reabrir a conferência de {name}",
-  "unlock.hint": "Reabrir permite corrigir de novo transações já conferidas.",
+  "unlock.hint":
+    "Necessário só para alterar data, valor ou contas de uma transação conferida.",
   "unlock.from": "Reabrir a partir de",
   "unlock.consequence":
     "Transações efetivadas a partir de {date} deixam de estar conferidas, e as conferências desde essa data são apagadas.",
@@ -432,9 +435,12 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
   "reconciliation.open": "Diferença de {amount} em {date}",
   "reconciliation.openHint":
     "Registre as transações que faltam e confirme, ou registre a diferença como rendimento ou ajuste.",
+  "reconciliation.matches": "O saldo bate com o da instituição em {date}",
+  "reconciliation.matchesHint": "Falta conferir as transações até essa data.",
   "reconciliation.resolve.adjustment": "Registrar ajuste de {amount}",
   "reconciliation.resolve.yield": "Registrar rendimento de {amount}",
   "reconciliation.resolve.added": "Já registrei o que faltava",
+  "reconciliation.resolve.matches": "Conferir",
   "reconciliation.remains": "O saldo ainda difere em {amount}.",
   "reconciliation.history": "Saldos da instituição",
   "reconciliation.reported": "Saldo da instituição",

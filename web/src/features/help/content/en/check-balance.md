@@ -20,7 +20,7 @@ The comparison uses the **cleared** balance at the end of the date: pending tran
 ## What can happen
 
 - When the balances match, the account is reconciled up to that date. The transactions up to there become **Reconciled**.
-- When there is a difference, it stays open in the **Reconciliation** tab until you choose what to do:
+- When there is a difference, it stays open in the **Reconciliation** tab, and at the top of the other tabs of the account, until you choose what to do:
   - record the missing transactions and choose **I recorded what was missing**;
   - **Record yield of …**, when the difference is a yield the institution paid;
   - **Record adjustment of …**, when the difference has no explanation and should be accepted.
@@ -34,3 +34,5 @@ The tab also lists the **transactions without confirmation**: the ones that do n
 ## Correct a reconciled transaction
 
 The category, payee, description and tags of a reconciled transaction change at any time, and the account stays reconciled. To change its date, amount or accounts, choose **Unlock reconciliation** in the account's menu and enter the date to unlock from. The reconciliations from that date are deleted, and the transactions can be corrected again.
+
+After the correction, when the balance still matches the institution's, choose **Reconcile** at the top of the account's page.

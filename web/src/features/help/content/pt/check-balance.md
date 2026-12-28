@@ -20,7 +20,7 @@ A comparação usa o saldo **efetivado** no fim da data: as transações pendent
 ## O que pode acontecer
 
 - Quando os saldos batem, a conta fica conferida até essa data. As transações até ali passam a **Conferido**.
-- Quando há uma diferença, ela fica em aberto na aba **Conferência de saldo**, até você escolher o que fazer:
+- Quando há uma diferença, ela fica em aberto na aba **Conferência de saldo** e no alto das outras abas da conta, até você escolher o que fazer:
   - registrar as transações que faltam e escolher **Já registrei o que faltava**;
   - **Registrar rendimento de …**, quando a diferença é um rendimento que a instituição pagou;
   - **Registrar ajuste de …**, quando a diferença não tem explicação e deve ser aceita.
@@ -34,3 +34,5 @@ A aba também lista as **transações sem confirmação**: as que não aparecem 
 ## Corrigir uma transação já conferida
 
 A categoria, o favorecido, a descrição e as tags de uma transação conferida mudam a qualquer momento, e a conta continua conferida. Para alterar a data, o valor ou as contas, escolha **Reabrir conferência** no menu da conta e informe a partir de que data. As conferências desde essa data são apagadas, e as transações voltam a poder ser corrigidas.
+
+Depois da correção, quando o saldo ainda bate com o da instituição, escolha **Conferir** no alto da página da conta.

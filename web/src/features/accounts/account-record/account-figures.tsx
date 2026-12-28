@@ -94,10 +94,15 @@ export const AccountFigures = memo(function AccountFigures({
             ? last === undefined
               ? t("account.figure.neverNote")
               : t("account.figure.reconciledNote")
-            : t("account.figure.openDifference", {
-                amount: money(open.difference),
-                date: formatDate(open.date, locale),
-              })
+            : t(
+                open.difference.amount === 0
+                  ? "account.figure.openMatch"
+                  : "account.figure.openDifference",
+                {
+                  amount: money(open.difference),
+                  date: formatDate(open.date, locale),
+                },
+              )
         }
         loading={
           reconciliation.isPending && reconciliation.fetchStatus !== "idle"
