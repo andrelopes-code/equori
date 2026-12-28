@@ -23,8 +23,7 @@ func setBaseCurrency(svc *app.Service) tool.Tool {
 		Description: "Proposes the base currency of the book, the currency of its totals, reports and budgets. " +
 			"It is allowed only while the book has no transaction: after the first one it is refused (settings_locked) and nothing changes it. " +
 			"Use it when the owner sets up a book in another currency; list_accounts shows the current one. " +
-			"Do not use it for the currency of one account: manage_accounts_and_payees does. " +
-			"The user confirms first.",
+			"Do not use it for the currency of one account: manage_accounts_and_payees does.",
 		Effect: tool.Write,
 		Role:   auth.RoleOwner,
 	}, func(ctx context.Context, booksID int64, in setBaseCurrencyIn) (tool.Preview, error) {

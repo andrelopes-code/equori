@@ -52,8 +52,7 @@ func setAppearance(svc *app.Service) tool.Tool {
 		Description: "Proposes changing the member's appearance of the app; only the choices given change, " +
 			"and the saved themes and the accents of each book stay. " +
 			"Use it when the user asks to change how the app looks. " +
-			"Do not use it for the colour of one account: manage_accounts_and_payees does. " +
-			"The user confirms first.",
+			"Do not use it for the colour of one account: manage_accounts_and_payees does.",
 		Effect: tool.Write,
 	}, previewAppearance(svc), writeAppearance(svc))
 }

@@ -81,8 +81,7 @@ func manageRule(svc *app.Service, names Names, today func(context.Context) time.
 		Name: "manage_rule",
 		Description: "Proposes a change to automatic categorization: create, change, reorder or delete a rule; accept or dismiss a suggested rule; run the rules; map an aggregator's category; create, change or delete a payee alias. " +
 			"Use it when the user wants future transactions categorized automatically. " +
-			"Do not use it for transactions already recorded one by one: categorize_transactions does. " +
-			"The user confirms every change.",
+			"Do not use it for transactions already recorded one by one: categorize_transactions does.",
 		Effect: tool.Destructive,
 	}, previewManageRule(svc, names, today), applyManageRule(svc))
 }

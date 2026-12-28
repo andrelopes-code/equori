@@ -59,8 +59,7 @@ func saveContributionPlan(svc *app.Service) tool.Tool {
 		Description: "Proposes the contribution plan of the book: the classes, their target shares, their holdings and the monthly amount. " +
 			"It replaces the whole plan: read it with get_portfolio view contribution and repeat what stays. " +
 			"Use it when the user changes the target split or the monthly contribution. " +
-			"Do not use it to see where a contribution goes: get_portfolio view contribution with amount does, and stores nothing. " +
-			"The user confirms first.",
+			"Do not use it to see where a contribution goes: get_portfolio view contribution with amount does, and stores nothing.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in saveContributionPlanIn) (tool.Preview, error) {
 		pv, p, err := planContributionSave(ctx, svc, booksID, in)

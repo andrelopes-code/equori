@@ -42,8 +42,7 @@ func categorizeTransactions(svc *app.Service) tool.Tool {
 		Name: "categorize_transactions",
 		Description: "Proposes giving one category to one or more transactions, and optionally a payee. " +
 			"Use it when the user asks to categorize, classify or recategorize transactions, including every uncategorized transaction found by search_transactions. " +
-			"Do not use it to split a transaction among categories: change_transaction does. " +
-			"The user confirms before categories change.",
+			"Do not use it to split a transaction among categories: change_transaction does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in categorizeTransactionsIn) (tool.Preview, error) {
 		return previewCategorize(ctx, svc, booksID, in)

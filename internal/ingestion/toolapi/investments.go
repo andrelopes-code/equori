@@ -56,8 +56,7 @@ func reviewInvestmentMovement(svc *app.Service) tool.Tool {
 		Description: "Proposes the review of one movement of an investment that a bank connection reports: confirm records what it proposes in the ledger, dismiss records nothing, undo voids what a confirmation recorded or reopens a dismissed movement. " +
 			"The application of an investment is confirmed before its other movements (investment_not_applied), and a confirmation is undone from the latest movement back (later_movement_confirmed). " +
 			"Use it when the user asks to accept, ignore or revert investment movements read from a bank. " +
-			"Do not use it for the lines of a bank account: manage_imports with resolve_record does. " +
-			"The user confirms first.",
+			"Do not use it for the lines of a bank account: manage_imports with resolve_record does.",
 		Effect: tool.Destructive,
 	}, func(ctx context.Context, booksID int64, in reviewInvestmentMovementIn) (tool.Preview, error) {
 		pv, review, err := planMovementReview(ctx, svc, booksID, in)

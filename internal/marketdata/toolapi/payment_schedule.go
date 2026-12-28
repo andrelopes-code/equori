@@ -35,7 +35,7 @@ func setPaymentSchedule(svc Service) tool.Tool {
 		Name: "set_payment_schedule",
 		Description: "Proposes replacing the interest and principal dates of a fixed income instrument with the " +
 			"issuer's schedule; the other terms stay. Use it for irregular dates, such as the amortization of a CRI. " +
-			"Do not use it for a regular period: set_terms takes interest_every_months. The user confirms first.",
+			"Do not use it for a regular period: set_terms takes interest_every_months.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
 	}, func(ctx context.Context, _ int64, in setPaymentScheduleIn) (tool.Preview, error) {

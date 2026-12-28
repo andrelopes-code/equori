@@ -15,8 +15,7 @@ func manageSchedule(svc *app.Service, l Ledger, clk clock.Clock) tool.Tool {
 		Description: "Proposes creating a recurring schedule or changing one: update its description, first date or matching, " +
 			"new, revised or removed terms, a pause, or an end. " +
 			"Use it when the user sets up or changes a recurring bill, income, subscription, transfer or saving. " +
-			"Do not use it for one occurrence: manage_occurrence does. " +
-			"The user confirms first.",
+			"Do not use it for one occurrence: manage_occurrence does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in manageScheduleIn) (tool.Preview, error) {
 		p, err := prepareSchedule(ctx, svc, l, booksID, in)

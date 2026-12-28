@@ -43,8 +43,7 @@ func attachFile(svc *app.Service, files ConversationFile) tool.Tool {
 		Name: "attach_file",
 		Description: "Proposes attaching an attached file, such as a receipt photo or " +
 			"a PDF, to one transaction, as Transaction detail does. Use it after recording or finding the " +
-			"transaction the file documents. Do not use it to import a statement: import_statement_file does. " +
-			"The user confirms first.",
+			"transaction the file documents. Do not use it to import a statement: import_statement_file does.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
 	}, func(ctx context.Context, booksID int64, in attachFileIn) (tool.Preview, error) {
@@ -85,7 +84,7 @@ func detachAttachment(svc *app.Service) tool.Tool {
 		Name: "detach_attachment",
 		Description: "Proposes removing an attachment from its transaction; the file is deleted when no other " +
 			"transaction holds it. Use it when the user asks to remove an attachment. " +
-			"Do not use it to void the transaction: void_transaction does. The user confirms first.",
+			"Do not use it to void the transaction: void_transaction does.",
 		Effect: tool.Destructive,
 		Role:   auth.RoleWrite,
 	}, func(ctx context.Context, booksID int64, in detachAttachmentIn) (tool.Preview, error) {

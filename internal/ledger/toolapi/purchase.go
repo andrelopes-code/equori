@@ -49,8 +49,7 @@ func handleCardPurchase(svc *app.Service) tool.Tool {
 		Name: "handle_card_purchase",
 		Description: "Proposes an event on a card purchase: a full or partial refund, opening or resolving a dispute, cancelling the remaining installments, or paying installments early. " +
 			"Use it when the user reports a refund, a chargeback, a cancelled installment purchase or an early payment of installments. " +
-			"Do not use it to record a new purchase: record_transaction does. " +
-			"The user confirms first.",
+			"Do not use it to record a new purchase: record_transaction does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in handleCardPurchaseIn) (tool.Preview, error) {
 		pv, _, err := planPurchase(ctx, svc, booksID, in)

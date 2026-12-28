@@ -1,7 +1,7 @@
 [
   {
     "name": "attach_file",
-    "description": "Proposes attaching an attached file, such as a receipt photo or a PDF, to one transaction, as Transaction detail does. Use it after recording or finding the transaction the file documents. Do not use it to import a statement: import_statement_file does. The user confirms first.",
+    "description": "Proposes attaching an attached file, such as a receipt photo or a PDF, to one transaction, as Transaction detail does. Use it after recording or finding the transaction the file documents. Do not use it to import a statement: import_statement_file does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -41,7 +41,7 @@
   },
   {
     "name": "categorize_transactions",
-    "description": "Proposes giving one category to one or more transactions, and optionally a payee. Use it when the user asks to categorize, classify or recategorize transactions, including every uncategorized transaction found by search_transactions. Do not use it to split a transaction among categories: change_transaction does. The user confirms before categories change.",
+    "description": "Proposes giving one category to one or more transactions, and optionally a payee. Use it when the user asks to categorize, classify or recategorize transactions, including every uncategorized transaction found by search_transactions. Do not use it to split a transaction among categories: change_transaction does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -105,7 +105,7 @@
   },
   {
     "name": "change_transaction",
-    "description": "Proposes a change to an existing transaction: correct its fields or divide it with splits, turn it into a transfer, or make it the reimbursement of recorded expenses. Use it to fix, edit or relink a transaction. Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; nor to move a purchase to the next statement: settle_statement does. The user confirms before the change applies.",
+    "description": "Proposes a change to an existing transaction: correct its fields or divide it with splits, turn it into a transfer, or make it the reimbursement of recorded expenses. Use it to fix, edit or relink a transaction. Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; nor to move a purchase to the next statement: settle_statement does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -230,7 +230,7 @@
   },
   {
     "name": "detach_attachment",
-    "description": "Proposes removing an attachment from its transaction; the file is deleted when no other transaction holds it. Use it when the user asks to remove an attachment. Do not use it to void the transaction: void_transaction does. The user confirms first.",
+    "description": "Proposes removing an attachment from its transaction; the file is deleted when no other transaction holds it. Use it when the user asks to remove an attachment. Do not use it to void the transaction: void_transaction does.",
     "effect": "destructive",
     "idempotent": false,
     "input_schema": {
@@ -9010,7 +9010,7 @@
   },
   {
     "name": "handle_card_purchase",
-    "description": "Proposes an event on a card purchase: a full or partial refund, opening or resolving a dispute, cancelling the remaining installments, or paying installments early. Use it when the user reports a refund, a chargeback, a cancelled installment purchase or an early payment of installments. Do not use it to record a new purchase: record_transaction does. The user confirms first.",
+    "description": "Proposes an event on a card purchase: a full or partial refund, opening or resolving a dispute, cancelling the remaining installments, or paying installments early. Use it when the user reports a refund, a chargeback, a cancelled installment purchase or an early payment of installments. Do not use it to record a new purchase: record_transaction does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -9082,7 +9082,7 @@
   },
   {
     "name": "import_investment_file",
-    "description": "Proposes recording an attached csv of openings, trades and incomes in one brokerage, all or nothing. Use it for such a file. Do not use it for one operation. The user confirms first.",
+    "description": "Proposes recording an attached csv of openings, trades and incomes in one brokerage, all or nothing. Use it for such a file. Do not use it for one operation.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -9134,7 +9134,7 @@
   },
   {
     "name": "import_price_file",
-    "description": "Proposes recording the prices of an attached csv file, all or nothing, as source csv. Use it when the user attaches a price file. Do not use it for a few typed prices: record_price_series does. The user confirms first.",
+    "description": "Proposes recording the prices of an attached csv file, all or nothing, as source csv. Use it when the user attaches a price file. Do not use it for a few typed prices: record_price_series does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -9165,7 +9165,7 @@
   },
   {
     "name": "import_statement_file",
-    "description": "Proposes importing an attached ofx or csv statement into one account, as the Import statement screen does; a line already imported creates nothing. A csv file needs the CSV profile of the account. Use it when the user attaches a statement and asks to import it. Do not use it for a PDF or an image: read it and propose record_transaction. The user confirms first.",
+    "description": "Proposes importing an attached ofx or csv statement into one account, as the Import statement screen does; a line already imported creates nothing. A csv file needs the CSV profile of the account. Use it when the user attaches a statement and asks to import it. Do not use it for a PDF or an image: read it and propose record_transaction.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -10117,7 +10117,7 @@
   },
   {
     "name": "manage_book",
-    "description": "Proposes a change of the book that only its owner makes: rename it or change its region or time zone, change the role of a member, remove a member with its sessions and access tokens, or revoke a pending invitation. Use it when the owner asks to change the book's settings or who has access to it; read get_book_access first. Do not use it to invite someone or to delete the book: the owner does both in settings. The user confirms every change.",
+    "description": "Proposes a change of the book that only its owner makes: rename it or change its region or time zone, change the role of a member, remove a member with its sessions and access tokens, or revoke a pending invitation. Use it when the owner asks to change the book's settings or who has access to it; read get_book_access first. Do not use it to invite someone or to delete the book: the owner does both in settings.",
     "effect": "destructive",
     "idempotent": false,
     "input_schema": {
@@ -10369,7 +10369,7 @@
   },
   {
     "name": "manage_card",
-    "description": "Proposes a change to a credit card account's setup: add a plastic or virtual card, correct the holder, last four digits or network of one, remove one, activate or deactivate one, set a new credit limit or billing cycle. Use it when the user changes card details. Do not use it for purchases or statements: handle_card_purchase and settle_statement do. The user confirms every change.",
+    "description": "Proposes a change to a credit card account's setup: add a plastic or virtual card, correct the holder, last four digits or network of one, remove one, activate or deactivate one, set a new credit limit or billing cycle. Use it when the user changes card details. Do not use it for purchases or statements: handle_card_purchase and settle_statement do.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -10510,7 +10510,7 @@
   },
   {
     "name": "manage_imports",
-    "description": "Proposes an action on imports and bank connections: sync a connection now, map a bank account of a connection to a ledger account or ignore it, resolve a record that needs review, reopen a discarded record, undo a sync's decision on a record, rename or delete a connection, or delete an integration without connections. Use it when the user asks to sync, map, review or remove a bank link. Do not use it to add credentials or a new connection: the user does that on screen, and get_help explains it. The user confirms first.",
+    "description": "Proposes an action on imports and bank connections: sync a connection now, map a bank account of a connection to a ledger account or ignore it, resolve a record that needs review, reopen a discarded record, undo a sync's decision on a record, rename or delete a connection, or delete an integration without connections. Use it when the user asks to sync, map, review or remove a bank link. Do not use it to add credentials or a new connection: the user does that on screen, and get_help explains it.",
     "effect": "destructive",
     "idempotent": false,
     "input_schema": {
@@ -11127,7 +11127,7 @@
   },
   {
     "name": "manage_occurrence",
-    "description": "Proposes an action on one occurrence of a schedule: link it to the transaction that paid it, skip it, move it to another date, reopen a skipped one, or release a linked transaction. Use it when the user says a bill was paid, will be skipped or moved. Do not use it to change every future occurrence: manage_schedule does. The user confirms first.",
+    "description": "Proposes an action on one occurrence of a schedule: link it to the transaction that paid it, skip it, move it to another date, reopen a skipped one, or release a linked transaction. Use it when the user says a bill was paid, will be skipped or moved. Do not use it to change every future occurrence: manage_schedule does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -11195,7 +11195,7 @@
   },
   {
     "name": "manage_rule",
-    "description": "Proposes a change to automatic categorization: create, change, reorder or delete a rule; accept or dismiss a suggested rule; run the rules; map an aggregator's category; create, change or delete a payee alias. Use it when the user wants future transactions categorized automatically. Do not use it for transactions already recorded one by one: categorize_transactions does. The user confirms every change.",
+    "description": "Proposes a change to automatic categorization: create, change, reorder or delete a rule; accept or dismiss a suggested rule; run the rules; map an aggregator's category; create, change or delete a payee alias. Use it when the user wants future transactions categorized automatically. Do not use it for transactions already recorded one by one: categorize_transactions does.",
     "effect": "destructive",
     "idempotent": false,
     "input_schema": {
@@ -11328,7 +11328,7 @@
   },
   {
     "name": "manage_schedule",
-    "description": "Proposes creating a recurring schedule or changing one: update its description, first date or matching, new, revised or removed terms, a pause, or an end. Use it when the user sets up or changes a recurring bill, income, subscription, transfer or saving. Do not use it for one occurrence: manage_occurrence does. The user confirms first.",
+    "description": "Proposes creating a recurring schedule or changing one: update its description, first date or matching, new, revised or removed terms, a pause, or an end. Use it when the user sets up or changes a recurring bill, income, subscription, transfer or saving. Do not use it for one occurrence: manage_occurrence does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -11911,7 +11911,7 @@
   },
   {
     "name": "reconcile_account",
-    "description": "Proposes a reconciliation step on an account: record the balance the institution reports at a date, resolve the open difference of a recorded balance, or unlock reconciled postings from a date. Use it when the user says what the bank shows or asks to reconcile. Do not use it to correct a single transaction: change_transaction does. The user confirms first.",
+    "description": "Proposes a reconciliation step on an account: record the balance the institution reports at a date, resolve the open difference of a recorded balance, or unlock reconciled postings from a date. Use it when the user says what the bank shows or asks to reconcile. Do not use it to correct a single transaction: change_transaction does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -11991,7 +11991,7 @@
   },
   {
     "name": "record_brokerage_note",
-    "description": "Proposes one brokerage note: the orders of one day at one Brokerage with the costs and withheld tax of the whole note. Each order becomes a trade; costs split by gross. Use it for a note or several trades of one day at one Brokerage. Each security must exist (manage_instrument defines one). Do not use it for one trade with known costs: record_investment does. The user confirms first.",
+    "description": "Proposes one brokerage note: the orders of one day at one Brokerage with the costs and withheld tax of the whole note. Each order becomes a trade; costs split by gross. Use it for a note or several trades of one day at one Brokerage. Each security must exist (manage_instrument defines one). Do not use it for one trade with known costs: record_investment does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -12101,7 +12101,7 @@
   },
   {
     "name": "record_corporate_action",
-    "description": "Proposes a corporate action on one Investment: a split, a reverse split, a bonus of units or the units a fund cancels for income tax (unit_tax). The quantity changes and the cost of the holding stays; a bonus with unit_cost adds that cost and records an exempt income. A conversion moves the whole cost to new_instrument; a spin_off moves cost_percent of it. A right is sold with record_investment sell. A fraction of a unit leaves the position; its auction cash is recorded with record_investment kind income when it arrives. Use it when the user reports one of these events on a holding. An action is not corrected: void_transaction removes it and it is recorded again. Do not use it for a dividend or other cash income: record_investment does. The user confirms first.",
+    "description": "Proposes a corporate action on one Investment: a split, a reverse split, a bonus of units or the units a fund cancels for income tax (unit_tax). The quantity changes and the cost of the holding stays; a bonus with unit_cost adds that cost and records an exempt income. A conversion moves the whole cost to new_instrument; a spin_off moves cost_percent of it. A right is sold with record_investment sell. A fraction of a unit leaves the position; its auction cash is recorded with record_investment kind income when it arrives. Use it when the user reports one of these events on a holding. An action is not corrected: void_transaction removes it and it is recorded again. Do not use it for a dividend or other cash income: record_investment does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -12201,7 +12201,7 @@
   },
   {
     "name": "record_fixed_income",
-    "description": "Proposes a fixed income application: a new contract of a private issuer (CDB, LCI, LCA, debenture and others) bought with cash of a brokerage, or more money into a contract the book holds. Use it when the user states an application with its issuer, amount, date, maturity and rate. Do not use it for a public security with a ticker: record_investment does. The user confirms first.",
+    "description": "Proposes a fixed income application: a new contract of a private issuer (CDB, LCI, LCA, debenture and others) bought with cash of a brokerage, or more money into a contract the book holds. Use it when the user states an application with its issuer, amount, date, maturity and rate. Do not use it for a public security with a ticker: record_investment does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -12370,7 +12370,7 @@
   },
   {
     "name": "record_investment",
-    "description": "Proposes a buy or sale of an Investment of a Brokerage for its Cash, or income paid on an Investment. A first buy creates the Investment line; a sale or income needs one. A Brokerage with no Cash in the base currency is refused: create one with manage_accounts_and_payees. write_off removes units at zero proceeds, their cost a realized loss (expired option, unexercised right, worthless security). opening records units held before the book at cost on the date acquired, no cash: quantity, unit_price, fees. costs sets fees and taxes of the note of transaction_id. Use it for a trade or income. With transaction_id and reason it corrects that trade or income; change_transaction does not. Do not use it to define a new security: manage_instrument does. The user confirms first.",
+    "description": "Proposes a buy or sale of an Investment of a Brokerage for its Cash, or income paid on an Investment. A first buy creates the Investment line; a sale or income needs one. A Brokerage with no Cash in the base currency is refused: create one with manage_accounts_and_payees. write_off removes units at zero proceeds, their cost a realized loss (expired option, unexercised right, worthless security). opening records units held before the book at cost on the date acquired, no cash: quantity, unit_price, fees. costs sets fees and taxes of the note of transaction_id. Use it for a trade or income. With transaction_id and reason it corrects that trade or income; change_transaction does not. Do not use it to define a new security: manage_instrument does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -12495,7 +12495,7 @@
   },
   {
     "name": "record_price_series",
-    "description": "Proposes a series of prices of one instrument, typed by the user or read from a statement, all or nothing. A price of a date already typed is replaced; a date a price source covers keeps the price of the source. Use it for more than one date, such as the history of a fund or of a fixed income contract. Do not use it for one price: manage_instrument record_price does. The user confirms first.",
+    "description": "Proposes a series of prices of one instrument, typed by the user or read from a statement, all or nothing. A price of a date already typed is replaced; a date a price source covers keeps the price of the source. Use it for more than one date, such as the history of a fund or of a fixed income contract. Do not use it for one price: manage_instrument record_price does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -12569,7 +12569,7 @@
   },
   {
     "name": "record_transaction",
-    "description": "Proposes a new transaction: money moves from one account or category to another. A purchase moves from a checking, cash or card account to an expense category; income moves from an income category to an asset account; a transfer moves between two own accounts. sources and splits record several origins and destinations, such as a purchase with a loan. On a card, installments records an installment purchase and original_amount a foreign purchase; between two currencies, to_amount records an exchange. Use it to record, add or log a transaction. Do not use it to change an existing transaction: change_transaction does. The user confirms before anything is recorded.",
+    "description": "Proposes a new transaction: money moves from one account or category to another. A purchase moves from a checking, cash or card account to an expense category; income moves from an income category to an asset account; a transfer moves between two own accounts. sources and splits record several origins and destinations, such as a purchase with a loan. On a card, installments records an installment purchase and original_amount a foreign purchase; between two currencies, to_amount records an exchange. Use it to record, add or log a transaction. Do not use it to change an existing transaction: change_transaction does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -12711,7 +12711,7 @@
   },
   {
     "name": "request_export",
-    "description": "Proposes an export of the book: one archive with every fact, to keep as a copy or to restore into another book. It is refused while another export is pending (export_pending); get_export reads its state and, when ready, the path that downloads it. Use it when the user asks for a backup or a copy of the data. The archive carries no credential of a bank integration: the owner adds them with a passphrase in Settings, Data. Do not use it to restore an archive: the owner does that in Settings, Data. The user confirms first.",
+    "description": "Proposes an export of the book: one archive with every fact, to keep as a copy or to restore into another book. It is refused while another export is pending (export_pending); get_export reads its state and, when ready, the path that downloads it. Use it when the user asks for a backup or a copy of the data. The archive carries no credential of a bank integration: the owner adds them with a passphrase in Settings, Data. Do not use it to restore an archive: the owner does that in Settings, Data.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -12751,7 +12751,7 @@
   },
   {
     "name": "restore_transaction",
-    "description": "Proposes returning transactions to an earlier version of their history. Use it to undo a change of a transaction; get_transaction lists the versions. Do not use it on a voided transaction. The user confirms first.",
+    "description": "Proposes returning transactions to an earlier version of their history. Use it to undo a change of a transaction; get_transaction lists the versions. Do not use it on a voided transaction.",
     "effect": "write",
     "idempotent": false,
     "internal": true,
@@ -12823,7 +12823,7 @@
   },
   {
     "name": "review_investment_movement",
-    "description": "Proposes the review of one movement of an investment that a bank connection reports: confirm records what it proposes in the ledger, dismiss records nothing, undo voids what a confirmation recorded or reopens a dismissed movement. The application of an investment is confirmed before its other movements (investment_not_applied), and a confirmation is undone from the latest movement back (later_movement_confirmed). Use it when the user asks to accept, ignore or revert investment movements read from a bank. Do not use it for the lines of a bank account: manage_imports with resolve_record does. The user confirms first.",
+    "description": "Proposes the review of one movement of an investment that a bank connection reports: confirm records what it proposes in the ledger, dismiss records nothing, undo voids what a confirmation recorded or reopens a dismissed movement. The application of an investment is confirmed before its other movements (investment_not_applied), and a confirmation is undone from the latest movement back (later_movement_confirmed). Use it when the user asks to accept, ignore or revert investment movements read from a bank. Do not use it for the lines of a bank account: manage_imports with resolve_record does.",
     "effect": "destructive",
     "idempotent": false,
     "input_schema": {
@@ -12942,7 +12942,7 @@
   },
   {
     "name": "save_contribution_plan",
-    "description": "Proposes the contribution plan of the book: the classes, their target shares, their holdings and the monthly amount. It replaces the whole plan: read it with get_portfolio view contribution and repeat what stays. Use it when the user changes the target split or the monthly contribution. Do not use it to see where a contribution goes: get_portfolio view contribution with amount does, and stores nothing. The user confirms first.",
+    "description": "Proposes the contribution plan of the book: the classes, their target shares, their holdings and the monthly amount. It replaces the whole plan: read it with get_portfolio view contribution and repeat what stays. Use it when the user changes the target split or the monthly contribution. Do not use it to see where a contribution goes: get_portfolio view contribution with amount does, and stores nothing.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -13730,7 +13730,7 @@
   },
   {
     "name": "save_csv_profile",
-    "description": "Proposes replacing how the csv files of one account are read, as Import statement does; choose the columns from the masked sample of an attached csv. Use it before import_statement_file when the file does not match the profile. Do not use it for an ofx file. The user confirms first.",
+    "description": "Proposes replacing how the csv files of one account are read, as Import statement does; choose the columns from the masked sample of an attached csv. Use it before import_statement_file when the file does not match the profile. Do not use it for an ofx file.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14072,7 +14072,7 @@
   },
   {
     "name": "set_appearance",
-    "description": "Proposes changing the member's appearance of the app; only the choices given change, and the saved themes and the accents of each book stay. Use it when the user asks to change how the app looks. Do not use it for the colour of one account: manage_accounts_and_payees does. The user confirms first.",
+    "description": "Proposes changing the member's appearance of the app; only the choices given change, and the saved themes and the accents of each book stay. Use it when the user asks to change how the app looks. Do not use it for the colour of one account: manage_accounts_and_payees does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14215,7 +14215,7 @@
   },
   {
     "name": "set_base_currency",
-    "description": "Proposes the base currency of the book, the currency of its totals, reports and budgets. It is allowed only while the book has no transaction: after the first one it is refused (settings_locked) and nothing changes it. Use it when the owner sets up a book in another currency; list_accounts shows the current one. Do not use it for the currency of one account: manage_accounts_and_payees does. The user confirms first.",
+    "description": "Proposes the base currency of the book, the currency of its totals, reports and budgets. It is allowed only while the book has no transaction: after the first one it is refused (settings_locked) and nothing changes it. Use it when the owner sets up a book in another currency; list_accounts shows the current one. Do not use it for the currency of one account: manage_accounts_and_payees does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14246,7 +14246,7 @@
   },
   {
     "name": "set_card_face",
-    "description": "Proposes how a credit card is drawn in the app: its colour, pattern, chip, orientation and the mark of the institution. It replaces the whole face: a value left out returns to the default, and a call with only account_id clears the face. Use it when the user asks to change the look of a card. Do not use it for the limit, the cycle or the plastic cards: manage_card does. The user confirms first.",
+    "description": "Proposes how a credit card is drawn in the app: its colour, pattern, chip, orientation and the mark of the institution. It replaces the whole face: a value left out returns to the default, and a call with only account_id clears the face. Use it when the user asks to change the look of a card. Do not use it for the limit, the cycle or the plastic cards: manage_card does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14311,7 +14311,7 @@
   },
   {
     "name": "set_payment_schedule",
-    "description": "Proposes replacing the interest and principal dates of a fixed income instrument with the issuer's schedule; the other terms stay. Use it for irregular dates, such as the amortization of a CRI. Do not use it for a regular period: set_terms takes interest_every_months. The user confirms first.",
+    "description": "Proposes replacing the interest and principal dates of a fixed income instrument with the issuer's schedule; the other terms stay. Use it for irregular dates, such as the amortization of a CRI. Do not use it for a regular period: set_terms takes interest_every_months.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14455,7 +14455,7 @@
   },
   {
     "name": "set_rate_steps",
-    "description": "Proposes the rates a fixed income instrument takes as it is held longer, such as a CDB progressivo that pays 100% of the CDI, then 105% after 180 days; the other terms stay. The issuer states whether a step pays from the issue date (retroactive) or from its own day (stepped). Use it after set_terms when the rate rises with the time held. Do not use it for a rate that never changes: set_terms holds it. The user confirms first.",
+    "description": "Proposes the rates a fixed income instrument takes as it is held longer, such as a CDB progressivo that pays 100% of the CDI, then 105% after 180 days; the other terms stay. The issuer states whether a step pays from the issue date (retroactive) or from its own day (stepped). Use it after set_terms when the rate rises with the time held. Do not use it for a rate that never changes: set_terms holds it.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14604,7 +14604,7 @@
   },
   {
     "name": "settle_statement",
-    "description": "Proposes an action on a credit card statement: pay or finance it, confirm or record the bank's total and due date, or move a purchase the bank billed on the next statement (defer_postings; date stays). Use it when the user pays a card bill or reports what the bank's statement says. Do not use it for a refund or dispute: handle_card_purchase does. The user confirms first.",
+    "description": "Proposes an action on a credit card statement: pay or finance it, confirm or record the bank's total and due date, or move a purchase the bank billed on the next statement (defer_postings; date stays). Use it when the user pays a card bill or reports what the bank's statement says. Do not use it for a refund or dispute: handle_card_purchase does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14693,7 +14693,7 @@
   },
   {
     "name": "transfer_custody",
-    "description": "Proposes a custody transfer: units of one Investment move to another Brokerage with their cost, and no result is recorded. The receiving Brokerage gets the Investment line when it has none. Use it when the user moved a holding between brokers without selling it. A sale of the holding recorded after the date refuses the transfer (later_sale_exists). Do not use it for money: record_transaction with a transfer does. The user confirms first.",
+    "description": "Proposes a custody transfer: units of one Investment move to another Brokerage with their cost, and no result is recorded. The receiving Brokerage gets the Investment line when it has none. Use it when the user moved a holding between brokers without selling it. A sale of the holding recorded after the date refuses the transfer (later_sale_exists). Do not use it for money: record_transaction with a transfer does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14744,7 +14744,7 @@
   },
   {
     "name": "update_profile",
-    "description": "Proposes changing the member's language, which sets the language of the app and of these answers. Use it when the user asks to switch language. Do not use it for the region or the base currency of the book: manage_book and set_base_currency do, for the owner. The user confirms first.",
+    "description": "Proposes changing the member's language, which sets the language of the app and of these answers. Use it when the user asks to switch language. Do not use it for the region or the base currency of the book: manage_book and set_base_currency do, for the owner.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -14776,7 +14776,7 @@
   },
   {
     "name": "void_transaction",
-    "description": "Proposes voiding a transaction: it stops counting in balances and reports and stays in history with the reason. Use it when the user asks to delete, remove, cancel or void a transaction. Do not use it to change values: change_transaction does. The user confirms before the transaction is voided.",
+    "description": "Proposes voiding a transaction: it stops counting in balances and reports and stays in history with the reason. Use it when the user asks to delete, remove, cancel or void a transaction. Do not use it to change values: change_transaction does.",
     "effect": "destructive",
     "idempotent": false,
     "input_schema": {

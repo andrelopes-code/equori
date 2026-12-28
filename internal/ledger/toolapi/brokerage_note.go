@@ -48,8 +48,7 @@ func recordBrokerageNote(svc *app.Service) tool.Tool {
 			"Each order becomes a trade; costs split by gross. " +
 			"Use it for a note or several trades of one day at one Brokerage. " +
 			"Each security must exist (manage_instrument defines one). " +
-			"Do not use it for one trade with known costs: record_investment does. " +
-			"The user confirms first.",
+			"Do not use it for one trade with known costs: record_investment does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordBrokerageNoteIn) (tool.Preview, error) {
 		pv, _, err := planBrokerageNote(ctx, svc, booksID, in)

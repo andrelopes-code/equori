@@ -29,8 +29,7 @@ func requestExport(exports *app.Exports) tool.Tool {
 			"It is refused while another export is pending (export_pending); get_export reads its state and, when ready, the path that downloads it. " +
 			"Use it when the user asks for a backup or a copy of the data. " +
 			"The archive carries no credential of a bank integration: the owner adds them with a passphrase in Settings, Data. " +
-			"Do not use it to restore an archive: the owner does that in Settings, Data. " +
-			"The user confirms first.",
+			"Do not use it to restore an archive: the owner does that in Settings, Data.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, _ exportIn) (tool.Preview, error) {
 		// The call is not rehearsed (ADR 041 R3): its only refusal is checked here.

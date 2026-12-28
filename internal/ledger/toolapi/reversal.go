@@ -31,8 +31,7 @@ func voidTransaction(svc *app.Service) tool.Tool {
 		Name: "void_transaction",
 		Description: "Proposes voiding a transaction: it stops counting in balances and reports and stays in history with the reason. " +
 			"Use it when the user asks to delete, remove, cancel or void a transaction. " +
-			"Do not use it to change values: change_transaction does. " +
-			"The user confirms before the transaction is voided.",
+			"Do not use it to change values: change_transaction does.",
 		Effect: tool.Destructive,
 	}, func(ctx context.Context, booksID int64, in voidTransactionIn) (tool.Preview, error) {
 		t, err := voidTarget(ctx, svc, booksID, in)
@@ -129,7 +128,7 @@ func restoreTransaction(svc *app.Service) tool.Tool {
 		Name: "restore_transaction",
 		Description: "Proposes returning transactions to an earlier version of their history. " +
 			"Use it to undo a change of a transaction; get_transaction lists the versions. " +
-			"Do not use it on a voided transaction. The user confirms first.",
+			"Do not use it on a voided transaction.",
 		Effect:   tool.Write,
 		Internal: true,
 	}, func(ctx context.Context, booksID int64, in restoreTransactionIn) (tool.Preview, error) {

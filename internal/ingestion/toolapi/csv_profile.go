@@ -77,7 +77,7 @@ func saveCSVProfile(svc *app.Service, names AccountNames) tool.Tool {
 		Name: "save_csv_profile",
 		Description: "Proposes replacing how the csv files of one account are read, as Import statement does; " +
 			"choose the columns from the masked sample of an attached csv. Use it before import_statement_file " +
-			"when the file does not match the profile. Do not use it for an ofx file. The user confirms first.",
+			"when the file does not match the profile. Do not use it for an ofx file.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
 	}, previewCSVProfile(svc, names), func(ctx context.Context, booksID int64, in csvProfileIn) (csvProfileIn, error) {

@@ -33,8 +33,7 @@ func recordPriceSeries(svc Service) tool.Tool {
 		Description: "Proposes a series of prices of one instrument, typed by the user or read from a statement, all or nothing. " +
 			"A price of a date already typed is replaced; a date a price source covers keeps the price of the source. " +
 			"Use it for more than one date, such as the history of a fund or of a fixed income contract. " +
-			"Do not use it for one price: manage_instrument record_price does. " +
-			"The user confirms first.",
+			"Do not use it for one price: manage_instrument record_price does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordPriceSeriesIn) (tool.Preview, error) {
 		counts, err := runPriceSeries(ctx, svc, booksID, in, true)

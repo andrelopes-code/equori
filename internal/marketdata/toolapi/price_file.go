@@ -33,7 +33,7 @@ func importPriceFile(svc Service, files ConversationFile) tool.Tool {
 		Name: "import_price_file",
 		Description: "Proposes recording the prices of an attached csv file, all or nothing, as source csv. " +
 			"Use it when the user attaches a price file. " +
-			"Do not use it for a few typed prices: record_price_series does. The user confirms first.",
+			"Do not use it for a few typed prices: record_price_series does.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
 	}, func(ctx context.Context, booksID int64, in importPriceFileIn) (tool.Preview, error) {

@@ -57,8 +57,7 @@ func recordInvestment(svc *app.Service) tool.Tool {
 			"costs sets fees and taxes of the note of transaction_id. " +
 			"Use it for a trade or income. " +
 			"With transaction_id and reason it corrects that trade or income; change_transaction does not. " +
-			"Do not use it to define a new security: manage_instrument does. " +
-			"The user confirms first.",
+			"Do not use it to define a new security: manage_instrument does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordInvestmentIn) (tool.Preview, error) {
 		pv, _, err := planInvestment(ctx, svc, booksID, in)

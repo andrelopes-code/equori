@@ -160,8 +160,7 @@ func manageImports(svc *app.Service, names AccountNames) tool.Tool {
 		Description: "Proposes an action on imports and bank connections: sync a connection now, map a bank account of a connection " +
 			"to a ledger account or ignore it, resolve a record that needs review, reopen a discarded record, undo a sync's decision on a record, rename or delete a connection, or delete an integration without connections. " +
 			"Use it when the user asks to sync, map, review or remove a bank link. " +
-			"Do not use it to add credentials or a new connection: the user does that on screen, and get_help explains it. " +
-			"The user confirms first.",
+			"Do not use it to add credentials or a new connection: the user does that on screen, and get_help explains it.",
 		Effect: tool.Destructive,
 	}, func(ctx context.Context, booksID int64, in manageImportsIn) (tool.Preview, error) {
 		return previewImportsAction(ctx, svc, names, booksID, in)

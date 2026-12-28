@@ -48,7 +48,7 @@ func importStatementFile(svc *app.Service, names AccountNames, files Conversatio
 		Description: "Proposes importing an attached ofx or csv statement into one account, as the Import statement " +
 			"screen does; a line already imported creates nothing. A csv file needs the CSV profile of the account. " +
 			"Use it when the user attaches a statement and asks to import it. " +
-			"Do not use it for a PDF or an image: read it and propose record_transaction. The user confirms first.",
+			"Do not use it for a PDF or an image: read it and propose record_transaction.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
 	}, previewStatementFile(svc, names, files), func(ctx context.Context, booksID int64, in importStatementFileIn) (importStatementFileOut, error) {

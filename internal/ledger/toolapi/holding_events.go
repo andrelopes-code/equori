@@ -48,8 +48,7 @@ func recordCorporateAction(svc *app.Service) tool.Tool {
 			"A fraction of a unit leaves the position; its auction cash is recorded with record_investment kind income when it arrives. " +
 			"Use it when the user reports one of these events on a holding. " +
 			"An action is not corrected: void_transaction removes it and it is recorded again. " +
-			"Do not use it for a dividend or other cash income: record_investment does. " +
-			"The user confirms first.",
+			"Do not use it for a dividend or other cash income: record_investment does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordCorporateActionIn) (tool.Preview, error) {
 		pv, _, err := planCorporateAction(ctx, svc, booksID, in)
@@ -243,8 +242,7 @@ func transferCustody(svc *app.Service) tool.Tool {
 			"The receiving Brokerage gets the Investment line when it has none. " +
 			"Use it when the user moved a holding between brokers without selling it. " +
 			"A sale of the holding recorded after the date refuses the transfer (later_sale_exists). " +
-			"Do not use it for money: record_transaction with a transfer does. " +
-			"The user confirms first.",
+			"Do not use it for money: record_transaction with a transfer does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in transferCustodyIn) (tool.Preview, error) {
 		pv, _, err := planCustodyTransfer(ctx, svc, booksID, in)

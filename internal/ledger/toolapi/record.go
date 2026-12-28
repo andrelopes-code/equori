@@ -55,8 +55,7 @@ func recordTransaction(svc *app.Service) tool.Tool {
 			"sources and splits record several origins and destinations, such as a purchase with a loan. " +
 			"On a card, installments records an installment purchase and original_amount a foreign purchase; between two currencies, to_amount records an exchange. " +
 			"Use it to record, add or log a transaction. " +
-			"Do not use it to change an existing transaction: change_transaction does. " +
-			"The user confirms before anything is recorded.",
+			"Do not use it to change an existing transaction: change_transaction does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordTransactionIn) (tool.Preview, error) {
 		return previewRecord(ctx, svc, booksID, in)

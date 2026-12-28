@@ -46,8 +46,7 @@ func manageBook(svc *app.Service) tool.Tool {
 		Name: "manage_book",
 		Description: "Proposes a change of the book that only its owner makes: rename it or change its region or time zone, change the role of a member, remove a member with its sessions and access tokens, or revoke a pending invitation. " +
 			"Use it when the owner asks to change the book's settings or who has access to it; read get_book_access first. " +
-			"Do not use it to invite someone or to delete the book: the owner does both in settings. " +
-			"The user confirms every change.",
+			"Do not use it to invite someone or to delete the book: the owner does both in settings.",
 		Effect: tool.Destructive,
 		Role:   auth.RoleOwner,
 	}, func(ctx context.Context, booksID int64, in manageBookIn) (tool.Preview, error) {

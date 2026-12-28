@@ -41,7 +41,7 @@ func setRateSteps(svc Service) tool.Tool {
 			"that pays 100% of the CDI, then 105% after 180 days; the other terms stay. The issuer states whether a " +
 			"step pays from the issue date (retroactive) or from its own day (stepped). " +
 			"Use it after set_terms when the rate rises with the time held. " +
-			"Do not use it for a rate that never changes: set_terms holds it. The user confirms first.",
+			"Do not use it for a rate that never changes: set_terms holds it.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
 	}, func(ctx context.Context, _ int64, in setRateStepsIn) (tool.Preview, error) {

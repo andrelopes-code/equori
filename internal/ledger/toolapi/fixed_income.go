@@ -62,8 +62,7 @@ func recordFixedIncome(svc *app.Service) tool.Tool {
 			"money into a contract the book holds. " +
 			"Use it when the user states an application with its issuer, amount, date, " +
 			"maturity and rate. " +
-			"Do not use it for a public security with a ticker: record_investment does. " +
-			"The user confirms first.",
+			"Do not use it for a public security with a ticker: record_investment does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in recordFixedIncomeIn) (tool.Preview, error) {
 		pv, a, err := planFixedIncome(ctx, svc, booksID, in)

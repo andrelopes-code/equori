@@ -39,8 +39,7 @@ func reconcileAccount(svc *app.Service) tool.Tool {
 		Name: "reconcile_account",
 		Description: "Proposes a reconciliation step on an account: record the balance the institution reports at a date, resolve the open difference of a recorded balance, or unlock reconciled postings from a date. " +
 			"Use it when the user says what the bank shows or asks to reconcile. " +
-			"Do not use it to correct a single transaction: change_transaction does. " +
-			"The user confirms first.",
+			"Do not use it to correct a single transaction: change_transaction does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in reconcileAccountIn) (tool.Preview, error) {
 		pv, _, err := planReconcile(ctx, svc, booksID, in)

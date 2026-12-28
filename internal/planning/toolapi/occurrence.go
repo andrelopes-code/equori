@@ -74,8 +74,7 @@ func manageOccurrence(svc *app.Service) tool.Tool {
 		Name: "manage_occurrence",
 		Description: "Proposes an action on one occurrence of a schedule: link it to the transaction that paid it, skip it, move it to another date, reopen a skipped one, or release a linked transaction. " +
 			"Use it when the user says a bill was paid, will be skipped or moved. " +
-			"Do not use it to change every future occurrence: manage_schedule does. " +
-			"The user confirms first.",
+			"Do not use it to change every future occurrence: manage_schedule does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in manageOccurrenceIn) (tool.Preview, error) {
 		p, err := prepareOccurrence(in)

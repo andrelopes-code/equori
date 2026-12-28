@@ -65,8 +65,7 @@ func changeTransaction(svc *app.Service) tool.Tool {
 			"into a transfer, or make it the reimbursement of recorded expenses. " +
 			"Use it to fix, edit or relink a transaction. " +
 			"Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; " +
-			"nor to move a purchase to the next statement: settle_statement does. " +
-			"The user confirms before the change applies.",
+			"nor to move a purchase to the next statement: settle_statement does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in changeTransactionIn) (tool.Preview, error) {
 		return previewChange(ctx, svc, booksID, in)

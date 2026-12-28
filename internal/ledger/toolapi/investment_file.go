@@ -28,7 +28,7 @@ func importInvestmentFile(svc *app.Service, files ConversationFile) tool.Tool {
 	return tool.NewWrite(tool.Spec{
 		Name: "import_investment_file",
 		Description: "Proposes recording an attached csv of openings, trades and incomes in one brokerage, " +
-			"all or nothing. Use it for such a file. Do not use it for one operation. The user confirms first.",
+			"all or nothing. Use it for such a file. Do not use it for one operation.",
 		Effect: tool.Write,
 		Role:   auth.RoleWrite,
 	}, func(ctx context.Context, booksID int64, in importInvestmentFileIn) (tool.Preview, error) {

@@ -72,8 +72,7 @@ func manageCard(svc *app.Service) tool.Tool {
 		Name: "manage_card",
 		Description: "Proposes a change to a credit card account's setup: add a plastic or virtual card, correct the holder, last four digits or network of one, remove one, activate or deactivate one, set a new credit limit or billing cycle. " +
 			"Use it when the user changes card details. " +
-			"Do not use it for purchases or statements: handle_card_purchase and settle_statement do. " +
-			"The user confirms every change.",
+			"Do not use it for purchases or statements: handle_card_purchase and settle_statement do.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in manageCardIn) (tool.Preview, error) {
 		pv, _, err := planCard(ctx, svc, booksID, in)
@@ -243,8 +242,7 @@ func setCardFace(svc *app.Service) tool.Tool {
 		Description: "Proposes how a credit card is drawn in the app: its colour, pattern, chip, orientation and the mark of the institution. " +
 			"It replaces the whole face: a value left out returns to the default, and a call with only account_id clears the face. " +
 			"Use it when the user asks to change the look of a card. " +
-			"Do not use it for the limit, the cycle or the plastic cards: manage_card does. " +
-			"The user confirms first.",
+			"Do not use it for the limit, the cycle or the plastic cards: manage_card does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in setCardFaceIn) (tool.Preview, error) {
 		id, err := optionalID(in.AccountID, "account_id")
