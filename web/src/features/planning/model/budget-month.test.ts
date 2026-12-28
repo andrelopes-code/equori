@@ -4,7 +4,9 @@ import { categoryEntries } from "@/features/categories";
 import type { components } from "@/api/schema.gen";
 import {
   budgetGroups,
+  coveredUntil,
   inForce,
+  plannedIn,
   unbudgeted,
 } from "@/features/planning/model/budget-month";
 import { money } from "@/testing/account-api";
@@ -108,6 +110,28 @@ describe("unbudgeted", () => {
 });
 
 // Budget end E14: the mirror of Budget.InForce.
+describe("the amount of a month", () => {
+  const budget = {
+    ...foodBudget,
+    amounts: [
+      { effective_from: "2026-10", amount: money(180000), ended: false },
+      { effective_from: "2026-12", amount: money(200000), ended: false },
+      { effective_from: "2027-03", amount: money(0), ended: true },
+    ],
+  };
+
+  it.each([
+    ["2026-09", 0, "2026-09"],
+    ["2026-10", 180000, "2026-11"],
+    ["2026-11", 180000, "2026-11"],
+    ["2026-12", 200000, "2027-02"],
+    ["2027-03", 0, undefined],
+  ])("reads %s", (month, planned, until) => {
+    expect(plannedIn(budget, month)).toBe(planned);
+    expect(coveredUntil(budget, month)).toBe(until);
+  });
+});
+
 describe("inForce", () => {
   const budget = {
     ...foodBudget,

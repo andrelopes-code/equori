@@ -45,7 +45,7 @@ func (s *Service) BucketEntries(
 	bucket uuid.UUID,
 ) (BucketEntries, error) {
 	month = domain.MonthOf(month)
-	if err := s.checkBucketMonth(ctx, month); err != nil {
+	if err := s.checkHorizon(ctx, month); err != nil {
 		return BucketEntries{}, err
 	}
 
@@ -93,8 +93,8 @@ func (s *Service) BucketEntries(
 	return out, nil
 }
 
-// checkBucketMonth rejects a month after the horizon, as BucketHistory does.
-func (s *Service) checkBucketMonth(ctx context.Context, month time.Time) error {
+// checkHorizon rejects a month after the horizon.
+func (s *Service) checkHorizon(ctx context.Context, month time.Time) error {
 	if month.After(s.horizon(ctx)) {
 		return &domain.FieldError{
 			Field:   "month",

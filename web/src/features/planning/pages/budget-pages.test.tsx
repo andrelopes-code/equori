@@ -181,7 +181,7 @@ describe("Budget page", () => {
     ]);
   });
 
-  it("adds an amount from the month after the latest one", async () => {
+  it("changes the amount from the month chosen in the dialog", async () => {
     const sent: unknown[] = [];
     await renderApp(page, {
       fetch: budgetApi({
@@ -193,22 +193,29 @@ describe("Budget page", () => {
     });
     await userEvent.click(
       await screen.findByRole("button", {
-        name: catalogEn["budget.addAmount"],
+        name: catalogEn["budget.changeAmount"],
       }),
     );
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(
-      within(dialog).getByRole("textbox", {
-        name: catalogEn["budget.amount"],
-      }),
-      "210000",
+    const amount = within(dialog).getByRole("textbox", {
+      name: catalogEn["budget.amount"],
+    });
+    expect(amount).toHaveValue("1,800.00");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: catalogEn["month.next"] }),
     );
+    expect(amount).toHaveValue("2,000.00");
+    expect(
+      within(dialog).getByText("The amount applies from Dec/2026 on"),
+    ).toBeVisible();
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "210000");
     await userEvent.click(
       within(dialog).getByRole("button", { name: catalogEn["budget.save"] }),
     );
     await waitFor(() => {
       expect(sent).toEqual([
-        { effective_from: "2027-01", amount: money(210000) },
+        { effective_from: "2026-12", amount: money(210000) },
       ]);
     });
   });

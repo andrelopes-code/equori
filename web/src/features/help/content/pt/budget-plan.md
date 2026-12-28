@@ -30,4 +30,4 @@ As colunas ao lado ajudam a decidir:
 
 ## Salvar
 
-**Salvar plano** grava os valores a partir do mês escolhido. Os meses seguintes seguem o mesmo plano até você mudar. Meses passados são somente leitura.
+**Salvar plano** grava os valores a partir do mês escolhido. Os meses seguintes seguem o mesmo plano até você mudar. Um mês passado é corrigido do mesmo jeito, e a barra ao lado do botão diz quais meses a mudança alcança.

@@ -66,12 +66,8 @@ func (s *Service) SaveBudgetPlan(
 
 // checkPlanArguments validates the month and the savings target of a plan save.
 func (s *Service) checkPlanArguments(ctx context.Context, month time.Time, targetBP *int) error {
-	if month.Before(domain.MonthOf(s.clk.Today(ctx))) || month.After(s.horizon(ctx)) {
-		return &domain.FieldError{
-			Field:   "month",
-			Message: "must be from the current month to today + 12 months",
-			Err:     domain.ErrValidation,
-		}
+	if err := s.checkHorizon(ctx, month); err != nil {
+		return err
 	}
 
 	if targetBP != nil && (*targetBP < 0 || *targetBP > basisPoints) {

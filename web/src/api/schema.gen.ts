@@ -3988,7 +3988,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Set the amount from a month on, after the latest one (T09). */
+        /** Set the amount from any month on, replacing the version of that month (budget corrections BC1). */
         post: operations["addBudgetAmount"];
         delete?: never;
         options?: never;
@@ -4007,7 +4007,7 @@ export interface paths {
         put?: never;
         /**
          * End a budget from a month on; the months before keep their amounts (budget end E7).
-         * @description The version of the month and the later ones are removed and an end takes their place. A later amount resumes the budget. 422 on month before the current month, after today + 12 months or not after the first amount.
+         * @description The version of the month and the later ones are removed and an end takes their place. A later amount resumes the budget. 422 on month after today + 12 months or not after the first amount.
          */
         post: operations["endBudget"];
         delete?: never;
@@ -4212,7 +4212,7 @@ export interface paths {
         /** The reference income of a month, what is committed and the budgets to distribute it across (budget plan A129, A131). */
         get: operations["getBudgetPlan"];
         /**
-         * Save the reference choice and the amounts of a month from the current one on, in one transaction (budget plan A130).
+         * Save the reference choice and the amounts of a month, in one transaction (budget plan A130).
          * @description Each listed category gets the amount from the month on, replacing the version of that month; a category without a
          *     budget and an amount above zero gets a budget without rollover. Versions of other months are not touched.
          */

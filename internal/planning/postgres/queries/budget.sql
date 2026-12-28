@@ -67,7 +67,7 @@ WHERE
     AND id = @id;
 
 -- name: UpsertBudgetAmount :exec
--- A130: a plan save replaces the version of its month, an end included (budget end E10).
+-- A130, BC1: an amount replaces the version of its month, an end included (budget end E10).
 INSERT INTO
     planning_budget_amount (books_id, budget_id, effective_from, amount, ended)
 VALUES

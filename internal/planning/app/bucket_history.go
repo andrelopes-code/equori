@@ -54,7 +54,7 @@ func (s *Service) BucketHistory(
 	month time.Time,
 ) (BucketHistory, error) {
 	month = domain.MonthOf(month)
-	if err := s.checkBucketMonth(ctx, month); err != nil {
+	if err := s.checkHorizon(ctx, month); err != nil {
 		return BucketHistory{}, err
 	}
 

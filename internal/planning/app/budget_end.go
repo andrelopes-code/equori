@@ -18,7 +18,7 @@ func (s *Service) EndBudget(
 	month time.Time,
 ) (domain.Budget, error) {
 	month = domain.MonthOf(month)
-	if err := s.checkEndMonth(ctx, month); err != nil {
+	if err := s.checkHorizon(ctx, month); err != nil {
 		return domain.Budget{}, err
 	}
 
@@ -61,7 +61,7 @@ func (s *Service) BudgetEndPreview(
 	month time.Time,
 ) ([]domain.BudgetAmount, int64, error) {
 	month = domain.MonthOf(month)
-	if err := s.checkEndMonth(ctx, month); err != nil {
+	if err := s.checkHorizon(ctx, month); err != nil {
 		return nil, 0, err
 	}
 
@@ -80,18 +80,4 @@ func (s *Service) BudgetEndPreview(
 	}
 
 	return removed, max(p.Carried, 0), nil
-}
-
-// checkEndMonth keeps an end from the current month to the horizon: the months already lived
-// keep their figures (budget end E7).
-func (s *Service) checkEndMonth(ctx context.Context, month time.Time) error {
-	if month.Before(domain.MonthOf(s.clk.Today(ctx))) || month.After(s.horizon(ctx)) {
-		return &domain.FieldError{
-			Field:   "month",
-			Message: "must be from the current month to today + 12 months",
-			Err:     domain.ErrValidation,
-		}
-	}
-
-	return nil
 }

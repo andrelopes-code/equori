@@ -111,7 +111,8 @@ func (s *Service) CreateBudget(
 	return created, err
 }
 
-// AddBudgetAmount sets the amount from a month after the latest one on (T09).
+// AddBudgetAmount sets the amount from any month on: the version of that month is replaced, an end
+// included, and the versions of other months stay (budget corrections BC1).
 func (s *Service) AddBudgetAmount(
 	ctx context.Context,
 	booksID int64,
@@ -126,24 +127,15 @@ func (s *Service) AddBudgetAmount(
 			return err
 		}
 
-		from = domain.MonthOf(from)
-		if !from.After(b.Amounts[len(b.Amounts)-1].EffectiveFrom) {
-			return &domain.FieldError{
-				Field:   "effective_from",
-				Message: "must be after the latest amount",
-				Err:     domain.ErrValidation,
-			}
-		}
-
 		if err := checkBudgetAmount(amount, b.Currency); err != nil {
 			return err
 		}
 
-		if err := repo.InsertBudgetAmount(
+		if err := repo.UpsertBudgetAmount(
 			ctx,
 			booksID,
 			id,
-			domain.BudgetAmount{EffectiveFrom: from, Amount: amount.Amount()},
+			domain.BudgetAmount{EffectiveFrom: domain.MonthOf(from), Amount: amount.Amount()},
 		); err != nil {
 			return err
 		}

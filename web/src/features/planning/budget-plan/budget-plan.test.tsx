@@ -465,22 +465,17 @@ describe("Budget plan", () => {
     ).toBeChecked();
   });
 
-  it("reads past months only", async () => {
+  // Budget corrections BC5.
+  it("edits a past month", async () => {
     await renderPlan(
       budgetPlanApi(),
       "/planning?tab=budgets&view=plan&month=2026-10",
     );
+
+    expect(await input("Energy")).toBeEnabled();
     expect(
-      await screen.findByText(catalogEn["plan.pastMonth"]),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("textbox", {
-        name: words("plan.input", { name: "Energy" }),
-      }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: catalogEn["plan.suggest"] }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: catalogEn["plan.suggest"] }),
+    ).toBeVisible();
   });
 
   it("lists top-level categories when there is no history", async () => {

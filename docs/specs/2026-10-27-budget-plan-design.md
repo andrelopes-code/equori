@@ -25,7 +25,7 @@ Non-goals:
 - Category groups of the needs, wants and savings kind (the 50/30/20 rule). The category tree is the only grouping. Replaced by income buckets (`docs/specs/2026-11-15-income-buckets-design.md`).
 - Budgets of income categories in the plan. They stay in Track only.
 - Changes to Track, to the budget detail page or to the budget form.
-- Editing past months. Plan is read-only for months before the current one.
+- Editing past months. Amended on 2026-12-28 (A280, BC2, BC5): Plan edits any month.
 - Budgets in a currency other than the base currency (A54 keeps one currency per budget, the base one).
 
 Anti-goals, which make the work a failure even when it runs:
@@ -70,14 +70,14 @@ Each row of the plan is a category. Rows are every expense category with a budge
 
 A plan save for month M carries the reference choice and a list of category amounts. In one transaction:
 
-- M is the current month or later; an earlier M is a 422 on `month`.
+- M is at most today + 12 months; a later M is a 422 on `month`. Amended on 2026-12-28 (A280, BC2): a past M is accepted.
 - Each category is an expense category of the user; a category listed twice is a 422.
 - Each amount is in the base currency and not negative.
 - A category with a budget gets a version at M: the version at M is replaced when it exists, inserted otherwise. Versions before and after M are not touched. T09 holds: history before M is kept.
 - A category without a budget and an amount above zero gets a new budget with `rollover` false and its first version at M. An amount of zero creates nothing.
 - The reference choice is stored (A131).
 
-The existing `addBudgetAmount` keeps its rule: it only accepts a month after the latest version.
+Amended on 2026-12-28 (A280, BC1): `addBudgetAmount` takes any month and replaces the version of that month, as a plan save does.
 
 ### A131 Reference choice
 
@@ -201,7 +201,7 @@ The page is `planning-page.tsx`, with its month selector. The budgets tab gets a
 - **Saving.**
   - **Save plan** shows its loading state. Success clears the pending state, refetches the plan and the Track queries, and shows the toast "Plan for {month} saved".
   - A failure keeps every pending change and shows an `Alert` above the table with the problem's detail. A field error marks its row.
-- **Past months.** Inputs are read-only, the toolbar is hidden, and a note says "Past months are read-only".
+- **Past months.** Edited as any other month (A280, BC5).
 
 ### 5.3 States
 
@@ -236,14 +236,14 @@ The page is `planning-page.tsx`, with its month selector. The budgets tab gets a
   - S160: nested budgets. A child budget is not counted.
   - S161: save replaces the version at M, keeps the versions before and after M, and reports `next_change`.
   - S162: save creates a budget for a category without one, and skips an amount of zero.
-  - S163: save for a past month is a 422 on `month`. A duplicated category is a 422. A category of another user is a 422.
+  - S163: save for a month after today + 12 months is a 422 on `month`. A duplicated category is a 422. A category of another user is a 422.
   - S164: reference choice round trip, including the default order of A131.
   - S165: the `plan` kind of `get_budgets_and_goals`.
   - S166: the `save_plan` action of `manage_budget_or_goal`, previewed before it runs.
 - Schema tests for `planning_budget_reference`: an unknown source, a fixed source without an amount, a non-fixed source with an amount, and a negative amount are each rejected.
 - Web tests:
   - the largest-remainder split and the fit-to-reference scaling, as unit tests of a pure module beside `budget-month.ts`;
-  - the Plan view: live recompute, row menu, arrow steps, the reference ledger, Esc revert, Enter navigation, suggestion review with apply and undo, distribution, the save payload holding changed rows only, the pending-changes guard, the past-month read-only state and privacy masking.
+  - the Plan view: live recompute, row menu, arrow steps, the reference ledger, Esc revert, Enter navigation, suggestion review with apply and undo, distribution, the save payload holding changed rows only, the pending-changes guard, the edit of a past month and privacy masking.
 
 ## 7. Regional values
 

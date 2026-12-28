@@ -1,6 +1,7 @@
 import type { components } from "@/api/schema.gen";
 import { pathSeparator } from "@/features/categories";
 import type { CategoryEntry } from "@/features/categories";
+import { previousMonth } from "@/features/planning/budget-plan/model/plan-month";
 
 type Budget = components["schemas"]["Budget"];
 type Progress = components["schemas"]["BudgetProgress"];
@@ -63,6 +64,24 @@ export function monthFigures(
 export function inForce(budget: Budget, month: string): boolean {
   const latest = budget.amounts.filter((a) => a.effective_from <= month).at(-1);
   return latest !== undefined && !latest.ended;
+}
+
+// The amount in force in month, in minor units; zero in a month without the budget.
+export function plannedIn(budget: Budget, month: string): number {
+  const latest = budget.amounts.filter((a) => a.effective_from <= month).at(-1);
+
+  return latest?.amount.amount ?? 0;
+}
+
+// The last month an amount set in month covers: the one before the next version; undefined
+// without a later version.
+export function coveredUntil(
+  budget: Budget,
+  month: string,
+): string | undefined {
+  const next = budget.amounts.find((a) => a.effective_from > month);
+
+  return next === undefined ? undefined : previousMonth(next.effective_from);
 }
 
 function ancestors(

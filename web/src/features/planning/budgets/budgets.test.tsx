@@ -239,7 +239,8 @@ describe("PlanningPage budgets", () => {
     ).toBeInTheDocument();
   });
 
-  it("changes a budget's amount from its line", async () => {
+  // Budget corrections BC4: the dialog opens on the month shown, with its amount.
+  it("changes the amount of the month shown from its line", async () => {
     const sent: unknown[] = [];
     await renderApp(november, {
       fetch: budgetApi({
@@ -261,16 +262,21 @@ describe("PlanningPage budgets", () => {
       }),
     );
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(
-      within(dialog).getByRole("textbox", { name: catalogEn["budget.amount"] }),
-      "250000",
-    );
+    const amount = within(dialog).getByRole("textbox", {
+      name: catalogEn["budget.amount"],
+    });
+    expect(amount).toHaveValue("1,800.00");
+    expect(
+      within(dialog).getByText("The amount applies in Nov/2026 only"),
+    ).toBeVisible();
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "250000");
     await userEvent.click(
       within(dialog).getByRole("button", { name: catalogEn["budget.save"] }),
     );
     await waitFor(() => {
       expect(sent).toEqual([
-        { effective_from: "2027-01", amount: money(250000) },
+        { effective_from: "2026-11", amount: money(250000) },
       ]);
     });
   });
@@ -341,6 +347,24 @@ describe("PlanningPage budgets", () => {
     await waitFor(() => {
       expect(sent).toEqual([{ month: "2026-11" }]);
     });
+  });
+
+  // Budget corrections BC3.
+  it("offers the end of a budget in a past month", async () => {
+    await renderApp(november, { fetch: budgetApi(), today: "2026-12-28" });
+    const food = await screen.findByRole("row", { name: "Food" });
+
+    await userEvent.click(
+      within(food).getByRole("button", {
+        name: words("budget.actions", { name: "Food" }),
+      }),
+    );
+
+    expect(
+      await screen.findByRole("menuitem", {
+        name: words("budget.end", { month: "Nov/2026" }),
+      }),
+    ).toBeVisible();
   });
 
   it("offers no end in the first month of a budget", async () => {

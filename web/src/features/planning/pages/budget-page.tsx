@@ -185,8 +185,8 @@ export function BudgetPage() {
               </Menu>
               <HeaderAction
                 primary
-                label={t("budget.addAmount")}
-                glyph="plus"
+                label={t("budget.changeAmount")}
+                glyph="pencil"
                 onClick={() => {
                   setAdding(true);
                 }}
@@ -282,6 +282,7 @@ export function BudgetPage() {
       {adding && (
         <BudgetAmountDialog
           budget={b}
+          month={month}
           onDone={() => {
             setAdding(false);
           }}

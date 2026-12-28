@@ -635,7 +635,7 @@ export const catalogPtBR: Catalog = {
   "problem.transaction_voided":
     "A transação está anulada e não pode ser alterada.",
   "problem.posting_reconciled":
-    "A transação já foi conferida e não pode ser alterada. Reabra a conferência da conta para corrigi-la.",
+    "Data, valor e contas de uma transação conferida ficam travados. Reabra a conferência da conta para alterá-los.",
   "problem.investment_transaction":
     "Compra, venda ou provento é corrigido no formulário da operação, não pelos lançamentos.",
   "problem.posting_not_movable":
@@ -3157,10 +3157,9 @@ export const catalogPtBR: Catalog = {
   "budget.create": "Criar orçamento",
   "budget.required.category": "Escolha uma categoria",
   "budget.required.amount": "Informe um valor acima de zero",
-  "budget.required.after": "Escolha um mês posterior a {month}",
-  "budget.addAmount": "Adicionar valor",
-  "budget.addAmountHint":
-    "O novo valor vale a partir de um mês posterior a {month}",
+  "budget.appliesFrom": "O valor vale de {month} em diante",
+  "budget.appliesOnly": "O valor vale só em {month}",
+  "budget.appliesUntil": "O valor vale de {month} a {until}",
   "budget.from": "A partir de",
   "budget.save": "Salvar valor",
   "budget.withRollover": "Orçamento mensal, o saldo passa para o mês seguinte",

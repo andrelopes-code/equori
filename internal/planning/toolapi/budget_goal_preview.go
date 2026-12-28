@@ -82,16 +82,24 @@ func previewGoalCreate(
 	}
 }
 
+// previewBudgetAmount states the new amount against the one in force in its month; none when the
+// budget is not in force there.
 func previewBudgetAmount(pv *tool.Preview, p budgetGoalPlan) error {
-	latest, err := money.New(p.budget.Amounts[len(p.budget.Amounts)-1].Amount, p.budget.Currency)
-	if err != nil {
-		return err
+	change := tool.Change{Field: "amount", After: tool.MoneyValue(*p.amount)}
+
+	if planned, ok := p.budget.Planned(p.month); ok {
+		before, err := money.New(planned, p.budget.Currency)
+		if err != nil {
+			return err
+		}
+
+		change.Before = tool.MoneyValue(before)
 	}
 
 	pv.Target = p.categoryName
 	pv.Changes = []tool.Change{
 		{Field: "budget", After: tool.TextValue(p.categoryName)},
-		{Field: "amount", Before: tool.MoneyValue(latest), After: tool.MoneyValue(*p.amount)},
+		change,
 		{Field: "date", After: tool.DateValue(p.month)},
 	}
 

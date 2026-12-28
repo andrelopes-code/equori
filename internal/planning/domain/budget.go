@@ -35,14 +35,14 @@ func MonthOf(
 // InForce reports whether a version starts at or before month and the latest such version is
 // not an end (budget end E4).
 func (b Budget) InForce(month time.Time) bool {
-	_, ok := b.planned(month)
+	_, ok := b.Planned(month)
 
 	return ok
 }
 
-// planned returns the amount in force in month; ok is false before the first amount and after
+// Planned returns the amount in force in month; ok is false before the first amount and after
 // an end.
-func (b Budget) planned(month time.Time) (int64, bool) {
+func (b Budget) Planned(month time.Time) (int64, bool) {
 	var amount int64
 
 	ok := false
@@ -66,13 +66,13 @@ func CountedBudget(
 	budgets map[uuid.UUID]Budget,
 	parents map[uuid.UUID]uuid.UUID,
 ) bool {
-	if _, ok := b.planned(month); !ok {
+	if _, ok := b.Planned(month); !ok {
 		return false
 	}
 
 	for p := parents[b.CategoryID]; p != uuid.Nil; p = parents[p] {
 		if above, ok := budgets[p]; ok {
-			if _, inForce := above.planned(month); inForce {
+			if _, inForce := above.Planned(month); inForce {
 				return false
 			}
 		}
@@ -98,7 +98,7 @@ func (b Budget) Progress(
 	spent func(month time.Time) (int64, error),
 ) (Progress, bool, error) {
 	month = MonthOf(month)
-	if _, ok := b.planned(month); !ok {
+	if _, ok := b.Planned(month); !ok {
 		return Progress{}, false, nil
 	}
 
@@ -106,7 +106,7 @@ func (b Budget) Progress(
 
 	var carried int64
 	for m := b.Amounts[0].EffectiveFrom; !m.After(month); m = m.AddDate(0, 1, 0) {
-		planned, inForce := b.planned(m)
+		planned, inForce := b.Planned(m)
 		if !inForce {
 			carried = 0
 

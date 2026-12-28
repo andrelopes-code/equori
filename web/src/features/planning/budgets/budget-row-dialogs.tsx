@@ -22,6 +22,7 @@ export function BudgetRowDialogs({
       {dialog.kind === "amount" && (
         <BudgetAmountDialog
           budget={dialog.budget}
+          month={month}
           onDone={onClose}
           onCancel={onClose}
         />

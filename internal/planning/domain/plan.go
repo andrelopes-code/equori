@@ -138,7 +138,7 @@ func newPlanTree(in PlanInput, month time.Time, n int) planTree {
 }
 
 func (t planTree) budgetedRow(c PlanCategory, b Budget) PlanRow {
-	planned, _ := b.planned(t.month)
+	planned, _ := b.Planned(t.month)
 	row := PlanRow{CategoryID: c.ID, BudgetID: b.ID, Planned: planned}
 
 	row.Counted = !t.ancestors(c.ID, func(p uuid.UUID) bool {
@@ -147,7 +147,7 @@ func (t planTree) budgetedRow(c PlanCategory, b Budget) PlanRow {
 			return false
 		}
 
-		_, inForce := pb.planned(t.month)
+		_, inForce := pb.Planned(t.month)
 
 		return inForce
 	})

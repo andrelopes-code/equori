@@ -626,7 +626,7 @@ export const catalogEn = {
   "problem.transaction_voided":
     "The transaction is voided and cannot be changed.",
   "problem.posting_reconciled":
-    "The transaction is already reconciled and cannot be changed. Unlock the account's reconciliation to correct it.",
+    "The date, amount and accounts of a reconciled transaction are locked. Unlock the account's reconciliation to change them.",
   "problem.investment_transaction":
     "A purchase, a sale or an investment income is corrected in the form of the operation, not through its postings.",
   "problem.posting_not_movable":
@@ -3124,9 +3124,9 @@ export const catalogEn = {
   "budget.create": "Create budget",
   "budget.required.category": "Choose a category",
   "budget.required.amount": "Enter an amount above zero",
-  "budget.required.after": "Choose a month after {month}",
-  "budget.addAmount": "Add amount",
-  "budget.addAmountHint": "The new amount applies from a month after {month}",
+  "budget.appliesFrom": "The amount applies from {month} on",
+  "budget.appliesOnly": "The amount applies in {month} only",
+  "budget.appliesUntil": "The amount applies from {month} to {until}",
   "budget.from": "From",
   "budget.save": "Save amount",
   "budget.withRollover":

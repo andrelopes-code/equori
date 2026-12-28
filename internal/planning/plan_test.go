@@ -550,8 +550,8 @@ func TestS163SaveErrors(t *testing.T) {
 		body               map[string]any
 	}{
 		{
-			"past month",
-			"2026-10",
+			"month past the horizon",
+			"2027-12",
 			"month",
 			map[string]any{"source": "average_income", "amounts": amounts(food, apitest.BRL(1))},
 		},

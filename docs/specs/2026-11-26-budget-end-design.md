@@ -16,7 +16,7 @@ A budget stops from a month on, and the months before it keep their amounts. Tod
 
 - Deleting one version of a budget. The end covers the case that led here.
 - Hiding a budget whose amount in force is zero. Zero keeps its meaning: a limit of zero that counts in the plan, marks spending as overspent and keeps the budgets of subcategories out of the count (`CountedBudget`, A129).
-- Ending a budget in a past month.
+- Ending a budget in a past month. Amended on 2026-12-28 (A280, BC3): the end takes any month after the first version.
 
 ## Anti-goals
 
@@ -50,9 +50,9 @@ Owner choice of 2026-11-26: the option that holds best for the application. Appr
 
 ### Use cases (`internal/planning/app`)
 
-- E7. `Service.EndBudget(ctx, booksID, id, month)`: month from the current month (`platform/clock`) to `horizon`, else 422 on `month`; lock the budget, apply `End`, delete the versions from month on, insert the end, in one transaction.
+- E7. `Service.EndBudget(ctx, booksID, id, month)`: month up to `horizon`, else 422 on `month` (A280, BC3); lock the budget, apply `End`, delete the versions from month on, insert the end, in one transaction.
 - E8. `BudgetProgress` of a month after an end returns 422 on `month` with the message "is after the end of the budget". A month before the first version keeps its message.
-- E9. `AddBudgetAmount` is unchanged: an amount after the latest version, which may be an end, resumes the budget.
+- E9. An amount on or after an end resumes the budget (A280, BC1: `AddBudgetAmount` takes any month).
 - E10. `SaveBudgetPlan`: on a category whose budget is not in force in M, an amount of zero creates no version and an amount above zero upserts the version of M, which resumes the budget. A budget in force keeps today's rule: the version of M is replaced, zero included.
 - E11. A plan row exists for a budget in force in M. A budget not in force in M is treated as a category without a budget (the three-month spending rule of the plan spec, line 57); its row, when present, carries `next_change` when a later version exists.
 
@@ -65,14 +65,14 @@ Owner choice of 2026-11-26: the option that holds best for the application. Appr
 
 - E14. `model/budget-month.ts`: `inForce(budget, month)` mirrors E4 and replaces `startsBy` in `budgets-tab.tsx`, `overview/budgets/budgets-block.tsx` and `overview/attention/use-attention.ts`. `startsBy` is deleted.
 - E15. `unbudgeted(entries, budgets, totals, month)` counts as budgeted only a budget in force in the month. Spending of a category whose budget ended appears under the spending no budget covers. This also covers a budget whose first version starts after the month, which today hides that spending.
-- E16. The row menu of a budget in Track offers "Encerrar a partir de {mês}" when the shown month is the current month or later and is after the first version's month. It opens `end-budget-dialog.tsx` in `budget-dialogs/`:
+- E16. The row menu of a budget in Track offers "Encerrar a partir de {mês}" when the shown month is after the first version's month (A280, BC3). It opens `end-budget-dialog.tsx` in `budget-dialogs/`:
   - title: "Encerrar o orçamento de {name} a partir de {mês}?";
   - description: the months before {mês} keep their amounts;
   - when later versions exist, one line per removed version with its month and amount;
   - when the budget has rollover and the carried amount of the month is above zero, a line: "O saldo acumulado de {valor} não passa para {mês}.";
   - confirm: "Encerrar orçamento".
 - E17. The budget page lists an end version as "Encerrado" in place of an amount.
-- E18. The amount dialog prefills from the latest version that is not an end.
+- E18. The amount dialog prefills with the amount in force in its month (A280, BC4).
 - E19. `budget.deleteHint` becomes: "Apaga o orçamento de todos os meses, inclusive os anteriores. Para deixar de orçar a partir de um mês, use Encerrar. A categoria e as transações ficam." The en catalog carries the same text.
 
 ### Assistant (`internal/planning/toolapi`)
@@ -98,7 +98,7 @@ IDs follow S743. Each has a test through `internal/apitest` that carries its ID.
 - S747 Rollover stops at the end. Rollover budget 500.00 from 2026-11 with 200.00 spent in 2026-11; end from 2026-12, resume 500.00 from 2027-01: progress 2027-01 carried 0.00.
 - S748 An ended parent stops covering its children. Food 1,000.00 and Food › Delivery 200.00 from 2026-11; end Food from 2026-12: the plan of 2026-12 counts Delivery, the plan of 2026-11 does not.
 - S749 The plan resumes an ended budget. S744: saving the plan of 2026-12 with 0.00 creates no version; with 350.00 it replaces the end with 350.00.
-- S750 Validation and access. A month before the current one, the month of the first version and a month after the horizon return 422 on `month`. Another book's budget is 404. A member with the read role gets 403.
+- S750 Validation and access. A month before the first version, the month of the first version and a month after the horizon return 422 on `month`. Another book's budget is 404. A member with the read role gets 403.
 - S751 Assistant. Food 1,800.00 from 2026-11 with rollover, 500.00 spent in 2026-11 and 1,500.00 from 2027-01: `end_budget` from 2026-12 previews, as destructive, the budget, its last day 2026-11-30, the removed version of 2027-01 and the carried 1,300.00, then ends the budget. An end that removes and drops nothing is not destructive.
 - S752 Export. Family help 428.00 from 2026-10 ended from 2026-11, exported and imported into another instance, keeps the end version of 2026-11.
 

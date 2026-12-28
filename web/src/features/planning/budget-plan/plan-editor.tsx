@@ -23,7 +23,6 @@ import { usePlanGroupsOpen } from "@/features/planning/budget-plan/use-plan-grou
 import { usePlanReview } from "@/features/planning/budget-plan/use-plan-review";
 import { usePlanSave } from "@/features/planning/budget-plan/use-plan-save";
 import { useT } from "@/i18n/i18n-provider";
-import { useToday } from "@/i18n/today";
 import { usePrivacy } from "@/privacy/privacy-provider";
 
 type BudgetPlan = components["schemas"]["BudgetPlan"];
@@ -50,7 +49,6 @@ export function PlanEditor({
   onStay,
 }: PlanEditorProps) {
   const t = useT();
-  const today = useToday();
   const privacy = usePrivacy();
   const format = usePlanFormat(plan.currency, scale);
   const draft = usePlanDraft(plan);
@@ -58,8 +56,7 @@ export function PlanEditor({
 
   const [highlighted, setHighlighted] = useState<string | null>(null);
 
-  const past = month < today.slice(0, 7);
-  const editable = !past && !format.hidden;
+  const editable = !format.hidden;
   const figures = usePlanFigures(plan, draft, entries, month, format);
   const { reference, over, lastMonth } = figures;
   const review = usePlanReview(draft, figures.room, format, lastMonth);
@@ -93,11 +90,7 @@ export function PlanEditor({
     // The keyboard shortcuts of the view (spec 5.2) listen where its controls are.
     <div className={styles.editor} onKeyDown={handleKeys}>
       <Stack gap={5}>
-        <PlanNotices
-          hidden={format.hidden}
-          past={past}
-          onShowAmounts={privacy.toggle}
-        />
+        <PlanNotices hidden={format.hidden} onShowAmounts={privacy.toggle} />
 
         <PlanAnswer
           plan={plan}

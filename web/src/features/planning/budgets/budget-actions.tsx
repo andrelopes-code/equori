@@ -14,7 +14,6 @@ import { monthEnd } from "@/features/planning/model/agenda";
 import type { BudgetRow } from "@/features/planning/model/budget-month";
 import { formatMonthSlashYear } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
-import { useToday } from "@/i18n/today";
 
 type Budget = components["schemas"]["Budget"];
 
@@ -27,7 +26,7 @@ interface BudgetActionsProps {
 }
 
 // The menu of one budget: change its amount, see its transactions of the month, end it from the
-// month, delete it. The end is offered from the current month on, after the first month (E16).
+// month, delete it. The end is offered after the first month (E16, budget corrections BC3).
 export function BudgetActions({
   row,
   month,
@@ -38,10 +37,9 @@ export function BudgetActions({
   const t = useT();
   const [locale] = useAppLocale();
   const navigate = useNavigate();
-  const today = useToday();
 
   const first = row.budget.amounts[0]?.effective_from ?? month;
-  const endable = month >= today.slice(0, 7) && month > first;
+  const endable = month > first;
 
   return (
     <Menu>

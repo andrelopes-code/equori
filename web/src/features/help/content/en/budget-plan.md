@@ -30,4 +30,4 @@ The columns beside it help you decide:
 
 ## Save
 
-**Save plan** records the amounts from the chosen month on. The following months keep the same plan until you change it. Past months are read-only.
+**Save plan** records the amounts from the chosen month on. The following months keep the same plan until you change it. A past month is corrected the same way, and the bar beside the button says which months the change reaches.

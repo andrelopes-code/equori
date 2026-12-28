@@ -329,7 +329,7 @@ type UpsertBudgetAmountParams struct {
 	Ended         bool
 }
 
-// A130: a plan save replaces the version of its month, an end included (budget end E10).
+// A130, BC1: an amount replaces the version of its month, an end included (budget end E10).
 func (q *Queries) UpsertBudgetAmount(ctx context.Context, arg UpsertBudgetAmountParams) error {
 	_, err := q.db.Exec(ctx, upsertBudgetAmount,
 		arg.BooksID,

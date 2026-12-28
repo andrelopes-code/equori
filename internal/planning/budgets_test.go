@@ -156,11 +156,11 @@ func TestBudgetErrors(t *testing.T) {
 		f.h.Do(
 			http.MethodPost,
 			"/api/v1/budgets/"+id+"/amounts",
-			map[string]any{"effective_from": "2026-10", "amount": apitest.BRL(1)},
+			map[string]any{"effective_from": "2026-10", "amount": apitest.BRL(-1)},
 		),
 		http.StatusUnprocessableEntity,
 		"validation_failed",
-		"effective_from",
+		"amount",
 	)
 
 	other := f.h.Login("other@example.com")
