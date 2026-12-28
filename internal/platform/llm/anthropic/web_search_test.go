@@ -34,7 +34,8 @@ func TestGenerateDeclaresWebSearch(t *testing.T) {
 	search := map[string]any{"type": "web_search_20250305", "name": "web_search", "max_uses": 3.0}
 	accounts := map[string]any{
 		"name": "accounts", "description": "lists accounts",
-		"input_schema": map[string]any{"type": "object"},
+		"input_schema":  map[string]any{"type": "object"},
+		"cache_control": map[string]any{"type": "ephemeral", "ttl": "1h"},
 	}
 	tools := []llm.Tool{{
 		Name: "accounts", Description: "lists accounts",

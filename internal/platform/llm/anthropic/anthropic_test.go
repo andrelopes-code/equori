@@ -85,7 +85,8 @@ func TestGenerateSendsTheMessagesRequest(t *testing.T) {
 		"tools": [{
 			"name": "accounts",
 			"description": "lists accounts",
-			"input_schema": {"type": "object"}
+			"input_schema": {"type": "object"},
+			"cache_control": {"type": "ephemeral", "ttl": "1h"}
 		}]
 	}`
 	assertBody(t, got.body, want)
@@ -112,11 +113,22 @@ func TestGenerateOptions(t *testing.T) {
 		{
 			name: "tool choice none keeps the tools",
 			req: llm.Request{
-				Tools:      []llm.Tool{{Name: "t", Description: "d"}},
+				Tools: []llm.Tool{
+					{Name: "s", Description: "e"},
+					{Name: "t", Description: "d"},
+				},
 				ToolChoice: llm.ToolChoiceNone,
 			},
 			want: `{
-				"tools": [{"name": "t", "description": "d", "input_schema": {"type": "object"}}],
+				"tools": [
+					{"name": "s", "description": "e", "input_schema": {"type": "object"}},
+					{
+						"name": "t",
+						"description": "d",
+						"input_schema": {"type": "object"},
+						"cache_control": {"type": "ephemeral", "ttl": "1h"}
+					}
+				],
 				"tool_choice": {"type": "none"}
 			}`,
 		},

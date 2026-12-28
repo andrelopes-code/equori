@@ -79,6 +79,9 @@ type tool struct {
 	Name        string          `json:"name"`
 	Description string          `json:"description"`
 	InputSchema json.RawMessage `json:"input_schema"`
+	// CacheControl on the last tool caches every definition: the system prompt after them changes
+	// each turn, and the breakpoint at the end of the request then never matches (AQ9).
+	CacheControl *cacheControl `json:"cache_control,omitempty"`
 }
 
 type toolChoice struct {
@@ -97,6 +100,7 @@ type outputFormat struct {
 
 type cacheControl struct {
 	Type string `json:"type"`
+	TTL  string `json:"ttl,omitempty"`
 }
 
 type messagesResponse struct {
@@ -150,16 +154,18 @@ func toWire(model string, req llm.Request) messagesRequest {
 		}
 	}
 
-	for _, t := range req.Tools {
+	for i, t := range req.Tools {
 		schema := t.Parameters
 		if len(schema) == 0 {
 			schema = json.RawMessage(`{"type":"object"}`)
 		}
 
-		w.Tools = append(
-			w.Tools,
-			tool{Name: t.Name, Description: t.Description, InputSchema: schema},
-		)
+		wt := tool{Name: t.Name, Description: t.Description, InputSchema: schema}
+		if i == len(req.Tools)-1 {
+			wt.CacheControl = &cacheControl{Type: "ephemeral", TTL: "1h"}
+		}
+
+		w.Tools = append(w.Tools, wt)
 	}
 
 	if req.WebSearch {
