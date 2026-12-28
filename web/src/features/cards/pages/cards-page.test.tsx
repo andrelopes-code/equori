@@ -10,6 +10,7 @@ import {
   cardRoutes,
   closedStatementID,
   money,
+  openStatementID,
   statementFixtures,
 } from "@/testing/account-api";
 import { fakeApi, json } from "@/testing/fake-api";
@@ -236,6 +237,50 @@ describe("CardsPage", () => {
       );
     });
     expect(router.state.location.search).toMatchObject({ pay: true });
+  });
+
+  it("opens the statement the ticket leads with and the open one under it", async () => {
+    await renderApp("/cards", { fetch: api() });
+    const tile = await screen.findByRole("article", { name: "Itaú Visa" });
+    const name = catalogEn["cards.viewStatement"];
+    const lead = await within(tile).findByRole("link", {
+      name: `R$1,800.00 ${name}`,
+    });
+
+    expect(lead).toHaveAttribute(
+      "href",
+      `/cards/${cardID}/statements/${closedStatementID}`,
+    );
+
+    await userEvent.click(
+      within(tile).getByRole("button", {
+        name: words("cards.ticket.details", { title: "Itaú Visa" }),
+      }),
+    );
+
+    const month = words("cards.ticket.otherOpen", { month: "Nov-2026" });
+
+    expect(
+      within(tile).getByRole("link", { name: `${month} ${name}` }),
+    ).toHaveAttribute("href", `/cards/${cardID}/statements/${openStatementID}`);
+  });
+
+  it("opens the open statement when no closed one is owing", async () => {
+    await renderApp("/cards", {
+      fetch: api({
+        [`GET /api/v1/accounts/${cardID}/statements`]: () =>
+          json(200, {
+            items: statementFixtures.filter((s) => s.status === "open"),
+          }),
+      }),
+    });
+    const tile = await screen.findByRole("article", { name: "Itaú Visa" });
+
+    expect(
+      await within(tile).findByRole("link", {
+        name: `R$2,500.00 ${catalogEn["cards.viewStatement"]}`,
+      }),
+    ).toHaveAttribute("href", `/cards/${cardID}/statements/${openStatementID}`);
   });
 
   it.each([

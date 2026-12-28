@@ -894,6 +894,7 @@ export const accountsEn = {
   "cards.ticket.otherCloses": "closes {date}",
   "cards.ticket.limit": "Limit used",
   "cards.pay": "Pay",
+  "cards.viewStatement": "View statement",
   "card.figures": "Card figures",
   "card.figure.current": "Current statement",
   "card.figure.next": "Next to pay",

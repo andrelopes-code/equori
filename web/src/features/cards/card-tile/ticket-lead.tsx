@@ -9,6 +9,7 @@ import type { StatementLeadResult } from "@/features/cards/card-tile/statement-l
 import styles from "@/features/cards/card-tile/statement-ticket.module.css";
 import { TicketEvidence } from "@/features/cards/card-tile/ticket-evidence";
 import { TicketLimit } from "@/features/cards/card-tile/ticket-limit";
+import { TicketLink } from "@/features/cards/card-tile/ticket-link";
 import { ticketKeys } from "@/features/cards/card-tile/ticket-texts";
 import { TicketToggle } from "@/features/cards/card-tile/ticket-toggle";
 import { useCardMoney } from "@/features/cards/card-tile/use-card-money";
@@ -100,9 +101,11 @@ export function TicketLead({
 
       <div className={styles.figure}>
         <div className={styles.amount}>
-          <Text size="2xl" weight="semibold" numeric="tabular" wrap="nowrap">
-            {money.full(amount)}
-          </Text>
+          <TicketLink statement={statement}>
+            <Text size="2xl" weight="semibold" numeric="tabular" wrap="nowrap">
+              {money.full(amount)}
+            </Text>
+          </TicketLink>
           {keys.time !== undefined && (
             <Text size="sm" weight="medium" tone={whenTone} wrap="nowrap">
               {t(keys.time, { when })}

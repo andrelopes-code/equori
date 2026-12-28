@@ -2,6 +2,7 @@ import { usePageSizeClass } from "@slotted/react/page";
 import { memo } from "react";
 
 import type { components } from "@/api/schema.gen";
+import { StatementLink } from "@/features/cards/card-record/statement-link";
 import { formatDate } from "@/i18n/format";
 import { useAppLocale, useT } from "@/i18n/i18n-provider";
 import type { TFunction } from "@/i18n/i18n-provider";
@@ -74,6 +75,7 @@ export const CardFigures = memo(function CardFigures({
                     date: formatDate(current.closing_date, locale),
                   })
             }
+            action={current && <StatementLink statement={current} />}
             loading={loading}
           />
           <FigureCard
@@ -86,6 +88,7 @@ export const CardFigures = memo(function CardFigures({
                 : figure({ amount: owed, currency: oldest.unpaid.currency })
             }
             note={owedNoteOf(unpaid, t, locale)}
+            action={oldest && <StatementLink statement={oldest} />}
             attention={overdue === undefined ? undefined : "danger"}
             loading={loading}
           />

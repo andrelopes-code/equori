@@ -6,6 +6,7 @@ import { paidShare } from "@/features/cards/card-tile/statement-due";
 import type { StatementLeadResult } from "@/features/cards/card-tile/statement-lead";
 import styles from "@/features/cards/card-tile/statement-ticket.module.css";
 import { TicketCycle } from "@/features/cards/card-tile/ticket-cycle";
+import { TicketLink } from "@/features/cards/card-tile/ticket-link";
 import { TicketWeek } from "@/features/cards/card-tile/ticket-week";
 import { useCardMoney } from "@/features/cards/card-tile/use-card-money";
 import { formatDayMonth, formatReferenceMonthCompact } from "@/i18n/format";
@@ -73,11 +74,16 @@ export function TicketEvidence({
             <div className={styles.perforation} aria-hidden="true" />
 
             <div className={styles.other}>
-              <Text size="sm" tone="muted" truncate>
-                {t("cards.ticket.otherOpen", {
-                  month: formatReferenceMonthCompact(current.reference, locale),
-                })}
-              </Text>
+              <TicketLink statement={current}>
+                <Text size="sm" tone="muted" truncate>
+                  {t("cards.ticket.otherOpen", {
+                    month: formatReferenceMonthCompact(
+                      current.reference,
+                      locale,
+                    ),
+                  })}
+                </Text>
+              </TicketLink>
               <Text size="sm" wrap="nowrap">
                 <b>{money.full(current.open_amount.amount)}</b>{" "}
                 {t("cards.ticket.otherCloses", {

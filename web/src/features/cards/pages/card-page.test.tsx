@@ -101,6 +101,26 @@ describe("CardPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens the current statement and the next to pay from their figures", async () => {
+    await renderApp(`/cards/${cardID}`, { fetch: api() });
+    const figures = await screen.findByRole("region", {
+      name: catalogEn["card.figures"],
+    });
+    const linkOf = (label: "card.figure.current" | "card.figure.next") =>
+      within(
+        within(figures).getByRole("group", { name: catalogEn[label] }),
+      ).findByRole("link", { name: catalogEn["cards.viewStatement"] });
+
+    expect(await linkOf("card.figure.current")).toHaveAttribute(
+      "href",
+      `/cards/${cardID}/statements/${openStatementID}`,
+    );
+    expect(await linkOf("card.figure.next")).toHaveAttribute(
+      "href",
+      `/cards/${cardID}/statements/${closedStatementID}`,
+    );
+  });
+
   it("flags a free limit past the card's limit and a statement overdue", async () => {
     const card = accountFixtures.find((a) => a.id === cardID);
     await renderApp(`/cards/${cardID}`, {

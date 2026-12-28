@@ -892,6 +892,7 @@ export const accountsPtBR: { [K in keyof typeof accountsEn]: string } = {
   "cards.ticket.otherCloses": "fecha {date}",
   "cards.ticket.limit": "Limite usado",
   "cards.pay": "Pagar",
+  "cards.viewStatement": "Ver fatura",
   "card.figures": "Indicadores do cartão",
   "card.figure.current": "Fatura atual",
   "card.figure.next": "Próxima a pagar",
