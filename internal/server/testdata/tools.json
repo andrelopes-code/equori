@@ -105,7 +105,7 @@
   },
   {
     "name": "change_transaction",
-    "description": "Proposes a change to an existing transaction: correct its fields or divide it with splits, turn it into a transfer, or make it the reimbursement of recorded expenses. Use it to fix, edit or relink a transaction. Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; nor to move a purchase to the next statement: settle_statement does.",
+    "description": "Proposes a change to an existing transaction: correct its description, payee and category in one call, divide it with splits, turn it into a transfer, or make it the reimbursement of recorded expenses. Use it to fix, edit or relink a transaction. Do not use it to give one category to several transactions: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; nor to move a purchase to the next statement: settle_statement does.",
     "effect": "write",
     "idempotent": false,
     "input_schema": {
@@ -117,7 +117,7 @@
         },
         "action": {
           "type": "string",
-          "description": "correct changes the fields given, on an installment purchase only description, payee_id and tags; make_transfer replaces the category side with another own account; reimburse links this incoming transaction to the expenses it repays",
+          "description": "correct changes the fields given, on an installment purchase only description, payee and tags; make_transfer replaces the category side with another own account; reimburse links this incoming transaction to the expenses it repays",
           "enum": [
             "correct",
             "make_transfer",
@@ -140,6 +140,14 @@
         "payee_id": {
           "type": "string",
           "description": "for correct: new payee from list_payees_and_tags"
+        },
+        "payee_name": {
+          "type": "string",
+          "description": "for correct: new payee by name, created on confirmation when the book has none; not with payee_id"
+        },
+        "category_id": {
+          "type": "string",
+          "description": "for correct: new category of a transaction with one source and one destination; not with splits, from_account_id or to_account_id"
         },
         "tags": {
           "type": "array",
@@ -12643,6 +12651,10 @@
         "payee_id": {
           "type": "string",
           "description": "payee from list_payees_and_tags"
+        },
+        "payee_name": {
+          "type": "string",
+          "description": "payee by name, created on confirmation when the book has none; not with payee_id"
         },
         "tags": {
           "type": "array",

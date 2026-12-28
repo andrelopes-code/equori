@@ -19,6 +19,7 @@ type recordPlan struct {
 	origins  []entryPart
 	dests    []entryPart
 	payeeID  uuid.UUID
+	newPayee string      // the payee the confirmation creates
 	toAmount money.Money // set for an exchange
 	fee      *money.Money
 	feeID    uuid.UUID
@@ -41,7 +42,9 @@ func planRecord(
 		return p, err
 	}
 
-	if p.payeeID, err = optionalID(in.PayeeID, "payee_id"); err != nil {
+	if p.payeeID, p.newPayee, err = planPayee(
+		ctx, svc, booksID, in.PayeeID, in.PayeeName,
+	); err != nil {
 		return p, err
 	}
 

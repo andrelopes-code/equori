@@ -24,6 +24,10 @@ func correctedTransaction(
 		return next, err
 	}
 
+	if err := checkCategoryFields(in); err != nil {
+		return next, err
+	}
+
 	if len(in.Splits) > 0 {
 		if err := applyCorrectedSplits(ctx, svc, booksID, &next, in); err != nil {
 			return next, err
@@ -48,7 +52,7 @@ func correctedTransaction(
 		return next, err
 	}
 
-	return next, nil
+	return next, applyCorrectedCategory(ctx, svc, booksID, &next, in, from, to)
 }
 
 func copyTransaction(cur domain.Transaction) domain.Transaction {
@@ -177,7 +181,7 @@ func correctionChanges(
 
 	out := headerChanges(cur, next)
 
-	payee, err := payeeChanges(ctx, svc, booksID, cur, next)
+	payee, err := payeeChanges(ctx, svc, booksID, p)
 	if err != nil {
 		return nil, err
 	}
@@ -223,9 +227,10 @@ func payeeChanges(
 	ctx context.Context,
 	svc *app.Service,
 	booksID int64,
-	cur, next domain.Transaction,
+	p changePlan,
 ) ([]tool.Change, error) {
-	if cur.PayeeID == next.PayeeID {
+	cur, next := p.current, p.next
+	if cur.PayeeID == next.PayeeID && p.payeeName == "" {
 		return nil, nil
 	}
 
@@ -234,12 +239,13 @@ func payeeChanges(
 		return nil, err
 	}
 
+	after := names[next.PayeeID]
+	if p.payeeName != "" {
+		after = p.payeeName
+	}
+
 	return []tool.Change{
-		{
-			Field:  "payee",
-			Before: tool.TextValue(names[cur.PayeeID]),
-			After:  tool.TextValue(names[next.PayeeID]),
-		},
+		{Field: "payee", Before: tool.TextValue(names[cur.PayeeID]), After: tool.TextValue(after)},
 	}, nil
 }
 

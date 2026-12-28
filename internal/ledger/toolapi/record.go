@@ -31,6 +31,7 @@ type recordTransactionIn struct {
 	ToAccountID      string                         `json:"to_account_id,omitzero"     jsonschema:"account or category the money reaches; absent with splits"`
 	Splits           []recordTransactionSplitsItem  `json:"splits,omitzero"            jsonschema:"several destinations adding up to amount"`
 	PayeeID          string                         `json:"payee_id,omitzero"          jsonschema:"payee from list_payees_and_tags"`
+	PayeeName        string                         `json:"payee_name,omitzero"        jsonschema:"payee by name, created on confirmation when the book has none; not with payee_id"`
 	Tags             []string                       `json:"tags,omitzero"              jsonschema:"tags"`
 	Installments     int                            `json:"installments,omitzero"      jsonschema:"2 to 48, on a credit card account"`
 	OriginalAmount   string                         `json:"original_amount,omitzero"   jsonschema:"for a foreign purchase: positive amount charged in original_currency"`
@@ -81,7 +82,12 @@ func previewRecord(
 		Lines:   entryLines(p.origins, p.dests),
 	}
 
-	if p.payeeID != uuid.Nil {
+	if p.newPayee != "" {
+		pv.Changes = append(
+			pv.Changes,
+			tool.Change{Field: "payee", After: tool.TextValue(p.newPayee)},
+		)
+	} else if p.payeeID != uuid.Nil {
 		names, err := svc.PayeeNames(ctx, booksID, []uuid.UUID{p.payeeID})
 		if err != nil {
 			return tool.Preview{}, err
@@ -106,6 +112,10 @@ func runRecord(
 ) (recordTransactionOut, error) {
 	p, err := planRecord(ctx, svc, booksID, in)
 	if err != nil {
+		return recordTransactionOut{}, err
+	}
+
+	if p.payeeID, err = createdPayee(ctx, svc, booksID, p.payeeID, p.newPayee); err != nil {
 		return recordTransactionOut{}, err
 	}
 

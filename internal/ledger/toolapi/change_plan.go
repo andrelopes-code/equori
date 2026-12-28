@@ -33,7 +33,8 @@ func planChange(
 
 	given := map[string]bool{
 		"reason": in.Reason != "", "date": !in.Date.IsZero(), "description": in.Description != "",
-		"payee_id": in.PayeeID != "", "tags": in.Tags != nil, "amount": in.Amount != "",
+		"payee_id": in.PayeeID != "", "payee_name": in.PayeeName != "",
+		"category_id": in.CategoryID != "", "tags": in.Tags != nil, "amount": in.Amount != "",
 		"from_account_id": in.FromAccountID != "", "to_account_id": in.ToAccountID != "",
 		"splits": len(in.Splits) > 0, "allocations": len(in.Allocations) > 0,
 	}
@@ -60,6 +61,8 @@ func planCorrect(
 		"date",
 		"description",
 		"payee_id",
+		"payee_name",
+		"category_id",
 		"tags",
 		"amount",
 		"from_account_id",
@@ -85,6 +88,10 @@ func planCorrect(
 		return p, err
 	}
 
+	if err = planCorrectPayee(ctx, svc, booksID, in, &p); err != nil {
+		return p, err
+	}
+
 	if p.current.KeepsEntries(p.next) {
 		return p, nil
 	}
@@ -95,6 +102,31 @@ func planCorrect(
 	}
 
 	return p, correctable(p.current)
+}
+
+// planCorrectPayee resolves payee_name: an existing payee goes into p.next, a new one waits in
+// p.payeeName for the confirmation.
+func planCorrectPayee(
+	ctx context.Context,
+	svc *app.Service,
+	booksID int64,
+	in changeTransactionIn,
+	p *changePlan,
+) error {
+	if in.PayeeName == "" {
+		return nil
+	}
+
+	id, create, err := planPayee(ctx, svc, booksID, in.PayeeID, in.PayeeName)
+	if err != nil {
+		return err
+	}
+
+	if p.payeeName = create; create == "" {
+		p.next.PayeeID = id
+	}
+
+	return nil
 }
 
 // correctable refuses at preview a correction of the date, amount or accounts that the
@@ -210,7 +242,7 @@ func installmentFields(cur domain.Transaction, given map[string]bool) error {
 	}
 
 	var blocked []string
-	for _, f := range []string{"date", "amount", "from_account_id", "to_account_id", "splits"} {
+	for _, f := range []string{"date", "amount", "from_account_id", "to_account_id", "splits", "category_id"} {
 		if given[f] {
 			blocked = append(blocked, f)
 		}

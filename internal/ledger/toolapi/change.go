@@ -30,11 +30,13 @@ type changeTransactionAllocationsItem struct {
 
 type changeTransactionIn struct {
 	TransactionID string                             `json:"transaction_id"           jsonschema:"from search_transactions"`
-	Action        changeTransactionAction            `json:"action"                   jsonschema:"correct changes the fields given, on an installment purchase only description, payee_id and tags; make_transfer replaces the category side with another own account; reimburse links this incoming transaction to the expenses it repays"`
+	Action        changeTransactionAction            `json:"action"                   jsonschema:"correct changes the fields given, on an installment purchase only description, payee and tags; make_transfer replaces the category side with another own account; reimburse links this incoming transaction to the expenses it repays"`
 	Reason        string                             `json:"reason,omitzero"          jsonschema:"for correct: why it changes, kept in its history"`
 	Date          tool.Date                          `json:"date,omitzero"            jsonschema:"for correct: new date"`
 	Description   string                             `json:"description,omitzero"     jsonschema:"for correct: new description"`
 	PayeeID       string                             `json:"payee_id,omitzero"        jsonschema:"for correct: new payee from list_payees_and_tags"`
+	PayeeName     string                             `json:"payee_name,omitzero"      jsonschema:"for correct: new payee by name, created on confirmation when the book has none; not with payee_id"`
+	CategoryID    string                             `json:"category_id,omitzero"     jsonschema:"for correct: new category of a transaction with one source and one destination; not with splits, from_account_id or to_account_id"`
 	Tags          []string                           `json:"tags,omitzero"            jsonschema:"for correct: the complete new list of tags"`
 	Amount        string                             `json:"amount,omitzero"          jsonschema:"for correct: new positive amount; with splits when there are several destinations"`
 	FromAccountID string                             `json:"from_account_id,omitzero" jsonschema:"for correct: new source"`
@@ -50,21 +52,22 @@ type changeTransactionOut struct {
 
 // changePlan is a change_transaction request resolved against the current transaction.
 type changePlan struct {
-	current  domain.Transaction
-	next     domain.Transaction // correct
-	split    bool               // correct with splits
-	transfer domain.Account     // make_transfer
-	allocs   []app.AllocationRequest
-	expenses []domain.Transaction
+	current   domain.Transaction
+	next      domain.Transaction // correct
+	payeeName string             // correct: the payee the confirmation creates
+	split     bool               // correct with splits
+	transfer  domain.Account     // make_transfer
+	allocs    []app.AllocationRequest
+	expenses  []domain.Transaction
 }
 
 func changeTransaction(svc *app.Service) tool.Tool {
 	return tool.NewWrite(tool.Spec{
 		Name: "change_transaction",
-		Description: "Proposes a change to an existing transaction: correct its fields or divide it with splits, turn it " +
+		Description: "Proposes a change to an existing transaction: correct its description, payee and category in one call, divide it with splits, turn it " +
 			"into a transfer, or make it the reimbursement of recorded expenses. " +
 			"Use it to fix, edit or relink a transaction. " +
-			"Do not use it to set a category: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; " +
+			"Do not use it to give one category to several transactions: categorize_transactions does; nor to void: void_transaction does; nor for card refunds: handle_card_purchase does; " +
 			"nor to move a purchase to the next statement: settle_statement does.",
 		Effect: tool.Write,
 	}, func(ctx context.Context, booksID int64, in changeTransactionIn) (tool.Preview, error) {
@@ -154,6 +157,11 @@ func runChange(
 	in changeTransactionIn,
 ) (changeTransactionOut, error) {
 	p, err := planChange(ctx, svc, booksID, in)
+	if err != nil {
+		return changeTransactionOut{}, err
+	}
+
+	p.next.PayeeID, err = createdPayee(ctx, svc, booksID, p.next.PayeeID, p.payeeName)
 	if err != nil {
 		return changeTransactionOut{}, err
 	}
