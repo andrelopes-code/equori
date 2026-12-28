@@ -1,6 +1,6 @@
 module github.com/andrelopes-code/equori/tools
 
-go 1.27.4
+go 1.27.5
 
 tool (
 	github.com/evilmartians/lefthook/v2
