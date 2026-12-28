@@ -114,6 +114,23 @@ export function timeLeft(proposal: Proposal, now: number): number {
   return Math.min(1, Math.max(0, share));
 }
 
+// The time the proposal expires, with the weekday when that is not the day of now (quality design
+// 2026-12-28, AQ4).
+export function deadlineText(
+  proposal: Proposal,
+  now: number,
+  locale: string,
+): string {
+  const at = new Date(proposal.expires_at);
+  const today = at.toDateString() === new Date(now).toDateString();
+
+  return new Intl.DateTimeFormat(locale, {
+    weekday: today ? undefined : "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(at);
+}
+
 function isOpen(proposal: Proposal): boolean {
   return OPEN.includes(proposal.status);
 }

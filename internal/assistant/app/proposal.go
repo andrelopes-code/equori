@@ -102,7 +102,6 @@ func (s *Service) Propose(
 	}
 
 	p.CreatedAt = s.now()
-	p.ExpiresAt = p.CreatedAt.Add(domain.ProposalTTL)
 
 	if err := s.insert(ctx, booksID, p, replaced); err != nil {
 		return nil, err
@@ -117,9 +116,11 @@ func (s *Service) Propose(
 	return s.proposalResult(ctx, booksID, p)
 }
 
-// prepare resolves the refs of p and runs its preview: the real one, or the one without changes
-// while p waits for its parents.
+// prepare resolves the refs of p, runs its preview and sets its expiry: the real preview, or the
+// one without changes while p waits for its parents. A waiting proposal lives as long as they do.
 func (s *Service) prepare(ctx context.Context, booksID int64, p *domain.Proposal) error {
+	p.ExpiresAt = s.now().Add(domain.ProposalTTL)
+
 	if len(p.Refs) > 0 {
 		parents, err := s.refParents(ctx, booksID, p.ConversationID, p.Arguments, p.Refs)
 		if err != nil {
@@ -128,6 +129,12 @@ func (s *Service) prepare(ctx context.Context, booksID int64, p *domain.Proposal
 
 		if err := s.resolveProposal(p, parents); err != nil {
 			return err
+		}
+
+		for _, parent := range parents {
+			if parent.ExpiresAt.After(p.ExpiresAt) {
+				p.ExpiresAt = parent.ExpiresAt
+			}
 		}
 	}
 
@@ -183,7 +190,7 @@ func (s *Service) resolveProposal(p *domain.Proposal, parents map[uuid.UUID]doma
 	return nil
 }
 
-// preview runs the preview of p and stores it with its basis.
+// preview runs the preview of p and stores it with its basis and its expiry.
 func (s *Service) preview(ctx context.Context, booksID int64, p *domain.Proposal) error {
 	pv, res, err := s.tools.Preview(auth.WithBooksID(ctx, booksID), p.Tool, p.Arguments)
 	if err != nil {
@@ -199,8 +206,17 @@ func (s *Service) preview(ctx context.Context, booksID int64, p *domain.Proposal
 	}
 
 	p.Basis = tool.PreviewDigest(pv)
+	p.ExpiresAt = s.now().Add(lifetime(pv))
 
 	return nil
+}
+
+func lifetime(pv tool.Preview) time.Duration {
+	if pv.Basis == "" {
+		return domain.ProposalTTL
+	}
+
+	return domain.GuardedProposalTTL
 }
 
 // kindNamesAction lists the tools whose preview action carries the kind argument, as

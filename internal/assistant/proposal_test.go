@@ -249,7 +249,7 @@ func TestConfirmExpired(t *testing.T) {
 	t.Parallel()
 	e := newProposalEnv(t)
 	id := e.propose(t, e.h.OwnerID(), "x")
-	later := e.now.Load().Add(domain.ProposalTTL)
+	later := e.now.Load().Add(domain.GuardedProposalTTL)
 	e.now.Store(&later)
 	e.h.ExpectProblem(e.post(id, "confirm"), http.StatusConflict, "proposal_expired", "")
 

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -16,7 +17,13 @@ const (
 	HistoryBytes = 8000
 	HistoryTurns = 6
 	NoAnswer     = "[no answer]" // text of a failed or canceled answer (design 2026-10-26 E12)
+
+	maxLineArguments = 600
 )
+
+// historyLines matches the lines History adds to an answer. A model that reads them in its earlier
+// answers may write one itself (quality design 2026-12-28, AQ5).
+var historyLines = regexp.MustCompile(`(?m)^\[(?:proposal|view) .*\]\s*$`)
 
 // HistoryMessage is one earlier message sent to the model as text.
 type HistoryMessage struct {
@@ -128,8 +135,9 @@ func historyStart(turns [][2]HistoryMessage) int {
 	return from
 }
 
-// historyLine is `[proposal <id> <tool>[ suggested]: <status>[; id <value>]]`; the id is the one at /id of the
-// result of an executed proposal.
+// historyLine is `[proposal <id> <tool>[ suggested]: <status>[; id <value>][; arguments <json>]]`;
+// the id is the one at /id of the result of an executed proposal, and the arguments are those of a
+// change that is still missing, so a later turn can propose it again (AQ11).
 func historyLine(p domain.Proposal, status string) string {
 	line := fmt.Sprintf("[proposal %s %s", p.ID, p.Tool)
 	if p.Suggested {
@@ -147,7 +155,30 @@ func historyLine(p domain.Proposal, status string) string {
 		}
 	}
 
+	if missing(p.Status) && len(p.Arguments) > 0 {
+		line += "; arguments " + truncateRunes(string(p.Arguments), maxLineArguments)
+	}
+
 	return line + "]"
+}
+
+// missing tells whether a proposal of this status left its change out of the book.
+func missing(status domain.ProposalStatus) bool {
+	switch status {
+	case domain.ProposalPending, domain.ProposalWaiting, domain.ProposalStale,
+		domain.ProposalFailed, domain.ProposalBlocked, domain.ProposalRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// answerText is the text of an answer without the lines History adds.
+func answerText(text string) string {
+	return truncateRunes(
+		strings.TrimSpace(historyLines.ReplaceAllString(text, "")),
+		domain.MaxAnswer,
+	)
 }
 
 // resultID returns the string, or the number in its JSON text, at /id of result; otherwise "".

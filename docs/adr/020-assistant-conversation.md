@@ -44,6 +44,8 @@ ADR 019 declares the use `assistant.chat` and ADR 012 the tool registry, with fo
 - C3, C8, C12 (web search design 2026-11-22, S6 to S8): a search the provider runs is a `step` named `web_search`; the log line of a turn gains `web_searches`; text of a web page is data, as text of a tool result is, and the pages an answer cites are a view of form `sources`.
 - C6, C7 (undo restore design 2026-11-22, U1 to U7): `categorize_transactions` and `change_transaction` with action `correct` derive the inverse `restore_transaction`, an internal tool no model is told of.
 - C11 (grounding design 2026-11-17, A282): `get_help` also returns the help pages of the topic, `web/src/features/help/content/`, in the language of the member and with the passage of the region.
+- C6 (quality design 2026-12-28, AQ4): a proposal whose preview has a basis is valid for 24 hours, and one without a basis for 15 minutes. A waiting proposal is valid at least as long as the proposals it depends on.
+- C2 (quality design 2026-12-28, AQ5, AQ11): the history line of a change that is still missing holds its arguments, and an answer is stored without any line of that form.
 - C7 stands for every write (owner, 2026-11-22: more freedom without loss of safety): no write runs without the member's confirmation. A write with an inverse is not run ahead of it: "Confirm all" already confirms the proposals of one answer in one act, and the undo covers what was confirmed by mistake.
 
 ## Consequences

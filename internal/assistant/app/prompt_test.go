@@ -173,7 +173,8 @@ func TestPromptNamesAccountsWithAWarning(t *testing.T) {
 	want := "\n\nAccounts with a warning\n" +
 		"- Nubank card: connection stalled; last institution update 2026-10-28.\n" +
 		"- Checking: open difference of -12.30 BRL on 2026-10-30; unconfirmed entries: 3.\n" +
-		"An answer that states a figure of a listed account names the account and its warning in one sentence.\n\nChanges"
+		"State the warning of an account once in the conversation, in one sentence, in an answer that states its balance. " +
+		"Leave it out of every other answer.\n\nChanges"
 	if !strings.Contains(got, want) {
 		t.Fatalf("prompt lacks the block %q: %q", want, got)
 	}
@@ -256,6 +257,29 @@ func TestPromptSearchesTheHelpBeforeSayingItIsSilent(t *testing.T) {
 			if !strings.Contains(got, want) {
 				t.Errorf("%s lacks %q", name, want)
 			}
+		}
+	}
+}
+
+// Quality design AQ6: an answer adds to the cards instead of repeating them, a repeated request
+// covers every change still missing, and the member's word prevails over the text of the bank.
+func TestPromptAnswerRules(t *testing.T) {
+	t.Parallel()
+
+	got := app.Prompt(app.PromptInput{
+		Today:  time.Date(2026, 12, 28, 12, 0, 0, 0, time.UTC),
+		Locale: locale.Locale{Language: "pt", Region: "BR"},
+	})
+
+	for _, want := range []string{
+		"What the user says a transaction was is a fact.",
+		"take each line \"[proposal ...]\" of the conversation that is expired, stale, failed or rejected",
+		"take their payee and category unless the user says otherwise",
+		"An answer with proposals has at most three sentences",
+		"never write the name of a tool, a field or a status of the tools, an ID",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("prompt lacks %q", want)
 		}
 	}
 }

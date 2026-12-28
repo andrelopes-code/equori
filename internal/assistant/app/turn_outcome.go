@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -106,7 +105,7 @@ func (s *Service) answerTurn(
 		ConversationID: conversationID,
 		Role:           domain.RoleAssistant,
 		Outcome:        outcome,
-		Content:        truncateRunes(strings.TrimSpace(res.Text), domain.MaxAnswer),
+		Content:        answerText(res.Text),
 		CreatedAt:      s.now(),
 	})
 	if err != nil {

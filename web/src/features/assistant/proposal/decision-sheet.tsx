@@ -9,6 +9,7 @@ import { DependentRow } from "@/features/assistant/proposal/dependent-row";
 import { OperationRow } from "@/features/assistant/proposal/bodies/operation-row";
 import { SheetFooter } from "@/features/assistant/proposal/sheet-footer";
 import {
+  deadlineText,
   sheetSummary,
   timeLeft,
 } from "@/features/assistant/proposal/sheet-model";
@@ -54,12 +55,7 @@ export function DecisionSheet({
   const pending = live.some((row) => row.proposal.status === "pending");
   const summary = sheetSummary(live, decisions.marks);
   const until =
-    deadline === undefined
-      ? undefined
-      : new Intl.DateTimeFormat(locale, {
-          hour: "numeric",
-          minute: "2-digit",
-        }).format(new Date(deadline.expires_at));
+    deadline === undefined ? undefined : deadlineText(deadline, now, locale);
 
   return (
     <section

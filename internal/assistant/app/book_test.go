@@ -24,10 +24,14 @@ func TestBookReads(t *testing.T) {
 			results: map[string]fakeResult{
 				"list_accounts":  {res: tool.Result{Content: json.RawMessage(`{"accounts":[]}`)}},
 				"list_schedules": {res: tool.Result{Content: json.RawMessage(`{"schedules":[]}`)}},
+				"search_transactions": {
+					res: tool.Result{Content: json.RawMessage(`{"transactions":[]}`)},
+				},
 			},
 			want: []BookRead{
 				{Tool: "list_accounts", Text: `{"accounts":[]}`},
 				{Tool: "list_schedules", Text: `{"schedules":[]}`},
+				{Tool: "search_transactions uncategorized", Text: `{"transactions":[]}`},
 			},
 		},
 		{
@@ -43,6 +47,10 @@ func TestBookReads(t *testing.T) {
 			want: []BookRead{
 				{Tool: "list_accounts", Text: "(too long; call list_accounts)"},
 				{Tool: "list_schedules", Text: `[]`},
+				{
+					Tool: "search_transactions uncategorized",
+					Text: "(unavailable; call search_transactions)",
+				},
 			},
 		},
 		{
@@ -54,6 +62,10 @@ func TestBookReads(t *testing.T) {
 			want: []BookRead{
 				{Tool: "list_accounts", Text: "(unavailable; call list_accounts)"},
 				{Tool: "list_schedules", Text: "(unavailable; call list_schedules)"},
+				{
+					Tool: "search_transactions uncategorized",
+					Text: "(unavailable; call search_transactions)",
+				},
 			},
 		},
 	}
@@ -89,7 +101,12 @@ func (f fakeBookTools) Call(
 	name string,
 	args json.RawMessage,
 ) (tool.Result, error) {
-	if id, ok := auth.BooksID(ctx); !ok || id != 7 || string(args) != "{}" {
+	want := "{}"
+	if name == "search_transactions" {
+		want = `{"uncategorized":true,"limit":10}`
+	}
+
+	if id, ok := auth.BooksID(ctx); !ok || id != 7 || string(args) != want {
 		return tool.Result{}, errors.New("unexpected context or arguments")
 	}
 

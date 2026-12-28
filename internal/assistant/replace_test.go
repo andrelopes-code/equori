@@ -7,13 +7,13 @@ import (
 	"net/http"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/google/uuid"
 
 	"github.com/andrelopes-code/equori/internal/apitest"
 	"github.com/andrelopes-code/equori/internal/assistant"
 	"github.com/andrelopes-code/equori/internal/assistant/app"
+	"github.com/andrelopes-code/equori/internal/assistant/domain"
 	"github.com/andrelopes-code/equori/internal/platform/llm"
 	"github.com/andrelopes-code/equori/internal/platform/llm/llmtest"
 )
@@ -128,7 +128,7 @@ func TestReplaceRefused(t *testing.T) {
 			name: "expired",
 			old: func(t *testing.T, e proposalEnv, conv uuid.UUID) string {
 				id := e.make(t, conv, nil).ID
-				later := e.now.Load().Add(16 * time.Minute)
+				later := e.now.Load().Add(domain.GuardedProposalTTL)
 				e.now.Store(&later)
 
 				return id

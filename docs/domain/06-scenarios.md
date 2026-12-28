@@ -848,7 +848,7 @@ The first confirm answers 200 `executed` and writes once; a second confirm answe
 
 ### S134 Expiry
 
-A proposal confirmed 15 minutes after its creation answers 409 `proposal_expired`. Test: `TestConfirmExpired`.
+A proposal confirmed after its lifetime answers 409 `proposal_expired`: 24 hours when its preview has a basis, 15 minutes otherwise (quality design 2026-12-28, AQ4). Tests: `TestConfirmExpired`, `TestProposalLifetime`.
 
 ### S135 Stale proposal
 

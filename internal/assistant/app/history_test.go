@@ -151,6 +151,38 @@ func TestHistory(t *testing.T) {
 			t.Fatalf("history = %+v, want assistant text %q", got, want)
 		}
 	})
+	// AQ11: a change that is still missing keeps its arguments, so "redo" covers all of them.
+	t.Run("lines of missing changes with their arguments", func(t *testing.T) {
+		t.Parallel()
+
+		msgs := turns(1, 5, 5)
+		done, expired, long := uuid.New(), uuid.New(), uuid.New()
+		proposal := func(id uuid.UUID, status domain.ProposalStatus, args string) domain.Proposal {
+			return domain.Proposal{
+				ID:        id,
+				MessageID: msgs[1].ID,
+				Tool:      "note_for_test",
+				Status:    status,
+				Arguments: []byte(args),
+				ExpiresAt: now.Add(-time.Minute),
+			}
+		}
+		got := app.History(msgs, []domain.Proposal{
+			proposal(done, domain.ProposalExecuted, `{"text":"a"}`),
+			proposal(expired, domain.ProposalPending, `{"text":"b"}`),
+			proposal(long, domain.ProposalStale, strings.Repeat("c", 700)),
+		}, nil, now)
+
+		want := "aaaaa" + fmt.Sprintf(
+			"\n[proposal %s note_for_test: executed]"+
+				"\n[proposal %s note_for_test: expired; arguments {\"text\":\"b\"}]"+
+				"\n[proposal %s note_for_test: stale; arguments %s]",
+			done, expired, long, strings.Repeat("c", 600),
+		)
+		if len(got) != 2 || got[1].Text != want {
+			t.Fatalf("history = %+v, want assistant text %q", got, want)
+		}
+	})
 	t.Run("view lines with the title and the columns", func(t *testing.T) {
 		t.Parallel()
 

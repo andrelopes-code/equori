@@ -156,7 +156,7 @@ func (s *Service) promoteOne(
 		Arguments: args,
 		Preview:   preview,
 		Basis:     tool.PreviewDigest(pv),
-		ExpiresAt: s.now().Add(domain.ProposalTTL),
+		ExpiresAt: s.now().Add(lifetime(pv)),
 	}
 	if _, err := s.repo.PromoteProposal(ctx, booksID, promoted); err != nil {
 		return err

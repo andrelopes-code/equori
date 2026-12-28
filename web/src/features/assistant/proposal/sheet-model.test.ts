@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { components } from "@/api/schema.gen";
 import {
+  deadlineText,
   defaultMarks,
   sessionProposals,
   sheetModel,
@@ -25,6 +26,19 @@ describe("sessionProposals", () => {
     expect(sessionProposals([answer], { p1: { proposal: answer } })[0]).toBe(
       answer,
     );
+  });
+});
+
+describe("deadlineText", () => {
+  it("names the weekday only when the deadline falls on another day", () => {
+    const at = new Date(2026, 9, 23, 10, 20);
+    const open = { ...p("p1", "pending"), expires_at: at.toISOString() };
+
+    const sameDay = new Date(2026, 9, 23, 9, 0).getTime();
+    const dayBefore = new Date(2026, 9, 22, 10, 20).getTime();
+
+    expect(deadlineText(open, sameDay, "pt-BR")).toBe("10:20");
+    expect(deadlineText(open, dayBefore, "pt-BR")).toMatch(/^sex\.?,? 10:20$/);
   });
 });
 

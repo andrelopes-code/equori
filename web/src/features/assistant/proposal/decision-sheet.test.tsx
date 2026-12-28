@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type { components } from "@/api/schema.gen";
 import { MessageItem } from "@/features/assistant/message/message-item";
@@ -260,6 +260,12 @@ describe("DecisionSheet", () => {
 
   // Spec 2026-11-15 section 4 (Header).
   it("shows the deadline once", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2099-10-23T10:15:00Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
     renderAnswer(
       [
         { ...pending, expires_at: "2099-10-23T10:30:00Z" },

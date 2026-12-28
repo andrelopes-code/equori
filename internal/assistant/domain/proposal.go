@@ -24,7 +24,12 @@ const (
 	ProposalReplaced  ProposalStatus = "replaced"
 )
 
-const ProposalTTL = 15 * time.Minute
+// Lifetimes of a proposal. One whose preview has a basis goes stale when the data it depends on
+// changes, so it waits longer than one nothing invalidates (quality design 2026-12-28, AQ4).
+const (
+	ProposalTTL        = 15 * time.Minute
+	GuardedProposalTTL = 24 * time.Hour
+)
 
 // Proposal is a write the assistant asks the user to confirm. MessageID is uuid.Nil until attached and
 // DecidedAt is zero until decided.
