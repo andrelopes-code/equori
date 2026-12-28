@@ -267,6 +267,14 @@ func (t Transaction) SettlementDate() time.Time {
 	return t.Date
 }
 
+// HasReconciled reports whether a posting of t is reconciled.
+func (t Transaction) HasReconciled() bool {
+	return slices.ContainsFunc(
+		t.Postings,
+		func(p Posting) bool { return p.Status == StatusReconciled },
+	)
+}
+
 // HasInstallments reports whether a posting of t belongs to an installment plan.
 func (t Transaction) HasInstallments() bool {
 	return slices.ContainsFunc(t.Postings, func(p Posting) bool { return p.Installment != nil })
@@ -345,10 +353,8 @@ func (t Transaction) checkMutable() error {
 		return ErrVoided
 	}
 
-	for _, p := range t.Postings {
-		if p.Status == StatusReconciled {
-			return ErrReconciled
-		}
+	if t.HasReconciled() {
+		return ErrReconciled
 	}
 
 	return nil

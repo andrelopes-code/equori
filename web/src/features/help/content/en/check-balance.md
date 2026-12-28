@@ -33,4 +33,4 @@ The tab also lists the **transactions without confirmation**: the ones that do n
 
 ## Correct a reconciled transaction
 
-A reconciled transaction cannot be changed. To correct it, choose **Unlock reconciliation** in the account's menu and enter the date to unlock from. The reconciliations from that date are deleted, and the transactions can be corrected again.
+The category, payee, description and tags of a reconciled transaction change at any time, and the account stays reconciled. To change its date, amount or accounts, choose **Unlock reconciliation** in the account's menu and enter the date to unlock from. The reconciliations from that date are deleted, and the transactions can be corrected again.

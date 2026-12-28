@@ -1,6 +1,6 @@
 A **Balance assertion** records the balance your bank reports for an account at a date. When equori's balance matches, the account is reconciled up to that date: its postings become reconciled. When it differs, the **Difference** stays open until you record the missing transactions, post it as yield, or post it as an adjustment.
 
-**Reconciliation** of a card statement confirms the amount due the bank charges. Unlocking returns reconciled postings from a date to cleared so you can correct them.
+**Reconciliation** of a card statement confirms the amount due the bank charges. The category, payee, description and tags of a reconciled transaction change at any time, on the transaction, in its correction or in the list, and the account stays reconciled. Its date, amount and accounts are locked: unlocking returns reconciled postings from a date to cleared so you can correct them.
 
 Reconcile on the Account screen; statements on Statement. While the institution's balance is typed, the form shows the settled balance of equori at the date, the difference and whether it becomes yield, reconciles the account or stays open. On the Account screen, a selection of transactions without confirmation is voided in one step with one reason.
 

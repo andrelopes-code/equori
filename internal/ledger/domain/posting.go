@@ -287,6 +287,13 @@ func (t Transaction) CorrectDetails(next Transaction, expectedVersion int) (Tran
 			" of installment transactions change through refunds, cancellation or anticipation")
 	}
 
+	t.Version++
+
+	return t.withDetails(next)
+}
+
+// withDetails returns t with the description, payee and tags of next.
+func (t Transaction) withDetails(next Transaction) (Transaction, error) {
 	t.Description = strings.TrimSpace(next.Description)
 	if utf8.RuneCountInString(t.Description) > maxTextLength {
 		return Transaction{}, invalid("description", "must have at most 500 characters")
@@ -298,7 +305,6 @@ func (t Transaction) CorrectDetails(next Transaction, expectedVersion int) (Tran
 	}
 
 	t.PayeeID, t.Tags = next.PayeeID, tags
-	t.Version++
 
 	return t, nil
 }

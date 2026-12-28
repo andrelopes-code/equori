@@ -89,6 +89,11 @@ func planCorrect(
 		return p, nil
 	}
 
+	accounts, _, err := allAccounts(ctx, svc, booksID)
+	if err != nil || p.current.KeepsAccountSide(p.next, accounts) {
+		return p, err
+	}
+
 	return p, correctable(p.current)
 }
 

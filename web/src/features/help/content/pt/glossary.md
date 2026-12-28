@@ -12,7 +12,7 @@ Os termos que aparecem nas telas do equori, em ordem alfabética.
 
 **Conferência de saldo**: a comparação do saldo do equori com o saldo que a instituição mostra. Veja [Conferir o saldo de uma conta](/help/check-balance).
 
-**Conferido**: situação de uma transação incluída numa conferência de saldo que bateu. Ela só muda depois de reabrir a conferência.
+**Conferido**: situação de uma transação incluída numa conferência de saldo que bateu. A data, o valor e as contas dela só mudam depois de reabrir a conferência.
 
 **Custo médio**: o preço médio pago por unidade de um investimento, somando todas as compras.
 

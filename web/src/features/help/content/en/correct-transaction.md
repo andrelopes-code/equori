@@ -21,7 +21,7 @@ A transaction recorded wrong is corrected, and a transaction that should not exi
 
 A correction creates a new version of the transaction. The earlier version stays in the **History** of the transaction, with the reason. Once saved, the notice **Correction saved** shows and the page of the transaction opens.
 
-A reconciled transaction cannot be corrected: see [Check an account's balance](/help/check-balance).
+A reconciled transaction takes another category, payee, description and tags. Its date, amount and accounts are locked: see [Check an account's balance](/help/check-balance).
 
 ## Void a transaction
 

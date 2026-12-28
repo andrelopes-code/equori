@@ -21,7 +21,7 @@ Uma transação registrada errada é corrigida, e uma transação que não devia
 
 A correção cria uma nova versão da transação. A versão anterior fica no **Histórico** da transação, com o motivo. Depois de salvar, o aviso **Correção salva** aparece e a página da transação abre.
 
-Uma transação conferida não pode ser corrigida: veja [Conferir o saldo de uma conta](/help/check-balance).
+Uma transação conferida aceita outra categoria, favorecido, descrição e tags. A data, o valor e as contas dela ficam travados: veja [Conferir o saldo de uma conta](/help/check-balance).
 
 ## Anular uma transação
 

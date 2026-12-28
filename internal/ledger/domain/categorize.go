@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -51,6 +52,7 @@ func (t Transaction) CategoryState(accounts map[uuid.UUID]Account) CategoryState
 type CategoryPart struct {
 	AccountID uuid.UUID
 	Amount    money.Money
+	Memo      string
 }
 
 // Categorization changes the category side of a transaction (P5 amendment A18).
@@ -142,6 +144,47 @@ func (t Transaction) ReassignCategory(from uuid.UUID, into Account) (Transaction
 	return t, nil
 }
 
+// KeepsAccountSide reports whether next keeps the date, the links and every posting of t outside
+// its categories, and carries no investment detail, so it changes at most the category postings,
+// the description, the payee and the tags (A281 TD5).
+func (t Transaction) KeepsAccountSide(next Transaction, accounts map[uuid.UUID]Account) bool {
+	if t.Trade != nil || t.Income != nil || t.CorporateAction != nil {
+		return false
+	}
+
+	category := func(p Posting) bool { return accounts[p.AccountID].IsCategory() }
+	t.Postings = slices.DeleteFunc(slices.Clone(t.Postings), category)
+	next.Postings = slices.DeleteFunc(slices.Clone(next.Postings), category)
+
+	return t.KeepsEntries(next)
+}
+
+// CorrectCategories returns the next version of t with the category postings, the description,
+// the payee and the tags of next. The other postings keep their rows, so a reconciled one keeps
+// its status (A281 TD5).
+func (t Transaction) CorrectCategories(
+	next Transaction,
+	expectedVersion int,
+	accounts map[uuid.UUID]Account,
+) (Transaction, error) {
+	parts := []CategoryPart{}
+	for _, p := range next.Postings {
+		if accounts[p.AccountID].IsCategory() {
+			parts = append(parts, CategoryPart{p.AccountID, p.Amount, p.Memo})
+		}
+	}
+
+	corrected, err := t.Categorize(
+		Categorization{ExpectedVersion: expectedVersion, Parts: parts},
+		accounts,
+	)
+	if err != nil {
+		return Transaction{}, err
+	}
+
+	return corrected.withDetails(next)
+}
+
 func categoryPostings(
 	t Transaction,
 	replaced []Posting,
@@ -224,6 +267,8 @@ func categoryPosting(
 		return Posting{}, invalid(field("amount"), "must be in the currency "+string(instrument))
 	case part.Amount.IsZero():
 		return Posting{}, invalid(field("amount"), "must not be zero")
+	case utf8.RuneCountInString(part.Memo) > maxTextLength:
+		return Posting{}, invalid(field("memo"), "must have at most 500 characters")
 	}
 
 	return Posting{
@@ -231,6 +276,7 @@ func categoryPosting(
 		Amount:    part.Amount,
 		Weight:    part.Amount,
 		Status:    defaultPostStatus,
+		Memo:      part.Memo,
 	}, nil
 }
 

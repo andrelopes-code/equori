@@ -42,7 +42,7 @@ The terms on equori's screens, in alphabetical order.
 
 **Pending**: the state of a transaction the institution has not confirmed yet, such as a card purchase that was only authorized.
 
-**Reconciled**: the state of a transaction included in a balance check that matched. It changes only after the reconciliation is unlocked.
+**Reconciled**: the state of a transaction included in a balance check that matched. Its date, amount and accounts change only after the reconciliation is unlocked.
 
 **Reconciliation**: the comparison of equori's balance with the balance the institution shows. See [Check an account's balance](/help/check-balance).
 

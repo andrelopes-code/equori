@@ -130,18 +130,25 @@ func (s *Service) applyCorrection(
 	reason string,
 	rebuilt []uuid.UUID,
 ) error {
+	var corrected domain.Transaction
 	var err error
-	if prev.HasInstallments() {
+	switch {
+	case prev.HasReconciled() && prev.KeepsAccountSide(next, accounts):
+		// The account side keeps its rows and its status (A281 TD5).
+		corrected, err = prev.CorrectCategories(next, expectedVersion, accounts)
+	case prev.HasInstallments():
 		// The postings keep their rows: the plan and the statements stay as they are.
-		var corrected domain.Transaction
-		if corrected, err = prev.CorrectDetails(next, expectedVersion); err == nil {
-			err = r.ReplaceCategoryPostings(ctx, prev, corrected, reason)
-		}
-	} else {
+		corrected, err = prev.CorrectDetails(next, expectedVersion)
+	default:
 		_, err = s.correct(ctx, r, prev, next, expectedVersion, accounts, reason, rebuilt)
+		return err
 	}
 
-	return err
+	if err != nil {
+		return err
+	}
+
+	return r.ReplaceCategoryPostings(ctx, prev, corrected, reason)
 }
 
 // publishCorrected reloads the stored transaction and publishes its correction.

@@ -33,4 +33,4 @@ A aba também lista as **transações sem confirmação**: as que não aparecem 
 
 ## Corrigir uma transação já conferida
 
-Uma transação conferida não pode ser alterada. Para corrigi-la, escolha **Reabrir conferência** no menu da conta e informe a partir de que data. As conferências desde essa data são apagadas, e as transações voltam a poder ser corrigidas.
+A categoria, o favorecido, a descrição e as tags de uma transação conferida mudam a qualquer momento, e a conta continua conferida. Para alterar a data, o valor ou as contas, escolha **Reabrir conferência** no menu da conta e informe a partir de que data. As conferências desde essa data são apagadas, e as transações voltam a poder ser corrigidas.
