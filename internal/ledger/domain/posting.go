@@ -250,7 +250,7 @@ func (t Transaction) KeepsEntries(next Transaction) bool {
 		return false
 	}
 
-	return slices.EqualFunc(t.Postings, next.Postings, keepsPosting)
+	return samePostings(t.Postings, next.Postings, keepsPosting)
 }
 
 // CorrectDetails returns the next version of t with the description, payee and tags of next.
@@ -274,7 +274,7 @@ func (t Transaction) CorrectDetails(next Transaction, expectedVersion int) (Tran
 	same := func(a, b Posting) bool {
 		return a.AccountID == b.AccountID && a.Amount == b.Amount && a.Memo == b.Memo
 	}
-	if !slices.EqualFunc(t.Postings, next.Postings, same) {
+	if !samePostings(t.Postings, next.Postings, same) {
 		blocked = append(blocked, "postings")
 	}
 
@@ -307,6 +307,26 @@ func (t Transaction) withDetails(next Transaction) (Transaction, error) {
 	t.PayeeID, t.Tags = next.PayeeID, tags
 
 	return t, nil
+}
+
+// samePostings reports whether each posting of cur has its own match in next, in any order: a form
+// sends the source of a transfer first, whatever the stored order.
+func samePostings(cur, next []Posting, same func(cur, next Posting) bool) bool {
+	if len(cur) != len(next) {
+		return false
+	}
+
+	left := slices.Clone(next)
+	for _, c := range cur {
+		i := slices.IndexFunc(left, func(n Posting) bool { return same(c, n) })
+		if i < 0 {
+			return false
+		}
+
+		left = slices.Delete(left, i, i+1)
+	}
+
+	return true
 }
 
 // keepsPosting reports whether next asks for no change of the stored posting cur.

@@ -25,6 +25,7 @@ A description, a payee or a tag changes no posting. The balances, the positions,
 - S799 (TD3): `get_transaction` of a buy of 150 MXRF11 at 10.05 with fees 4.90 on 2026-10-05 returns `trade` with settlement date 2026-10-07; the reconciled expense returns `reconciled` on its checking posting only.
 - S819 (TD5): the expense of 120.00 reconciled on 2026-10-31 takes, in one correction, a payee, a tag, a description and the categories Restaurant 70.00 and Transport 50.00: version 2, the checking posting keeps its row and stays reconciled, the account stays reconciled at 2026-10-31.
 - S820 (TD5): a correction of that expense that also changes its date, its amount or its account is refused whole with `posting_reconciled`; the transaction stays at version 1.
+- S821 (TD1, TD5): the postings are compared in any order. A reconciled transfer takes a new description when the correction lists its source first and the stored transaction lists its destination first.
 
 ## 4. Cross-cutting questions
 
@@ -39,4 +40,4 @@ A description, a payee or a tag changes no posting. The balances, the positions,
 | D4, D5 | Do not apply. |
 | Surfaces | The assistant tools `change_transaction`, `void_transaction`, `get_transaction`, `search_transactions`, `record_brokerage_note`, and `PUT /transactions/{id}`, which shares `CorrectTransaction`. |
 | Amendment A281 | TD5 changes no answer above, except R5: the text of `problem.posting_reconciled` names what stays locked, in en and pt-BR. |
-| Tests | `TestCorrectCategoriesOfReconciledTransaction`, `TestChangeTransactionCategoryOfReconciled` (S819), `TestCorrectReconciledTransactionRefused` (S820) in `internal/ledger/reconciled_correction_test.go`. `TestChangeTransactionCorrectsDetailsOfAnyTransaction` (S797), `TestChangeTransactionRefusedAtPreview` (S798), `TestGetTransactionShowsOrderAndReconciled` (S799) in `internal/ledger/change_tool_test.go`. |
+| Tests | `TestCorrectCategoriesOfReconciledTransaction`, `TestChangeTransactionCategoryOfReconciled` (S819), `TestCorrectReconciledTransactionRefused` (S820), `TestCorrectDetailsOfReconciledTransfer` (S821) in `internal/ledger/reconciled_correction_test.go`. `TestChangeTransactionCorrectsDetailsOfAnyTransaction` (S797), `TestChangeTransactionRefusedAtPreview` (S798), `TestGetTransactionShowsOrderAndReconciled` (S799) in `internal/ledger/change_tool_test.go`. |

@@ -2,6 +2,7 @@ package ledger_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/andrelopes-code/equori/internal/apitest"
@@ -91,6 +92,38 @@ func TestChangeTransactionCategoryOfReconciled(t *testing.T) {
 	if len(got.Postings) != 2 || got.Postings[0].Status != "reconciled" ||
 		got.Postings[1].AccountID != f.restaurant {
 		t.Errorf("postings = %+v", got.Postings)
+	}
+}
+
+// S821 (A281 TD5): the correction form sends the source of a transfer first whatever the stored
+// order, so a new description of a reconciled transfer applies in either order.
+func TestCorrectDetailsOfReconciledTransfer(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, apitest.Today("2026-11-05"))
+	id := f.h.Record(
+		"2026-10-15",
+		apitest.Posting(f.checking, 10000),
+		apitest.Posting(f.wallet, -10000),
+	)
+
+	if r := assertBalance(f.h, f.checking, "2026-10-31", 10000); r.Status != http.StatusCreated {
+		t.Fatalf("assertion status %d: %s", r.Status, r.Body)
+	}
+
+	before := f.h.Transaction(id)
+	body := reconciledCorrection(
+		"2026-10-15",
+		apitest.Posting(f.wallet, -10000),
+		apitest.Posting(f.checking, 10000),
+	)
+	body["description"] = "Cash deposit"
+
+	f.h.MustDo(http.MethodPut, "/api/v1/transactions/"+id, body, http.StatusOK, nil)
+
+	after := f.h.Transaction(id)
+	if after.Version != 2 || after.Description != "Cash deposit" ||
+		!slices.Equal(after.Postings, before.Postings) {
+		t.Errorf("before %+v, after %+v", before, after)
 	}
 }
 
