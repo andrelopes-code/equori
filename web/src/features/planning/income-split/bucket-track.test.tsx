@@ -98,9 +98,13 @@ describe("Income split in Track", () => {
         name: "Needs: R$3,200.00 against a target of R$3,000.00",
       }),
     ).toBeInTheDocument();
-    // Planning coherence A258: each target states its base.
+    // Planning coherence A258: each target states its base; budget corrections BC6: and whether it
+    // is a maximum or a minimum.
     expect(
-      screen.getByText("target R$3,000.00 · 60.0% of R$5,000.00"),
+      screen.getByText("at most R$3,000.00 · 60.0% of R$5,000.00"),
+    ).toBeVisible();
+    expect(
+      screen.getByText("at least R$2,000.00 · 40.0% of R$5,000.00"),
     ).toBeVisible();
 
     // Section 6: the month as one strip that sums to the income received.
@@ -246,6 +250,8 @@ describe("Income split in Track", () => {
     await renderApp(october, {
       fetch: budgetApi({
         "GET /api/v1/budget-buckets/history": () => json(200, open),
+        "GET /api/v1/budget-buckets/entries": () =>
+          json(200, { currency: "BRL", total: money(100), entries: [] }),
         "GET /api/v1/budget-plan": () =>
           json(200, budgetPlan("2026-10", { reference: money(480000) })),
       }),
@@ -259,10 +265,21 @@ describe("Income split in Track", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.getByText("In October, no bucket passed its target so far."),
+      screen.getByText(
+        "In October, no bucket passed its maximum; 1 is still below its minimum.",
+      ),
     ).toBeVisible();
     expect(screen.getByText("in progress")).toBeVisible();
     expect(screen.getAllByLabelText("Oct: in progress")).toHaveLength(2);
+
+    // Budget corrections BC7: what is still to reach is no missed target in the panel either.
+    await userEvent.click(screen.getByRole("button", { name: "Freedom" }));
+    const drawer = await screen.findByRole("dialog");
+    expect(
+      (await within(drawer).findByText("R$1,919.00 to go")).getAttribute(
+        "data-tone",
+      ),
+    ).not.toBe("danger");
   });
 
   it("states the version of the month on screen", async () => {

@@ -88,7 +88,7 @@ export function BucketTrackRow({
         })}
         real={row.cell.counted}
         target={row.target}
-        missed={missed}
+        state={row.gauge}
       />
 
       <div className={styles.endStack}>

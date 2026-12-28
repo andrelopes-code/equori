@@ -100,7 +100,16 @@
     background: var(--slotted-tone-accent-solid);
   }
 
-  .fill[data-missed] {
+  .fill[data-state="open"] {
+    border: 1px solid var(--slotted-tone-accent-solid);
+    background: color-mix(
+      in oklch,
+      var(--slotted-tone-accent-solid) 25%,
+      transparent
+    );
+  }
+
+  .fill[data-state="missed"] {
     background: repeating-linear-gradient(
       135deg,
       var(--slotted-tone-danger-solid) 0 6px,
@@ -229,7 +238,11 @@
       background: CanvasText;
     }
 
-    .fill[data-missed] {
+    .fill[data-state="open"] {
+      background: Canvas;
+    }
+
+    .fill[data-state="missed"] {
       background: repeating-linear-gradient(
         135deg,
         CanvasText 0 6px,

@@ -72,7 +72,7 @@ func TestS801OpenMonth(t *testing.T) {
 			Buckets []struct {
 				Name   string     `json:"name"`
 				Target toolAmount `json:"target"`
-				Kept   bool       `json:"kept"`
+				Kept   *bool      `json:"kept"`
 			} `json:"buckets"`
 		} `json:"split"`
 	}
@@ -85,14 +85,16 @@ func TestS801OpenMonth(t *testing.T) {
 	)
 
 	nov, dec := out.Split[4], out.Split[5]
-	if nov.Open || nov.Buckets[1].Kept {
+	if nov.Open || nov.Buckets[1].Kept == nil || *nov.Buckets[1].Kept {
 		t.Errorf("november split = %+v, want closed with Fun missed", nov)
 	}
 
-	if !dec.Open || dec.Buckets[0].Target.Amount != "2500.00" || !dec.Buckets[0].Kept ||
-		dec.Buckets[1].Target.Amount != "1500.00" || dec.Buckets[1].Kept ||
-		!dec.Buckets[2].Kept {
-		t.Errorf("december split = %+v, want open: Fun missed, Needs and Freedom not yet", dec)
+	// Freedom has a minimum the month can still reach: no verdict (budget corrections BC9).
+	needs, funny, freedom := dec.Buckets[0], dec.Buckets[1], dec.Buckets[2]
+	if !dec.Open || needs.Target.Amount != "2500.00" || needs.Kept == nil || !*needs.Kept ||
+		funny.Target.Amount != "1500.00" || funny.Kept == nil || *funny.Kept ||
+		freedom.Kept != nil {
+		t.Errorf("december split = %+v, want open: Needs kept, Fun missed, Freedom open", dec)
 	}
 }
 
@@ -143,7 +145,7 @@ func TestS811MonthAheadIsOpen(t *testing.T) {
 			Open    bool `json:"open"`
 			Buckets []struct {
 				Target toolAmount `json:"target"`
-				Kept   bool       `json:"kept"`
+				Kept   *bool      `json:"kept"`
 			} `json:"buckets"`
 		} `json:"split"`
 	}
@@ -157,7 +159,7 @@ func TestS811MonthAheadIsOpen(t *testing.T) {
 
 	jan := out.Split[5]
 	if !jan.Open || jan.Buckets[0].Target.Amount != "4000.00" ||
-		jan.Buckets[1].Target.Amount != "1000.00" || !jan.Buckets[1].Kept {
+		jan.Buckets[1].Target.Amount != "1000.00" || jan.Buckets[1].Kept != nil {
 		t.Errorf("january split = %+v, want open, targets of 5000.00, Freedom not missed", jan)
 	}
 }

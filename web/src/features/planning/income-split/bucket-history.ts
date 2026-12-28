@@ -8,13 +8,6 @@ type History = components["schemas"]["BudgetBucketHistory"];
 type Method = History["methods"][number];
 type Entry = History["months"][number];
 
-const targetKeys: Record<BucketMeasure, MessageKey> = {
-  ceiling: "track.target",
-  floor: "track.targetFloor",
-  savings: "track.targetSavings",
-  goals: "track.targetGoals",
-};
-
 export type TrackStatus =
   | { kind: "left" | "over"; amount: number }
   | { kind: "saved" | "short"; amount: number }
@@ -41,6 +34,10 @@ export interface TrackCell {
   changed: boolean;
 }
 
+// How the gauge is drawn: kept while the counted amount meets the target, open while a month in
+// progress is below a minimum it can still reach, missed otherwise (budget corrections BC7).
+export type TrackGauge = "kept" | "open" | "missed";
+
 export interface TrackRow {
   id: string;
   name: string;
@@ -50,6 +47,7 @@ export interface TrackRow {
   real: number;
   // The cell of the month on screen, with the figures of its verdict.
   cell: TrackCell;
+  gauge: TrackGauge;
   // The real amount as basis points of the base; undefined without income.
   shareBp: number | undefined;
   status: TrackStatus | undefined;
@@ -114,6 +112,7 @@ export function trackMonth(
       target: cell.target,
       real: cell.real,
       cell,
+      gauge: gaugeOf(measureOf(b), cell),
       shareBp: base > 0 ? Math.round((cell.real * 10000) / base) : undefined,
       status: cellStatus(measureOf(b), cell),
       months,
@@ -188,10 +187,21 @@ function monthCell(
   };
 }
 
-// The line under a bucket's name: its target share and what the bucket draws besides its
-// categories.
+// The line under a bucket's name: a ceiling states a maximum, any other measure a minimum (budget
+// corrections BC6).
 export function targetKey(measure: BucketMeasure): MessageKey {
-  return targetKeys[measure];
+  return measure === "ceiling" ? "track.target" : "track.targetFloor";
+}
+
+function gaugeOf(measure: BucketMeasure, cell: TrackCell): TrackGauge {
+  if (cell.kept === false) return "missed";
+
+  const below =
+    measure !== "ceiling" &&
+    cell.target !== undefined &&
+    cell.counted < cell.target;
+
+  return below ? "open" : "kept";
 }
 
 // A ceiling bucket keeps its target with its counted amount at or below it; any other at or
@@ -312,15 +322,22 @@ export type TrackVerdict =
         | "track.verdict.noIncome"
         | "track.verdict.kept"
         | "track.verdict.open"
+        | "track.verdict.openBelowOne"
         | "track.verdict.one";
     }
-  | { key: "track.verdict.missed"; count: number };
+  | { key: "track.verdict.missed" | "track.verdict.openBelow"; count: number };
 
 // The sentence that answers the month before any figure.
 export function trackVerdict(track: TrackMonth): TrackVerdict {
   if (track.missed === undefined) return { key: "track.verdict.noIncome" };
-  if (track.missed === 0)
-    return { key: track.open ? "track.verdict.open" : "track.verdict.kept" };
   if (track.missed === 1) return { key: "track.verdict.one" };
-  return { key: "track.verdict.missed", count: track.missed };
+  if (track.missed > 1)
+    return { key: "track.verdict.missed", count: track.missed };
+  if (!track.open) return { key: "track.verdict.kept" };
+
+  const below = track.rows.filter((r) => r.gauge === "open").length;
+  if (below === 0) return { key: "track.verdict.open" };
+  if (below === 1) return { key: "track.verdict.openBelowOne" };
+
+  return { key: "track.verdict.openBelow", count: below };
 }

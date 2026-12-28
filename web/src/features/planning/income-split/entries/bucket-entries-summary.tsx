@@ -29,10 +29,7 @@ export function BucketEntriesSummary({
     measure === undefined || cell === undefined
       ? undefined
       : cellStatus(measure, cell);
-  const missed =
-    status?.kind === "over" ||
-    status?.kind === "short" ||
-    status?.kind === "toGo";
+  const missed = cell?.kept === false;
 
   return (
     <div>

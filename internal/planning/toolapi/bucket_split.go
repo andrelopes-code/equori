@@ -30,16 +30,17 @@ type splitMonth struct {
 // splitBucket holds the figures of a bucket in a month. Covered is the spending the accumulated
 // balance of rollover budgets paid and GoalPaid the spending a goal paid: a ceiling bucket is
 // judged on real less both. Deposited and Withdrawn belong to the bucket that takes goals, judged
-// on Deposited (planning coherence A254). Each is absent at zero.
+// on Deposited (planning coherence A254). Each is absent at zero. Kept is absent while an open
+// month is below a minimum it can still reach (budget corrections BC9).
 type splitBucket struct {
-	Name      string     `json:"name"`
-	Target    tool.Money `json:"target"`
-	Real      tool.Money `json:"real"`
-	Covered   tool.Money `json:"covered,omitzero"`
-	GoalPaid  tool.Money `json:"goal_paid,omitzero"`
-	Deposited tool.Money `json:"deposited,omitzero"`
-	Withdrawn tool.Money `json:"withdrawn,omitzero"`
-	Kept      bool       `json:"kept"               jsonschema:"in the open month: no ceiling passed so far"`
+	Name      string            `json:"name"`
+	Target    tool.Money        `json:"target"`
+	Real      tool.Money        `json:"real"`
+	Covered   tool.Money        `json:"covered,omitzero"`
+	GoalPaid  tool.Money        `json:"goal_paid,omitzero"`
+	Deposited tool.Money        `json:"deposited,omitzero"`
+	Withdrawn tool.Money        `json:"withdrawn,omitzero"`
+	Kept      tool.OptionalBool `json:"kept,omitzero"      jsonschema:"absent while an open month is below a minimum"`
 }
 
 // splitMonths returns the income split of month and the five before, each month read through the
@@ -146,12 +147,10 @@ func methodBuckets(methods []domain.Method, from time.Time) []domain.Bucket {
 	return nil
 }
 
-// keptOf is the verdict of a bucket in a month: final in a closed month; in an open month, false
-// only for a ceiling past its target.
-func keptOf(b domain.Bucket, open bool, v domain.Verdict, target int64) bool {
-	if open {
-		return !domain.MissedSoFar(b, v, target)
-	}
+// keptOf is the verdict of a bucket in a month; not set while an open month is below a minimum.
+func keptOf(b domain.Bucket, open bool, v domain.Verdict, target int64) tool.OptionalBool {
+	kept := domain.KeptTarget(b, v, target)
+	undecided := !kept && open && !domain.MissedSoFar(b, v, target)
 
-	return domain.KeptTarget(b, v, target)
+	return tool.OptionalBool{B: kept, Set: !undecided}
 }

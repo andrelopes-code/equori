@@ -2340,14 +2340,13 @@
                     },
                     "kept": {
                       "type": "boolean",
-                      "description": "in the open month: no ceiling passed so far"
+                      "description": "absent while an open month is below a minimum"
                     }
                   },
                   "required": [
                     "name",
                     "target",
-                    "real",
-                    "kept"
+                    "real"
                   ],
                   "additionalProperties": false
                 }

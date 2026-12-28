@@ -126,6 +126,8 @@ describe("trackMonth", () => {
     expect(november?.status).toEqual({ kind: "toGo", amount: 30000 });
     expect(november?.months[5]?.state).toBe("missed");
     expect(targetKey(october?.measure ?? "ceiling")).toBe("track.targetFloor");
+    expect(targetKey("savings")).toBe("track.targetFloor");
+    expect(targetKey("ceiling")).toBe("track.target");
   });
 
   it("gives no target and no verdict without income", () => {
@@ -169,12 +171,37 @@ describe("trackMonth open month", () => {
     expect(got.rows[0]?.shareBp).toBe(7000);
   });
 
-  it("reads a month in progress with no ceiling passed", () => {
-    const got = trackMonth(open(20000, 100), "2026-11", "2026-06");
+  // Budget corrections BC7: a minimum still to reach is not drawn as a target met.
+  it.each([
+    ["below its minimum", 20000, 100, ["kept", "open"]],
+    ["at its minimum", 20000, 40000, ["kept", "kept"]],
+    ["with a ceiling passed", 70000, 100, ["missed", "open"]],
+  ])("draws the gauges of a month in progress %s", (_, needs, free, want) => {
+    const got = trackMonth(open(needs, free), "2026-11", "2026-06");
 
-    expect(got.missed).toBe(0);
-    expect(got.rows[0]?.cell.state).toBe("open");
-    expect(trackVerdict(got)).toEqual({ key: "track.verdict.open" });
+    expect(got.rows.map((r) => r.gauge)).toEqual(want);
+  });
+
+  it("draws a closed month below its minimum as missed", () => {
+    const got = trackMonth(history, "2026-07", "2026-06");
+
+    expect(got.rows.map((r) => r.gauge)).toEqual(["missed", "missed"]);
+  });
+
+  it("counts the minimums a month in progress has not reached", () => {
+    const short = trackMonth(open(20000, 100), "2026-11", "2026-06");
+    const reached = trackMonth(open(20000, 40000), "2026-11", "2026-06");
+    const [needs, free] = short.rows;
+
+    expect(short.missed).toBe(0);
+    expect(short.rows[0]?.cell.state).toBe("open");
+    expect(trackVerdict(short)).toEqual({ key: "track.verdict.openBelowOne" });
+    expect(trackVerdict(reached)).toEqual({ key: "track.verdict.open" });
+    if (needs === undefined || free === undefined) throw new Error("no rows");
+    expect(trackVerdict({ ...short, rows: [needs, free, free] })).toEqual({
+      key: "track.verdict.openBelow",
+      count: 2,
+    });
   });
 });
 

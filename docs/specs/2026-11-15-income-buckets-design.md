@@ -72,6 +72,8 @@ Amended on 2026-12-02 (S801). The month of today is **open**: it has received on
 
 Amended on 2026-12-27 (S811). A month after the month of today is **open** too, with the same base and verdicts. Income recorded ahead, such as the part of a vacation advance moved to the month it pays, is only part of what that month receives. On 2026-12-27 the January of a book held 1,443.98 of such income against a reference of 2,868.90, and a bucket of 45% read a target of 649.79 instead of 1,291.00, already missed.
 
+Amended on 2026-12-28 (A280, BC6 to BC9, `docs/specs/2026-12-28-budget-corrections-design.md`). Track states a ceiling as a maximum and every other target as a minimum, and draws a bucket of an open month below its minimum as in progress, not as a target kept. `kept` of the assistant is absent for it.
+
 ### A234 Floor buckets and the goals bucket
 
 A bucket marked `at_least` keeps its target when its real amount reaches it; any other bucket keeps it at or below it, and the bucket that takes savings is always a floor. At most one bucket `takes_goals`, never the one that takes savings. Its real amount adds, per month, what went into the goals' accounts and their sub-accounts from the book's other asset and liability accounts in the base currency: the negated sum of those accounts' postings in the non-voided transactions that touch a goal account. Yields and price changes post from income or nothing and do not count; a withdrawal counts against its month. A deposit into a goal account is not in the savings set, so it counts once. Migration 00102 adds `at_least` and `takes_goals` with a check and a unique partial index; archive version 18 writes both as false into older bucket rows.

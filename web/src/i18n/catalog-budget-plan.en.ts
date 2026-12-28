@@ -85,7 +85,6 @@ export const budgetPlanEn = {
   "plan.discardTitleOne": "Discard 1 change?",
   "plan.discardBody": "The changes to the plan of {month} are lost.",
   "plan.keepEditing": "Keep editing",
-  "plan.pastMonth": "Past months are read-only.",
   "plan.privacy": "Show amounts to edit the plan.",
   "plan.showAmounts": "Show amounts",
   "plan.review":
@@ -172,7 +171,11 @@ export const budgetPlanEn = {
     "In {month}, {count} of {total} buckets missed their target.",
   "track.verdict.one": "In {month}, 1 of {total} buckets missed its target.",
   "track.verdict.kept": "In {month}, every bucket kept to its target.",
-  "track.verdict.open": "In {month}, no bucket passed its target so far.",
+  "track.verdict.open": "In {month}, no bucket passed its maximum so far.",
+  "track.verdict.openBelowOne":
+    "In {month}, no bucket passed its maximum; 1 is still below its minimum.",
+  "track.verdict.openBelow":
+    "In {month}, no bucket passed its maximum; {count} are still below their minimum.",
   "track.verdict.noIncome":
     "No income came in {month}: the targets depend on it.",
   "track.received": "{amount} came in.",
@@ -181,8 +184,7 @@ export const budgetPlanEn = {
     "{received} came in so far; the targets use the income of the plan, {reference}.",
   "track.referenceDiffers":
     "{received} came in; the plan of the month counted on {reference}.",
-  "track.target": "target {amount} · {share} of {received}",
-  "track.targetSavings": "target {amount} · {share} of {received}",
+  "track.target": "at most {amount} · {share} of {received}",
   "track.left": "{amount} left",
   "track.over": "{amount} over",
   "track.saved": "{amount} saved",
@@ -266,7 +268,6 @@ export const budgetPlanEn = {
   "buckets.legend.follows": "Follows the parent category",
   "buckets.legend.more": "Subcategories in another bucket",
   "track.targetFloor": "at least {amount} · {share} of {received}",
-  "track.targetGoals": "at least {amount} · {share} of {received}",
   "track.reached": "{amount} reached",
   "track.toGo": "{amount} to go",
   "buckets.withGoals": "with goal deposits",
