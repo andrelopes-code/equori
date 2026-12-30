@@ -40,29 +40,32 @@ function api(
       sent.push({ route, body });
       return answer(body);
     };
+  // The page of the account reads it again: it answers what was created, since a card's page
+  // stands at another address.
+  let created: object = {
+    id: createdID,
+    name: "Itaú Visa",
+    class: "liability",
+    kind: "credit_card",
+    currency: "BRL",
+    opened_on: "2026-10-17",
+    yield_mode: "none",
+  };
   return fakeApi(
     accountRoutes({
-      "POST /api/v1/accounts": record("POST /accounts", (body) =>
-        json(201, {
+      "POST /api/v1/accounts": record("POST /accounts", (body) => {
+        created = {
           ...(body as object),
           id: createdID,
           yield_mode: "none",
           opened_on: "2026-10-17",
-        }),
-      ),
+        };
+        return json(201, created);
+      }),
       "POST /api/v1/institutions": record("POST /institutions", (body) =>
         json(201, { ...(body as object), id: newInstitutionID }),
       ),
-      [`GET /api/v1/accounts/${createdID}`]: () =>
-        json(200, {
-          id: createdID,
-          name: "Itaú Visa",
-          class: "liability",
-          kind: "credit_card",
-          currency: "BRL",
-          opened_on: "2026-10-17",
-          yield_mode: "none",
-        }),
+      [`GET /api/v1/accounts/${createdID}`]: () => json(200, created),
       [`POST /api/v1/accounts/${createdID}/billing-cycle-rules`]: record(
         "rule",
         () => problem(503, "server_busy"),
