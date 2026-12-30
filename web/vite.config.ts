@@ -7,19 +7,6 @@ import { configDefaults } from "vitest/config";
 // eslint-disable-next-line no-restricted-imports
 import { skipEqualValues } from "./src/features/spreadsheets/editor/univer-equal-values.ts";
 
-// @slotted/react 0.1.0-beta.2 bundles a CommonJS copy of react-dom that calls
-// require("react"), which throws in the browser. The chunk is replaced by the
-// application's react-dom, keeping the lazy getter it exports as `t`.
-const slottedReactDOM: Plugin = {
-  name: "equori:slotted-react-dom",
-  load(id) {
-    if (/@slotted\/react\/dist\/react-dom-[\w-]+\.js$/.test(id)) {
-      return 'import * as ReactDOM from "react-dom";\nexport const t = () => ReactDOM;\n';
-    }
-    return null;
-  },
-};
-
 // The spreadsheet editor draws its toolbar again only for values that changed (ADR 038, E14).
 const univerEqualValues: Plugin = {
   name: "equori:univer-equal-values",
@@ -30,7 +17,7 @@ const univerEqualValues: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), slottedReactDOM, univerEqualValues],
+  plugins: [react(), tailwindcss(), univerEqualValues],
   optimizeDeps: {
     // The spreadsheet editor is imported on demand, so the dev server would find its packages
     // on the first opening of a spreadsheet, bundle them then and reload the page. Listed here,
@@ -69,7 +56,7 @@ export default defineConfig({
       "@univerjs/preset-sheets-table/locales/pt-BR",
       "fflate",
     ],
-    rolldownOptions: { plugins: [slottedReactDOM, univerEqualValues] },
+    rolldownOptions: { plugins: [univerEqualValues] },
   },
   // tsconfig.json paths are the single definition of the @/ alias.
   resolve: { tsconfigPaths: true },
@@ -117,8 +104,6 @@ export default defineConfig({
     // Screens that render a whole page take about 5 s on a loaded machine, the default limit.
     testTimeout: 15_000,
     setupFiles: ["src/testing/setup.ts"],
-    // @slotted/react ships a CommonJS react-dom shim that needs the Vite transform.
-    server: { deps: { inline: [/@slotted\//] } },
     exclude: [
       ...configDefaults.exclude,
       "src/theme/equori.theme.test.ts",
