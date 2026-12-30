@@ -464,17 +464,8 @@ test("a page container keeps a 16 px inset below 600 px", () => {
 test("a phone figure in attention keeps the panel's ground and tones its comparison", () => {
   assert.match(
     css,
-    /\[data-form="panel"\] > \[data-ui="stat-card"\]\[data-attention\] \{\s*background-color: transparent;/,
+    /\[data-ui="stat-card"\]\[data-form="panel"\] \{\s*--slotted-stat-card-group-attention-surface: transparent;\s*--slotted-stat-card-attention-comparison-color: currentColor;/,
   );
-  for (const tone of ["warning", "danger"]) {
-    assert.match(
-      css,
-      new RegExp(
-        `\\[data-attention="${tone}"\\] \\[data-part="comparison"\\] \\{\\s*color: var\\(--slotted-tone-${tone}-text\\);`,
-      ),
-      tone,
-    );
-  }
 });
 
 test("a phone figure row draws its amount at one size, weight and ink", () => {

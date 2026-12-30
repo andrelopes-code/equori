@@ -140,21 +140,13 @@ const listHeightRule = `
 }
 `;
 
-// Workaround for Slotted issue #276: StatCardGroup's panel paints a figure in attention on the tone's
-// surface and leaves its comparison muted. A phone figure states attention in ink alone: its value
-// and its comparison take the tone's text colour, on the panel's own ground (spec
-// 2026-12-01-phone-figures-design, PF5).
+// A phone figure states attention in ink alone: its value and its comparison take the tone's text
+// colour, on the panel's own ground (spec 2026-12-01-phone-figures-design, PF5). The tokens are set
+// on the panel: a card outside it keeps its comparison muted.
 const panelAttentionRule = `
-[data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention] {
-  background-color: transparent;
-}
-
-[data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention="warning"] [data-part="comparison"] {
-  color: var(--slotted-tone-warning-text);
-}
-
-[data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention="danger"] [data-part="comparison"] {
-  color: var(--slotted-tone-danger-text);
+[data-ui="stat-card"][data-form="panel"] {
+  --slotted-stat-card-group-attention-surface: transparent;
+  --slotted-stat-card-attention-comparison-color: currentColor;
 }
 `;
 

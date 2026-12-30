@@ -2256,16 +2256,9 @@
       --slotted-table-header-surface: var(--slotted-ground);
     }
 
-    [data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention] {
-      background-color: transparent;
-    }
-
-    [data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention="warning"] [data-part="comparison"] {
-      color: var(--slotted-tone-warning-text);
-    }
-
-    [data-ui="stat-card"][data-form="panel"] > [data-ui="stat-card"][data-attention="danger"] [data-part="comparison"] {
-      color: var(--slotted-tone-danger-text);
+    [data-ui="stat-card"][data-form="panel"] {
+      --slotted-stat-card-group-attention-surface: transparent;
+      --slotted-stat-card-attention-comparison-color: currentColor;
     }
 
     :is([data-ui="dialog"] > [data-part="viewport"] > [data-part="content"]:not(:has(> [data-ui="command-palette"])), [data-ui="drawer"][data-mode="overlay"] > [data-part="panel"]) [data-ui="card"] {
