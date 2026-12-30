@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 
 import { cleanup, configure } from "@testing-library/react";
-import { afterEach, beforeEach } from "vitest";
+import { afterAll, afterEach, beforeEach } from "vitest";
 
 import { setViewport } from "@/testing/viewport";
 
@@ -85,4 +85,30 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+});
+
+// Slotted's Form (0.1.0-beta.54) reads its controls 50 ms after a save is accepted, also when the
+// form left the page meanwhile. A file that ends inside that wait has no window left, and the late
+// read fails the run with "HTMLInputElement is not defined". A file that sent a form outlasts it.
+const formSettle = 100;
+// Taken here: a test may leave fake timers behind.
+const realSetTimeout = globalThis.setTimeout;
+let sentForm = false;
+
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "submit",
+    () => {
+      sentForm = true;
+    },
+    true,
+  );
+}
+
+afterAll(async () => {
+  if (!sentForm) return;
+
+  await new Promise((resolve) => {
+    realSetTimeout(resolve, formSettle);
+  });
 });
