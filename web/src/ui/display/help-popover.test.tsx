@@ -48,7 +48,7 @@ describe("HelpPopover", () => {
 
   it("opens its text as a sheet on a phone", async () => {
     setViewport(390, "coarse");
-    renderWithProviders(
+    const { container } = renderWithProviders(
       <HelpPopover label="About the criteria">
         A yes or no question.
       </HelpPopover>,
@@ -61,6 +61,7 @@ describe("HelpPopover", () => {
 
     expect(
       await screen.findByRole("dialog", { name: "About the criteria" }),
-    ).toHaveAttribute("aria-modal", "true");
+    ).toBeInTheDocument();
+    expect(container.closest("[inert]")).not.toBeNull();
   });
 });

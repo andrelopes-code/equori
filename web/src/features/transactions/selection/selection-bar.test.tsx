@@ -9,7 +9,7 @@ import { setViewport } from "@/testing/viewport";
 describe("SelectionBar", () => {
   it("opens the category choice as a sheet on a phone", async () => {
     setViewport(390, "coarse");
-    renderWithProviders(
+    const { container } = renderWithProviders(
       <SelectionBar
         count={2}
         amount={-1000}
@@ -25,6 +25,7 @@ describe("SelectionBar", () => {
 
     expect(
       await screen.findByRole("dialog", { name: "Categorize 2 transactions" }),
-    ).toHaveAttribute("aria-modal", "true");
+    ).toBeInTheDocument();
+    expect(container.closest("[inert]")).not.toBeNull();
   });
 });

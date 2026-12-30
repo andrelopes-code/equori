@@ -330,10 +330,11 @@ describe("desktop column", () => {
     );
     // jsdom measures no layout, so the scrim's absence (scrimFrom) is checked in the browser.
     expect(document.querySelector('[data-ui="drawer"]')).not.toBeNull();
-    expect(document.querySelector('[aria-modal="true"]')).toBeNull();
-    expect(
-      document.querySelector('[data-ui="app-shell"] [data-part="main"]'),
-    ).not.toHaveAttribute("inert");
+    const main = document.querySelector(
+      '[data-ui="app-shell"] [data-part="main"]',
+    );
+    expect(main).not.toBeNull();
+    expect(main?.closest("[inert]")).toBeNull();
   });
 
   // Review Focus 1 of phase 4: a resize across 1200 px keeps the running turn and the typed text.

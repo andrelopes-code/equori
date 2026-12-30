@@ -73,7 +73,7 @@ describe("period control", () => {
 
   it("opens the choices as a sheet on a phone", async () => {
     setViewport(390, "coarse");
-    renderWithProviders(
+    const { container } = renderWithProviders(
       <PeriodControl
         value={{ from: "2026-01-01", to: "2026-12-31" }}
         onChange={() => undefined}
@@ -87,6 +87,7 @@ describe("period control", () => {
 
     expect(
       await screen.findByRole("dialog", { name: "Choose period" }),
-    ).toHaveAttribute("aria-modal", "true");
+    ).toBeInTheDocument();
+    expect(container.closest("[inert]")).not.toBeNull();
   });
 });
